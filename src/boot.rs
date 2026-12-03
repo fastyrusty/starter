@@ -23,12 +23,17 @@ fn read_dotenv(key: &str) -> Option<String> {
     let text = std::fs::read_to_string(".env").ok()?;
     text.lines().find_map(|line| {
         let (k, v) = line.split_once('=')?;
-        (k.trim() == key).then(|| v.trim().trim_matches('"').to_owned()).filter(|v| !v.is_empty())
+        (k.trim() == key)
+            .then(|| v.trim().trim_matches('"').to_owned())
+            .filter(|v| !v.is_empty())
     })
 }
 
 fn env_or_dotenv(key: &str) -> Option<String> {
-    std::env::var(key).ok().filter(|v| !v.is_empty()).or_else(|| read_dotenv(key))
+    std::env::var(key)
+        .ok()
+        .filter(|v| !v.is_empty())
+        .or_else(|| read_dotenv(key))
 }
 
 /// Where the SQLite file, uploads and the generated app key live.
@@ -41,13 +46,22 @@ pub fn data_dir() -> PathBuf {
         return PathBuf::from("storage/app");
     }
     let slug = env_or_dotenv("APP_SLUG").unwrap_or_else(|| "fastyrusty-site".into());
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default();
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+        .unwrap_or_default();
     if cfg!(target_os = "windows") {
-        std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or(home).join(slug)
+        std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .unwrap_or(home)
+            .join(slug)
     } else if cfg!(target_os = "macos") {
         home.join("Library/Application Support").join(slug)
     } else {
-        std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| home.join(".local/share")).join(slug)
+        std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home.join(".local/share"))
+            .join(slug)
     }
 }
 
@@ -55,7 +69,11 @@ fn base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::new();
     for chunk in bytes.chunks(3) {
-        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
         let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
         for i in 0..4 {
             if i <= chunk.len() {
@@ -77,9 +95,11 @@ fn ensure_app_key(dir: &Path) -> Result<(), String> {
         Ok(key) if !key.trim().is_empty() => key.trim().to_owned(),
         _ => {
             let mut bytes = [0u8; 32];
-            getrandom::fill(&mut bytes).map_err(|e| format!("could not generate an app key: {e}"))?;
+            getrandom::fill(&mut bytes)
+                .map_err(|e| format!("could not generate an app key: {e}"))?;
             let key = format!("base64:{}", base64(&bytes));
-            std::fs::write(&path, &key).map_err(|e| format!("could not write {}: {e}", path.display()))?;
+            std::fs::write(&path, &key)
+                .map_err(|e| format!("could not write {}: {e}", path.display()))?;
             key
         }
     };
@@ -106,7 +126,9 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
         };
         match env_key {
             Some(key) => {
-                let value = inline.or_else(|| iter.next().cloned()).ok_or_else(|| format!("{flag} needs a value"))?;
+                let value = inline
+                    .or_else(|| iter.next().cloned())
+                    .ok_or_else(|| format!("{flag} needs a value"))?;
                 set(key, value);
             }
             None if rest.is_empty() && arg == "dev" => dev = true,
@@ -123,12 +145,19 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
     }
 
     let dir = data_dir();
-    std::fs::create_dir_all(dir.join("media")).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
+    std::fs::create_dir_all(dir.join("media"))
+        .map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     let dir = std::path::absolute(&dir).unwrap_or(dir);
     set("APP_DATA_DIR", dir.to_string_lossy());
-    let db = dir.join("database.sqlite").to_string_lossy().replace('\\', "/");
+    let db = dir
+        .join("database.sqlite")
+        .to_string_lossy()
+        .replace('\\', "/");
     if env_or_dotenv("DATABASE_URL").is_none() {
-        set("DATABASE_URL", format!("sqlite://{db}?mode=rwc&journal_mode=wal&busy_timeout=5000"));
+        set(
+            "DATABASE_URL",
+            format!("sqlite://{db}?mode=rwc&journal_mode=wal&busy_timeout=5000"),
+        );
         set_default("DB_CONNECTION", "sqlite");
     }
     ensure_app_key(&dir)?;
@@ -152,7 +181,9 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
     }
 
     let serving = rest.is_empty() || rest[0] == "serve";
-    let auto = env_or_dotenv("AUTO_MIGRATE").map(|v| v != "false" && v != "0").unwrap_or(true);
+    let auto = env_or_dotenv("AUTO_MIGRATE")
+        .map(|v| v != "false" && v != "0")
+        .unwrap_or(true);
     if serving && auto && std::env::var_os("FASTY_CHILD").is_none() {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         for command in [vec!["migrate", "--force"], vec!["db:seed", "--force"]] {
@@ -162,7 +193,10 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
                 .status()
                 .map_err(|e| format!("could not run {command:?}: {e}"))?;
             if !status.success() {
-                return Err(format!("`{}` failed; fix it or set AUTO_MIGRATE=false", command.join(" ")));
+                return Err(format!(
+                    "`{}` failed; fix it or set AUTO_MIGRATE=false",
+                    command.join(" ")
+                ));
             }
         }
     }
@@ -188,6 +222,8 @@ pub fn reexec_if_needed(original: &[String], rest: &[String]) -> Option<std::pro
     #[cfg(not(unix))]
     {
         let status = command.status().ok()?;
-        Some(std::process::ExitCode::from(status.code().unwrap_or(1) as u8))
+        Some(std::process::ExitCode::from(
+            status.code().unwrap_or(1) as u8
+        ))
     }
 }

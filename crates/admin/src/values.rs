@@ -154,7 +154,21 @@ pub fn coerce(fields: &[Field], input: &Record) -> Result<Record, InvalidInput> 
                                 format!("The {} field is required.", label.to_lowercase()),
                             );
                         }
-                        Value::Null
+                        // Empty text stays an empty string so `NOT NULL DEFAULT ''` columns
+                        // accept it; other kinds (numbers, dates, relations) become NULL.
+                        if matches!(
+                            field.kind,
+                            FieldType::Text
+                                | FieldType::Email
+                                | FieldType::Url
+                                | FieldType::Textarea
+                                | FieldType::Markdown
+                                | FieldType::Color
+                        ) {
+                            Value::String(String::new())
+                        } else {
+                            Value::Null
+                        }
                     }
                     Some(text) => match check(field, &text) {
                         Ok(value) => value,

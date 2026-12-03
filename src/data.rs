@@ -18,7 +18,10 @@ pub async fn insert(table: &str, record: Value) -> laravel::Result<String> {
 }
 
 pub async fn find_by(table: &str, column: &str, value: &str) -> laravel::Result<Option<Record>> {
-    let row: Option<Row> = db::table(table).filter(col(column).eq(value.to_owned())).first().await?;
+    let row: Option<Row> = db::table(table)
+        .filter(col(column).eq(value.to_owned()))
+        .first()
+        .await?;
     Ok(row.map(|row| row.0))
 }
 
@@ -33,4 +36,40 @@ pub fn int(record: &Record, key: &str) -> i64 {
 /// Whether the table already has rows (seeders use it to stay idempotent).
 pub async fn has_rows(table: &str) -> laravel::Result<bool> {
     Ok(db::table(table).count().await? > 0)
+}
+
+/// Move `id` into the group `group_column = group` at `position` (0-based) and renumber
+/// the group's `position` column. Used by the kanban board and the CRM pipeline.
+pub async fn move_to(
+    table: &str,
+    id: &str,
+    group_column: &str,
+    group: &str,
+    position: usize,
+) -> laravel::Result<()> {
+    let rows: Vec<Row> = db::table(table)
+        .filter(col(group_column).eq(group.to_owned()) & col("id").ne(id.to_owned()))
+        .order_by(col("position").asc())
+        .order_by(col("created_at").asc())
+        .get()
+        .await?;
+    let mut ids: Vec<String> = rows
+        .into_iter()
+        .map(|r| text(&r.0, "id").to_owned())
+        .collect();
+    ids.insert(position.min(ids.len()), id.to_owned());
+    let stamp = admin::util::now();
+    for (index, row_id) in ids.iter().enumerate() {
+        let mut values = db::Values::new().set("position", index as i64);
+        if row_id == id {
+            values = values
+                .set(group_column, group.to_owned())
+                .set("updated_at", stamp.clone());
+        }
+        db::table(table)
+            .filter(col("id").eq(row_id.clone()))
+            .update(values)
+            .await?;
+    }
+    Ok(())
 }

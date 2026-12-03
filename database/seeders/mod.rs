@@ -9,7 +9,12 @@ pub async fn database() -> laravel::Result<()> {
     let (email, password, demo, preset) = {
         let config = laravel::config();
         let starter = config.section::<StarterConfig>();
-        (starter.admin_email.clone(), starter.admin_password.clone(), starter.seed_demo, Preset::from_config(starter))
+        (
+            starter.admin_email.clone(),
+            starter.admin_password.clone(),
+            starter.seed_demo,
+            Preset::from_config(starter),
+        )
     };
     if !crate::data::has_rows("admin_users").await? {
         admin::auth::upsert_local_user(&email, "Admin", &password, "admin").await?;

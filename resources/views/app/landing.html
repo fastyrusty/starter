@@ -1,0 +1,26 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% from "ui::icons" import icon %}
+{% block content %}
+<section class="site-hero">
+  <div class="container max-w-3xl stack-6 text-center">
+    <h1 class="text-4xl font-bold">{{ site.name }}</h1>
+    <p class="text-lg text-muted">{{ site.tagline }}</p>
+    <div class="flex flex-wrap gap-2 justify-center">
+      {{ ui.button(cta.label, href=cta.url, size="lg") }}
+      {{ ui.button("Admin panel", href=site.admin_url, variant="outline", size="lg") }}
+    </div>
+  </div>
+</section>
+<section class="site-section container">
+  <div class="grid-3">
+    {% for feature in features %}
+      <div class="ui-card"><div class="ui-card__body stack-2">
+        <span class="text-primary">{{ icon(feature.icon, "lg") }}</span>
+        <h2 class="text-lg font-semibold">{{ feature.title }}</h2>
+        <p class="text-sm text-muted">{{ feature.text }}</p>
+      </div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

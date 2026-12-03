@@ -1,0 +1,22 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% set title = "Boards" %}
+{% block content %}
+<section class="site-section container stack-6">
+  <header class="flex items-center justify-between gap-4">
+    <h1 class="text-3xl font-bold">Boards</h1>
+    {{ ui.button("New board", href="/admin/r/boards/create", icon_name="plus") }}
+  </header>
+  <div class="grid-3">
+    {% for board in boards %}
+      <a class="ui-card" href="/app/boards/{{ board.slug }}"><div class="ui-card__body stack-2">
+        <h2 class="text-lg font-semibold">{{ board.name }}</h2>
+        <p class="text-sm text-muted">{{ board.description }}</p>
+        <p class="text-xs text-muted">{{ board.tasks }} tasks</p>
+      </div></a>
+    {% else %}
+      {{ ui.empty("No boards yet.", "Create a board", "/admin/r/boards/create") }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

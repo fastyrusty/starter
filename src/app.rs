@@ -16,7 +16,9 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_routing(|routing, config| {
             let preset = Preset::from_config(config.section::<StarterConfig>());
-            routing.web(move |route| presets::routes(route, preset)).health("/healthz");
+            routing
+                .web(move |route| presets::routes(route, preset))
+                .health("/healthz");
         })
 }
 

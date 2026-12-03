@@ -1,0 +1,24 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% set title = "Checkout" %}
+{% block content %}
+<section class="site-section container max-w-3xl stack-6">
+  <h1 class="text-3xl font-bold">Checkout</h1>
+  {{ ui.alert("Demo checkout: no payment is taken. The order is saved for the admin.", "") }}
+  <ul class="stack-2">{% for item in items %}<li class="flex justify-between"><span>{{ item.quantity }} × {{ item.product.name }}</span><span>{{ item.line_cents|money(item.product.currency) }}</span></li>{% endfor %}
+    <li class="flex justify-between font-semibold border-t py-2"><span>Total</span><span>{{ total|money(currency) }}</span></li></ul>
+  <form class="ui-card" method="post" action="/checkout">
+    {{ csrf_field() }}
+    <div class="ui-card__body stack-4">
+      <div class="grid-2">
+        <div class="stack-2">{{ ui.label("Name", for="customer_name", required=true) }}{{ ui.input("customer_name", old("customer_name", ""), id="customer_name", required=true, attrs={"autocomplete": "name"}) }}{{ ui.field_error("customer_name") }}</div>
+        <div class="stack-2">{{ ui.label("Email", for="email", required=true) }}{{ ui.input("email", old("email", ""), type="email", id="email", required=true, attrs={"autocomplete": "email"}) }}{{ ui.field_error("email") }}</div>
+        <div class="stack-2">{{ ui.label("Phone", for="phone") }}{{ ui.input("phone", old("phone", ""), type="tel", id="phone") }}{{ ui.field_error("phone") }}</div>
+      </div>
+      <div class="stack-2">{{ ui.label("Shipping address", for="address", required=true) }}{{ ui.textarea("address", old("address", ""), id="address", rows=3, required=true) }}{{ ui.field_error("address") }}</div>
+      <div class="stack-2">{{ ui.label("Note", for="note") }}{{ ui.textarea("note", old("note", ""), id="note", rows=2) }}</div>
+    </div>
+    <div class="ui-card__footer">{{ ui.button("Place order", type="submit", icon_name="check") }}</div>
+  </form>
+</section>
+{% endblock %}

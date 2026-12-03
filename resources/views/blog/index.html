@@ -1,0 +1,31 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% if heading %}{% set title = heading %}{% endif %}
+{% block content %}
+{% if not heading %}
+<section class="site-hero">
+  <div class="container max-w-3xl stack-4 text-center">
+    <h1 class="text-4xl font-bold">{{ site.name }}</h1>
+    <p class="text-lg text-muted">{{ site.tagline }}</p>
+  </div>
+</section>
+{% endif %}
+<section class="site-section container max-w-3xl stack-6">
+  {% if heading %}<h1 class="text-3xl font-bold">{{ heading }}</h1>{% endif %}
+  {% for post in posts %}
+    <article class="ui-card"><div class="ui-card__body stack-2">
+      <p class="text-sm text-muted">{{ post.published_at|date }}{% if post.category %} · <a href="/categories/{{ post.category.slug }}">{{ post.category.name }}</a>{% endif %}{% if post.featured %} · {{ ui.badge("Featured", "info") }}{% endif %}</p>
+      <h2 class="text-xl font-semibold"><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h2>
+      {% if post.excerpt %}<p class="text-muted">{{ post.excerpt }}</p>{% endif %}
+    </div></article>
+  {% else %}
+    {{ ui.empty("No posts yet.") }}
+  {% endfor %}
+  {% if pages > 1 %}
+  <nav class="flex justify-between" aria-label="Pagination">
+    {% if page > 1 %}<a class="ui-btn ui-btn--outline" href="?page={{ page - 1 }}">Newer</a>{% else %}<span></span>{% endif %}
+    {% if page < pages %}<a class="ui-btn ui-btn--outline" href="?page={{ page + 1 }}">Older</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

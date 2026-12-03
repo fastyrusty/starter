@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Smoke-test one preset end to end with curl: start the binary on a fresh data dir, wait for
+# /healthz, fetch the public pages, sign in to /admin, create a record, and use a public form.
+#
+#   scripts/smoke.sh corporate            # uses target/debug/site
+#   BIN=target/release/site scripts/smoke.sh shop 18805
+set -euo pipefail
+
+PRESET="${1:?usage: scripts/smoke.sh <crm|kanban|blog|corporate|shop> [port]}"
+PORT="${2:-18700}"
+BIN="${BIN:-target/debug/site}"
+BASE="http://localhost:${PORT}"
+DATA="$(mktemp -d)"
+JAR="${DATA}/cookies.txt"
+LOG="${DATA}/server.log"
+FAILED=0
+
+cleanup() {
+  [[ -n "${PID:-}" ]] && kill "$PID" 2>/dev/null || true
+  if [[ "$FAILED" != 0 ]]; then echo "--- server log ($LOG)"; tail -n 40 "$LOG"; else rm -rf "$DATA"; fi
+}
+trap cleanup EXIT
+
+"$BIN" --preset "$PRESET" --port "$PORT" --data-dir "$DATA" >"$LOG" 2>&1 &
+PID=$!
+for _ in $(seq 1 100); do
+  curl -fsS "$BASE/healthz" >/dev/null 2>&1 && break
+  sleep 0.2
+done
+
+check() { # check <expected-status> <path> [needle]
+  local code body
+  body="$(curl -sS -b "$JAR" -c "$JAR" -o "$DATA/body" -w '%{http_code}' "$BASE$2")" || true
+  code="$body"
+  if [[ "$code" != "$1" ]]; then echo "FAIL $2 -> $code (want $1)"; FAILED=1; return; fi
+  if [[ -n "${3:-}" ]] && ! grep -q -- "$3" "$DATA/body"; then echo "FAIL $2 missing '$3'"; FAILED=1; return; fi
+  echo "ok   $code $2"
+}
+
+token() { curl -sS -b "$JAR" -c "$JAR" "$BASE$1" | grep -o 'name="_token" value="[^"]*"' | head -n1 | sed 's/.*value="//;s/"$//'; }
+
+post() { # post <path> <expected-redirect-substring> key=value...
+  local path="$1" want="$2" referer="${REFERER:-$BASE$1}"; shift 2
+  local args=() kv
+  for kv in "$@"; do args+=(--data-urlencode "$kv"); done
+  local out
+  out="$(curl -sS -b "$JAR" -c "$JAR" -o /dev/null -w '%{http_code} %{redirect_url}' -H "Referer: $referer" --data-urlencode "_token=$TOKEN" "${args[@]}" "$BASE$path")"
+  if [[ "$out" != 302*"$want"* ]]; then echo "FAIL POST $path -> $out (want redirect to *$want*)"; FAILED=1; return; fi
+  echo "ok   POST $path -> ${out#* }"
+}
+
+check 200 /healthz
+case "$PRESET" in
+  corporate) PAGES=(/ /services /services/web-design /cases /cases/northwind-relaunch /team /contact /p/about) ;;
+  blog) PAGES=(/ /posts/one-binary /categories /categories/engineering /tags/rust) ;;
+  shop) PAGES=(/ /?category=apparel /products/sticker-pack /cart) ;;
+  crm) PAGES=(/) ;;
+  kanban) PAGES=(/) ;;
+esac
+for page in "${PAGES[@]}"; do check 200 "$page"; done
+check 404 /definitely-missing
+
+# Admin: guests are redirected, then sign in.
+check 302 /admin
+TOKEN="$(token /admin/login)"
+post /admin/login "/admin" email=admin@example.com password=password
+check 200 /admin/ "Dashboard"
+
+case "$PRESET" in
+  corporate)
+    TOKEN="$(token /admin/r/services/create)"
+    REFERER="$BASE/admin/r/services/create" post /admin/r/services "/edit" title="Hosting & care" summary="We keep it running" price_from_cents="1,250.50" position=5 status=published icon=shield body_md="## Care"
+    check 200 /services/hosting-care "\$1,250.50"
+    TOKEN="$(token /contact)"
+    post /contact "/contact" name="Smoke Test" email=smoke@example.com message="Please call me back about a site."
+    check 200 "/admin/r/leads?q=Smoke" "smoke@example.com"
+    ;;
+  blog)
+    TOKEN="$(token /admin/r/posts/create)"
+    REFERER="$BASE/admin/r/posts/create" post /admin/r/posts "/edit" title="Smoke post" status=published body_md="Hello **smoke**" published_at="2026-12-01T10:00"
+    check 200 /posts/smoke-post "<strong>smoke</strong>"
+    TOKEN="$(token /posts/smoke-post)"
+    post /posts/smoke-post/comments "/posts/smoke-post" author_name="Tester" body="Nice post"
+    check 200 "/admin/r/comments?filter%5Bstatus%5D=pending" "Nice post"
+    ;;
+  shop)
+    TOKEN="$(token /admin/r/products/create)"
+    REFERER="$BASE/admin/r/products/create" post /admin/r/products "/edit" name="Smoke mug" price_cents="12.00" currency=USD stock=5 status=active attributes_json='{"color":"white"}'
+    check 200 /products/smoke-mug "\$12.00"
+    PRODUCT="$(grep -o 'name="product_id" value="[^"]*"' "$DATA/body" | head -n1 | sed 's/.*value="//;s/"$//')"
+    TOKEN="$(token /products/smoke-mug)"
+    post /cart/add "/cart" product_id="$PRODUCT" quantity=2
+    check 200 /cart "\$24.00"
+    TOKEN="$(token /checkout)"
+    post /checkout "/orders/FR-" customer_name="Smoke Buyer" email=buyer@example.com address="1 Test street"
+    check 200 "/admin/r/orders?q=Smoke" "Smoke Buyer"
+    ;;
+  crm)
+    check 200 /app "Deals pipeline"
+    TOKEN="$(token /admin/r/deals/create)"
+    REFERER="$BASE/admin/r/deals/create" post /admin/r/deals "/edit" title="Smoke deal" amount_cents="5,000" currency=USD stage=lead
+    check 200 /app "Smoke deal"
+    DEAL="$(grep -o 'data-id="[^"]*"' "$DATA/body" | head -n1 | sed 's/data-id="//;s/"$//')"
+    CSRF="$(grep -o 'name="csrf-token" content="[^"]*"' "$DATA/body" | sed 's/.*content="//;s/"$//')"
+    out="$(curl -sS -b "$JAR" -c "$JAR" -H 'Content-Type: application/json' -H 'Accept: application/json' -H "X-CSRF-TOKEN: $CSRF" -d "{\"task\":\"$DEAL\",\"column\":\"won\",\"position\":0}" "$BASE/app/deals/move")"
+    [[ "$out" == *'"ok":true'* ]] && echo "ok   POST /app/deals/move -> $out" || { echo "FAIL move -> $out"; FAILED=1; }
+    ;;
+  kanban)
+    check 200 /app "Product launch"
+    check 200 /app/boards/product-launch "SQLite backups"
+    TOKEN="$(token /app/boards/product-launch)"
+    COLUMN="$(grep -o 'data-column="[^"]*"' "$DATA/body" | head -n1 | sed 's/data-column="//;s/"$//')"
+    post /app/boards/product-launch/tasks "/app/boards/product-launch" column_id="$COLUMN" title="Smoke card"
+    check 200 /app/boards/product-launch "Smoke card"
+    TASK="$(grep -o 'data-id="[^"]*"' "$DATA/body" | tail -n1 | sed 's/data-id="//;s/"$//')"
+    LAST="$(grep -o 'data-column="[^"]*"' "$DATA/body" | tail -n1 | sed 's/data-column="//;s/"$//')"
+    CSRF="$(grep -o 'name="csrf-token" content="[^"]*"' "$DATA/body" | sed 's/.*content="//;s/"$//')"
+    out="$(curl -sS -b "$JAR" -c "$JAR" -H 'Content-Type: application/json' -H 'Accept: application/json' -H "X-CSRF-TOKEN: $CSRF" -d "{\"task\":\"$TASK\",\"column\":\"$LAST\",\"position\":0}" "$BASE/app/tasks/move")"
+    [[ "$out" == *'"ok":true'* ]] && echo "ok   POST /app/tasks/move -> $out" || { echo "FAIL move -> $out"; FAILED=1; }
+    TOKEN="$(token /admin/r/tasks/create)"
+    BOARD="$(curl -sS -b "$JAR" "$BASE/admin/r/tasks/create" | grep -o '<option value="[0-9A-Z]\{26\}"' | head -n1 | sed 's/<option value="//;s/"$//')"
+    REFERER="$BASE/admin/r/tasks/create" post /admin/r/tasks "/edit" title="Admin task" board_id="$BOARD" column_id="$COLUMN" priority=high
+    ;;
+esac
+
+# Every admin resource index renders.
+for slug in $(curl -sS -b "$JAR" "$BASE/admin/" | grep -o 'href="/admin/r/[a-z_-]*"' | sort -u | sed 's#href="/admin/r/##;s/"$//'); do
+  check 200 "/admin/r/$slug"
+  want=200; [[ "$slug" == order-items ]] && want=403 # read-only resource
+  check "$want" "/admin/r/$slug/create"
+done
+check 200 /admin/types
+check 200 /admin/media
+
+if [[ "$FAILED" != 0 ]]; then echo "SMOKE FAILED: $PRESET"; exit 1; fi
+echo "SMOKE OK: $PRESET"

@@ -1,0 +1,39 @@
+{#- Drag-and-drop board. Data: board{name,description}, columns[{id,name,cards[{id,title,meta,badge,tone,url}]}],
+    move_url (JSON POST {task, column, position}), add_url (optional quick-add form). -#}
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% set title = board.name %}
+{% block content %}
+<section class="site-section container stack-6">
+  <header class="stack-2">
+    <h1 class="text-3xl font-bold">{{ board.name }}</h1>
+    {% if board.description %}<p class="text-muted">{{ board.description }}</p>{% endif %}
+  </header>
+  <div class="kanban" data-kanban data-move-url="{{ move_url }}">
+    {% for column in columns %}
+      <section class="kanban__col" aria-label="{{ column.name }}">
+        <header class="kanban__head"><h2 class="font-semibold">{{ column.name }}</h2><span class="ui-badge ui-badge--outline" data-kanban-count>{{ column.cards|length }}</span></header>
+        <div class="kanban__list" data-kanban-list data-column="{{ column.id }}">
+          {% for card in column.cards %}
+            <article class="kanban__card" draggable="true" data-kanban-card data-id="{{ card.id }}">
+              <a class="font-medium" href="{{ card.url }}">{{ card.title }}</a>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <span class="text-xs text-muted truncate">{{ card.meta }}</span>
+                {% if card.badge %}{{ ui.badge(card.badge, card.tone) }}{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if add_url %}
+        <form method="post" action="{{ add_url }}" class="flex gap-2 mt-2">
+          {{ csrf_field() }}<input type="hidden" name="column_id" value="{{ column.id }}">
+          <label class="sr-only" for="add-{{ column.id }}">New card in {{ column.name }}</label>
+          <input class="ui-input" id="add-{{ column.id }}" name="title" placeholder="Add a card" required maxlength="200">
+          {{ ui.button("", type="submit", variant="outline", size="icon", icon_name="plus", attrs={"aria-label": "Add"}) }}
+        </form>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

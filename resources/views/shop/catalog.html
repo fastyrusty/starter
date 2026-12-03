@@ -1,0 +1,34 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% block content %}
+<section class="site-section container stack-6">
+  <header class="stack-2">
+    <h1 class="text-3xl font-bold">{{ site.name }}</h1>
+    <p class="text-muted">{{ site.tagline }}</p>
+  </header>
+  <nav class="flex flex-wrap gap-2" aria-label="Categories">
+    <a class="ui-btn ui-btn--sm {{ 'ui-btn--outline' if selected else '' }}" href="/">All</a>
+    {% for category in categories %}
+      <a class="ui-btn ui-btn--sm {{ '' if selected == category.slug else 'ui-btn--outline' }}" href="/?category={{ category.slug }}">{{ category.name }}</a>
+    {% endfor %}
+  </nav>
+  <div class="grid-4">
+    {% for product in products %}
+      <article class="ui-card">
+        {{ ui.image(product.image or "", product.name, "square") }}
+        <div class="ui-card__body stack-2">
+          <h2 class="font-semibold"><a href="/products/{{ product.slug }}">{{ product.name }}</a></h2>
+          <div class="flex items-center justify-between gap-2">
+            <strong>{{ product.price_cents|money(product.currency) }}</strong>
+            {% if product.stock > 0 %}
+            <form method="post" action="/cart/add">{{ csrf_field() }}<input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1">{{ ui.button("Add", type="submit", size="sm", icon_name="cart") }}</form>
+            {% else %}{{ ui.badge("Sold out", "warning") }}{% endif %}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      {{ ui.empty("No products yet.") }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

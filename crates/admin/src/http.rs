@@ -138,7 +138,8 @@ async fn resolve(panel: &PanelState, slug: &str) -> laravel::Result<Arc<Resource
     Err(laravel::abort_with(404, "No such resource."))
 }
 
-fn query_pairs(request: &Request) -> Vec<(String, String)> {
+/// Decoded `?key=value` pairs of the request, in order.
+pub fn query_pairs(request: &Request) -> Vec<(String, String)> {
     request
         .uri()
         .query()
@@ -152,12 +153,13 @@ fn query_pairs(request: &Request) -> Vec<(String, String)> {
         .collect()
 }
 
-fn urldecode(text: &str) -> String {
+/// Percent-decode a query component (`+` is a space).
+pub fn urldecode(text: &str) -> String {
     let bytes = text.replace('+', " ").into_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() + 0 && i + 2 <= bytes.len() - 1 {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
             if let Ok(b) =
                 u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
             {
@@ -566,7 +568,10 @@ async fn validated(
     let record = values::coerce(&fields, &input).map_err(laravel::Error::from)?;
     let mut errors = InvalidInput::new();
     for field in fields.iter().filter(|f| f.unique) {
-        if let Some(value) = record.get(&field.name).filter(|v| !v.is_null()) {
+        if let Some(value) = record
+            .get(&field.name)
+            .filter(|v| !v.is_null() && v.as_str() != Some(""))
+        {
             if resource.source.taken(&field.name, value, id).await? {
                 errors.add(
                     field.name.clone(),
