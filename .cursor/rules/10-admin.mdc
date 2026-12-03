@@ -1,0 +1,13 @@
+---
+description: Admin panel resources, typed inputs and policies
+globs: crates/admin/**,src/presets/**
+alwaysApply: false
+---
+
+- A resource is declarative: `Resource::table("table")` + `.form(Form::new().fields([...]))` + `.columns(Table::new()...)`, added in the preset's `panel()`.
+- Edited resources register a typed input: `#[laravel::input] #[validate(anyone)] #[derive(Serialize)] struct XInput {..}` + `.input::<XInput>()`. Field names match `Field` names; only fields present in both are written. Rules use Laravel Rust validators: `required`, `email`, `url`, `max_length(n)`, `min_length(n)`, `one_of("a", "b")`, `min_value(n)`, `max_value(n)`, `regex("..")`.
+- After typed validation, `admin::values::coerce` normalises by field kind (money text → cents, booleans → 0/1, relation_many → JSON array text, slug from its source). Unique fields are checked against the table.
+- Permissions are policies in `crates/admin/src/auth.rs`: `ResourcePolicy` (view_any/create/update/delete; delete is admin-only; `read_only()` resources reject writes) and `PanelPolicy` (enter, manage_content_types, upload_media). Check with `user.authorize(Policy::ability, &resource).await?`.
+- Roles: `admin`, `editor`. Users: `site admin:user <email> <password> --role editor`. `external_id` is reserved for OIDC (`docs/auth.md`).
+- Table helpers: `Column::text/badge/boolean/money/number/date/image/relation`, `.sortable()`, `.searchable()`, `.tones(&[("won","success")])`; `Filter::select/boolean`; `Action::set(name, label, column, value)` for bulk/row actions; `Action::delete()` is the default bulk action.
+- Dashboard: `Widget::count(label, resource_slug)` or `Widget::stat(label, || async { Ok(String) })`.

@@ -1,0 +1,27 @@
+# Caddy terminates TLS (automatic certificates) and proxies to the site on loopback.
+example.com {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:8000 {
+		health_uri /healthz
+		health_interval 30s
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	request_body {
+		max_size 12MB
+	}
+
+	# No access log by default. Enable one only if your privacy policy covers it.
+}
+
+www.example.com {
+	redir https://example.com{uri} permanent
+}

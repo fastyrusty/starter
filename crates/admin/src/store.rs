@@ -422,7 +422,7 @@ pub async fn relation_options(relation: &Relation) -> laravel::Result<Vec<Choice
             Some(Choice { value: id, label })
         })
         .collect();
-    options.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()));
+    options.sort_by_key(|a| a.label.to_lowercase());
     Ok(options)
 }
 

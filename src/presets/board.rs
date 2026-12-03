@@ -24,7 +24,6 @@ pub struct Card {
 /// Body of the JSON `POST` sent by `ui.js` when a card is dropped.
 #[laravel::input]
 #[validate(anyone)]
-
 pub struct MoveInput {
     #[validate(required, max_length(32))]
     pub task: String,

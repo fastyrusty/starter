@@ -12,7 +12,7 @@ CREATE TABLE board_columns (
     id TEXT PRIMARY KEY,
     board_id TEXT NOT NULL REFERENCES boards (id) ON DELETE CASCADE,
     name TEXT NOT NULL,
-    position INTEGER NOT NULL DEFAULT 0,
+    position BIGINT NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -28,7 +28,7 @@ CREATE TABLE tasks (
     priority TEXT NOT NULL DEFAULT 'normal',
     assignee TEXT,
     due_date TEXT,
-    position INTEGER NOT NULL DEFAULT 0,
+    position BIGINT NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );

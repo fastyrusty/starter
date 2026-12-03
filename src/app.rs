@@ -14,6 +14,18 @@ pub fn configure() -> ApplicationBuilder {
         .with_views(|views, _| {
             views.namespace("site", laravel::embed!("resources/views"));
         })
+        .with_middleware(|middleware, config| {
+            let starter = config.section::<StarterConfig>();
+            let proxies: Vec<&str> = starter
+                .trusted_proxies
+                .split(',')
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .collect();
+            if !proxies.is_empty() {
+                middleware.trust_proxies(proxies);
+            }
+        })
         .with_routing(|routing, config| {
             let preset = Preset::from_config(config.section::<StarterConfig>());
             routing

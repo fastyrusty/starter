@@ -15,6 +15,10 @@ pub struct StarterConfig {
     /// Password of the first admin. Change it, or run `site admin:user <email> <password>`.
     #[env("ADMIN_PASSWORD", default = "password")]
     pub admin_password: String,
+    /// Reverse proxies whose `X-Forwarded-*` headers are trusted (comma-separated IPs/CIDRs).
+    /// Behind Caddy on the same host keep the default; throttling and logs then see real clients.
+    #[env("TRUSTED_PROXIES", default = "127.0.0.1,::1")]
+    pub trusted_proxies: String,
     /// Seed demo content on first start.
     #[env("SEED_DEMO", default = true)]
     pub seed_demo: bool,

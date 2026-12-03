@@ -1,0 +1,55 @@
+{
+  "manifest": 1,
+  "name": "fastyrusty-starter",
+  "title": "FastyRusty: Laravel Rust site with an admin panel",
+  "description": "One Rust binary with embedded templates and assets, SQLite, a Filament-style admin panel and five presets.",
+  "license": "MIT",
+  "repository": "https://github.com/fastyrusty/starter",
+  "pin": "commit",
+  "stack": {
+    "language": "rust",
+    "toolchain": "1.100.1",
+    "framework": "laravel-rust 0.1.6",
+    "database": "sqlite",
+    "templates": "minijinja"
+  },
+  "preset": "corporate",
+  "presets": [
+    { "id": "corporate", "title": "Corporate site", "description": "Pages, services, team, cases and a contact form that stores leads.", "env": { "APP_PRESET": "corporate" }, "docs": "docs/presets/corporate.md" },
+    { "id": "blog", "title": "Blog", "description": "Posts with Markdown, categories, tags and moderated comments.", "env": { "APP_PRESET": "blog" }, "docs": "docs/presets/blog.md" },
+    { "id": "shop", "title": "Shop", "description": "Catalog, session cart and checkout that creates orders (no payment).", "env": { "APP_PRESET": "shop" }, "docs": "docs/presets/shop.md" },
+    { "id": "crm", "title": "CRM dashboard", "description": "Companies, contacts and a drag-and-drop deals pipeline.", "env": { "APP_PRESET": "crm" }, "docs": "docs/presets/crm.md" },
+    { "id": "kanban", "title": "Kanban task manager", "description": "Boards, columns and drag-and-drop tasks.", "env": { "APP_PRESET": "kanban" }, "docs": "docs/presets/kanban.md" }
+  ],
+  "install": ["cargo fetch --locked"],
+  "verify": "make verify",
+  "build": "cargo build --locked --release",
+  "artifact": "target/release/site",
+  "preview": {
+    "command": "cargo run --locked -- dev --preset {preset} --port {port}",
+    "host": "127.0.0.1",
+    "port_env": "PORT",
+    "health": "/healthz",
+    "ready_timeout_seconds": 900
+  },
+  "admin": { "path": "/admin", "email_env": "ADMIN_EMAIL", "password_env": "ADMIN_PASSWORD" },
+  "export": {
+    "command": "scripts/export-preset.sh {preset} {out}",
+    "exclude": [".git", "target", "dist", ".env", "storage/app/*", ".cursor/hooks.json", ".cursor/sandbox.json", ".cursor/mcp.json"],
+    "max_bytes": 536870912
+  },
+  "agent": {
+    "instructions": "AGENTS.md",
+    "rules": ".cursor/rules",
+    "skills": [".cursor/skills", "skills"],
+    "forbidden": [".cursor/hooks.json", ".cursor/sandbox.json", ".cursor/mcp.json"]
+  },
+  "env": [
+    { "name": "APP_PRESET", "default": "corporate", "description": "crm, kanban, blog, corporate or shop" },
+    { "name": "SITE_NAME", "default": "", "description": "Site and panel name; empty uses the preset's name" },
+    { "name": "APP_URL", "default": "http://localhost:8000", "description": "Public URL; production answers only this host" },
+    { "name": "APP_DATA_DIR", "default": "storage/app", "description": "SQLite database, uploads and app key" },
+    { "name": "ADMIN_EMAIL", "default": "admin@example.com", "description": "First admin account" },
+    { "name": "ADMIN_PASSWORD", "default": "password", "description": "First admin password", "secret": true }
+  ]
+}

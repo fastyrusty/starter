@@ -27,7 +27,7 @@ CREATE TABLE posts (
     tag_ids TEXT NOT NULL DEFAULT '[]',
     author TEXT,
     status TEXT NOT NULL DEFAULT 'draft',
-    featured INTEGER NOT NULL DEFAULT 0,
+    featured BIGINT NOT NULL DEFAULT 0,
     published_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

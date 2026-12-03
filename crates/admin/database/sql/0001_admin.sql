@@ -44,7 +44,7 @@ CREATE TABLE media (
     path TEXT NOT NULL UNIQUE,
     original_name TEXT NOT NULL DEFAULT '',
     mime TEXT NOT NULL DEFAULT '',
-    size INTEGER NOT NULL DEFAULT 0,
+    size BIGINT NOT NULL DEFAULT 0,
     alt TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );

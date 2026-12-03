@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: fmt, clippy, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fetch --locked
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked
+      - name: Smoke test every preset
+        run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
+
+  presets:
+    name: preset ${{ matrix.preset }} alone
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [crm, kanban, blog, corporate, shop]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: preset-${{ matrix.preset }}
+      - name: Export the preset as BuildY would
+        run: scripts/export-preset.sh ${{ matrix.preset }} "$RUNNER_TEMP/site"
+      - name: Build and test the export
+        working-directory: ${{ runner.temp }}/site
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked
+          BIN="$CARGO_TARGET_DIR/debug/site" scripts/smoke.sh ${{ matrix.preset }}

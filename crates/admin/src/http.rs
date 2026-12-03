@@ -130,10 +130,10 @@ async fn resolve(panel: &PanelState, slug: &str) -> laravel::Result<Arc<Resource
     if let Some(resource) = panel.find(slug) {
         return Ok(resource);
     }
-    if panel.content_types {
-        if let Some(ct) = ContentType::find_by_slug(slug).await? {
-            return Ok(Arc::new(ct.resource()));
-        }
+    if panel.content_types
+        && let Some(ct) = ContentType::find_by_slug(slug).await?
+    {
+        return Ok(Arc::new(ct.resource()));
     }
     Err(laravel::abort_with(404, "No such resource."))
 }
@@ -159,14 +159,14 @@ pub fn urldecode(text: &str) -> String {
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Ok(b) =
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(b) =
                 u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
-            {
-                out.push(b);
-                i += 3;
-                continue;
-            }
+        {
+            out.push(b);
+            i += 3;
+            continue;
         }
         out.push(bytes[i]);
         i += 1;
@@ -571,13 +571,12 @@ async fn validated(
         if let Some(value) = record
             .get(&field.name)
             .filter(|v| !v.is_null() && v.as_str() != Some(""))
+            && resource.source.taken(&field.name, value, id).await?
         {
-            if resource.source.taken(&field.name, value, id).await? {
-                errors.add(
-                    field.name.clone(),
-                    format!("This {} is already taken.", field.label.to_lowercase()),
-                );
-            }
+            errors.add(
+                field.name.clone(),
+                format!("This {} is already taken.", field.label.to_lowercase()),
+            );
         }
     }
     if !errors.is_empty() {
@@ -690,7 +689,7 @@ pub async fn row_action(
 ) -> laravel::Result<Redirect> {
     let user = auth::require(&session).await?;
     let resource = resolve(&panel, &slug).await?;
-    let message = run_action(&user, &resource, &action, &[id.clone()], false).await?;
+    let message = run_action(&user, &resource, &action, std::slice::from_ref(&id), false).await?;
     Ok(
         Redirect::to(format!("{}/r/{}/{id}/edit", panel.path, resource.slug))
             .with("status", message),
@@ -1009,7 +1008,7 @@ pub struct MediaUpload {
     #[validate(
         required,
         max_kilobytes(10240),
-        extensions("png", "jpg", "jpeg", "gif", "webp", "svg", "pdf", "txt", "csv", "zip")
+        extensions("png", "jpg", "jpeg", "gif", "webp", "pdf", "txt", "csv", "zip")
     )]
     pub file: UploadedFile,
     #[validate(max_length(255))]

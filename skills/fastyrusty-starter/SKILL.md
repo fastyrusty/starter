@@ -1,0 +1,14 @@
+---
+name: fastyrusty-starter
+description: Work on a FastyRusty site (Laravel Rust single binary with SQLite, MiniJinja UI kit and an admin panel). Use for any change in this repository.
+---
+
+# FastyRusty starter
+
+1. Read `AGENTS.md` in the repository root first. It lists the presets, the layout, the hard
+   rules and the commands.
+2. Pick the matching recipe in `.cursor/skills/`: `add-resource`, `add-page`,
+   `add-content-type`, `add-field-type`, `add-component`, `build-test-lint`.
+3. Per-preset details are in `docs/presets/<preset>.md`; storage contracts in
+   `docs/contracts.md`; admin API in `docs/admin.md`.
+4. Before you finish run `make verify` (or `scripts/verify.sh`) and fix everything it reports.

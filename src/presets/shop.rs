@@ -431,7 +431,7 @@ pub async fn checkout_store(request: Request) -> laravel::Result<Redirect> {
     let mut placed: Vec<String> = session.get("orders").unwrap_or_default();
     placed.push(number.clone());
     session.put("orders", &placed);
-    session.put("cart", &Vec::<CartLine>::new());
+    session.put("cart", Vec::<CartLine>::new());
     Ok(Redirect::to(format!("/orders/{number}"))
         .with("status", "Thank you! Your order has been placed."))
 }

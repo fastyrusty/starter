@@ -5,8 +5,8 @@ CREATE TABLE pages (
     slug TEXT NOT NULL UNIQUE,
     body_md TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'draft',
-    show_in_nav INTEGER NOT NULL DEFAULT 0,
-    position INTEGER NOT NULL DEFAULT 0,
+    show_in_nav BIGINT NOT NULL DEFAULT 0,
+    position BIGINT NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -18,8 +18,8 @@ CREATE TABLE services (
     summary TEXT,
     body_md TEXT NOT NULL DEFAULT '',
     icon TEXT,
-    price_from_cents INTEGER,
-    position INTEGER NOT NULL DEFAULT 0,
+    price_from_cents BIGINT,
+    position BIGINT NOT NULL DEFAULT 0,
     status TEXT NOT NULL DEFAULT 'published',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -32,7 +32,7 @@ CREATE TABLE team_members (
     bio TEXT,
     photo TEXT,
     email TEXT,
-    position INTEGER NOT NULL DEFAULT 0,
+    position BIGINT NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );

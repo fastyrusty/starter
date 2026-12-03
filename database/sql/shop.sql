@@ -12,9 +12,9 @@ CREATE TABLE products (
     name TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     description_md TEXT NOT NULL DEFAULT '',
-    price_cents INTEGER NOT NULL DEFAULT 0,
+    price_cents BIGINT NOT NULL DEFAULT 0,
     currency TEXT NOT NULL DEFAULT 'USD',
-    stock INTEGER NOT NULL DEFAULT 0,
+    stock BIGINT NOT NULL DEFAULT 0,
     image TEXT,
     category_id TEXT REFERENCES product_categories (id) ON DELETE SET NULL,
     status TEXT NOT NULL DEFAULT 'draft',
@@ -34,7 +34,7 @@ CREATE TABLE orders (
     address TEXT NOT NULL,
     note TEXT,
     status TEXT NOT NULL DEFAULT 'new',
-    total_cents INTEGER NOT NULL DEFAULT 0,
+    total_cents BIGINT NOT NULL DEFAULT 0,
     currency TEXT NOT NULL DEFAULT 'USD',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -45,8 +45,8 @@ CREATE TABLE order_items (
     order_id TEXT NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
     product_id TEXT REFERENCES products (id) ON DELETE SET NULL,
     name TEXT NOT NULL,
-    unit_price_cents INTEGER NOT NULL,
-    quantity INTEGER NOT NULL,
+    unit_price_cents BIGINT NOT NULL,
+    quantity BIGINT NOT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );

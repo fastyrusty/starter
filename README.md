@@ -1,1 +1,75 @@
-# starter
+# FastyRusty starter
+
+A website as **one Rust binary**: [Laravel Rust](https://laravel.com/rust) + SQLite +
+server-rendered MiniJinja templates + a Filament-style admin panel. Templates, CSS and JS are
+embedded, so you copy one file to a server and run it.
+
+Five presets share the code. Pick one with `APP_PRESET` or `--preset`:
+
+| Preset | What you get |
+|---|---|
+| `corporate` | services, cases, team, pages, contact form → leads |
+| `blog` | Markdown posts, categories, tags, moderated comments |
+| `shop` | catalog, session cart, checkout → orders (no payment) |
+| `crm` | companies, contacts, drag-and-drop deals pipeline |
+| `kanban` | boards, columns, drag-and-drop tasks |
+
+Every preset includes `/admin` (resources with forms, tables, search, filters, sorting,
+pagination, bulk and row actions, dashboard widgets), runtime **content types** (define
+fields in the admin, records are validated by that schema and published at `/c/<type>`), a
+media library, and local admin accounts with roles (`admin`, `editor`).
+
+## Quick start
+
+```sh
+make dev PRESET=blog            # or: cargo run -- dev --preset blog --port 8000
+open http://localhost:8000      # admin: /admin  (admin@example.com / password)
+```
+
+The first start creates `storage/app/database.sqlite`, runs the migrations and seeds demo
+content. `GET /healthz` returns 200 when the server is ready.
+
+A release binary works the same without a checkout:
+
+```sh
+make release
+./target/release/site --preset shop --port 8080     # data in ~/.local/share/fastyrusty-site
+./target/release/site admin:user me@example.com 'a-long-password'
+./target/release/site --help
+```
+
+## Develop
+
+```sh
+make verify       # fmt --check + clippy -D warnings + tests + build (run before every commit)
+make test
+make smoke PRESET=corporate   # curl end-to-end check against a running binary
+make export PRESET=blog OUT=/tmp/my-blog   # single-preset project
+```
+
+Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
+More: [`docs/admin.md`](docs/admin.md), [`docs/contracts.md`](docs/contracts.md),
+[`docs/auth.md`](docs/auth.md), [`docs/presets/`](docs/presets/),
+[`docs/laravel-rust-gaps.md`](docs/laravel-rust-gaps.md).
+
+## Repository
+
+```
+src/            app: boot, routes, presets (one module each), shared site helpers
+crates/ui/      UI kit: MiniJinja components, icons, utility CSS (8px scale), vanilla JS
+crates/admin/   admin panel crate: resources, fields, tables, policies, content types, media
+database/       portable SQL schema, migrations, seeders
+resources/views public templates per preset
+tests/          feature tests per preset
+deploy/         systemd, Caddy, backups, deploy guide
+```
+
+## Deploy
+
+See [`deploy/README.md`](deploy/README.md): binary + systemd (or Incus), Caddy for TLS,
+SQLite data directory, backups. Tagging `v*` builds binaries for Linux, macOS and Windows
+(`.github/workflows/release.yml`).
+
+## License
+
+MIT, © 2026 FastyRusty.

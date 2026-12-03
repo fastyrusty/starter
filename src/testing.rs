@@ -6,9 +6,12 @@ pub fn create() -> Application {
     configure().create()
 }
 
-/// The test application for the preset in `APP_PRESET` (default `corporate`).
+/// The test application for the first preset compiled into this build.
 pub fn configure() -> ApplicationBuilder {
-    preset("corporate")
+    let first = crate::presets::Preset::ALL
+        .into_iter()
+        .find(|p| p.compiled());
+    preset(first.map(|p| p.as_str()).unwrap_or("corporate"))
 }
 
 /// The test application running a given preset, on a fresh in-memory database.
@@ -26,6 +29,8 @@ pub fn preset(name: &str) -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("ADMIN_EMAIL", "admin@example.com"),
             ("ADMIN_PASSWORD", "password"),
+            ("DB_CONNECTION", "sqlite"),
+            ("DATABASE_URL", "sqlite::memory:"),
         ])
         .refresh_database()
 }

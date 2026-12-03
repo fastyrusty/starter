@@ -29,10 +29,10 @@ CREATE TABLE deals (
     title TEXT NOT NULL,
     company_id TEXT REFERENCES companies (id) ON DELETE SET NULL,
     contact_id TEXT REFERENCES contacts (id) ON DELETE SET NULL,
-    amount_cents INTEGER NOT NULL DEFAULT 0,
+    amount_cents BIGINT NOT NULL DEFAULT 0,
     currency TEXT NOT NULL DEFAULT 'USD',
     stage TEXT NOT NULL DEFAULT 'lead',
-    position INTEGER NOT NULL DEFAULT 0,
+    position BIGINT NOT NULL DEFAULT 0,
     expected_close TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

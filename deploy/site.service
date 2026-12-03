@@ -1,0 +1,39 @@
+# /etc/systemd/system/site.service
+[Unit]
+Description=FastyRusty site (Laravel Rust, SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=site
+Group=site
+EnvironmentFile=/etc/site/site.env
+WorkingDirectory=/var/lib/site
+# Migrations and the (idempotent) seed run before serving; AUTO_MIGRATE=false to skip.
+ExecStart=/usr/local/bin/site serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+LimitNOFILE=4096
+
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/site
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

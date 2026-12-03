@@ -1,0 +1,13 @@
+---
+description: FastyRusty starter contracts (Laravel Rust + SQLite + MiniJinja admin)
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repository root first; it is the source of truth. Hard rules:
+
+- Finish only after `make verify` passes (fmt --check, clippy -D warnings, tests, build). No hook runs it for you.
+- One binary: templates (`*/views/`) and assets (`crates/ui/public/`) are committed source embedded with `laravel::embed!`. Never write into `dist/`.
+- Offline-friendly builds: `cargo fetch --locked` then `--locked` builds. No git dependencies, keep `Cargo.lock`, avoid C dependencies.
+- Preset code lives in `src/presets/<preset>.rs`; each preset must compile alone (`--no-default-features --features <preset>`).
+- Never add `.cursor/hooks.json`, `.cursor/sandbox.json` or `.cursor/mcp.json`. Never commit `.env`, `target/` or `storage/app/*`.
+- Preview contract: `site dev --preset <p> --port <n>` binds 127.0.0.1, readiness is `GET /healthz` = 200.

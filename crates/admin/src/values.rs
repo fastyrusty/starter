@@ -135,16 +135,16 @@ pub fn coerce(fields: &[Field], input: &Record) -> Result<Record, InvalidInput> 
             }
             _ => {
                 let mut text = text_of(raw);
-                if text.is_none() && field.kind == FieldType::Slug {
-                    if let Some(source) = field.source.as_ref().and_then(|s| text_of(input.get(s)))
-                    {
-                        text = Some(slugify(&source));
-                    }
+                if text.is_none()
+                    && field.kind == FieldType::Slug
+                    && let Some(source) = field.source.as_ref().and_then(|s| text_of(input.get(s)))
+                {
+                    text = Some(slugify(&source));
                 }
-                if text.is_none() {
-                    if let Some(default) = &field.default {
-                        text = text_of(Some(default));
-                    }
+                if text.is_none()
+                    && let Some(default) = &field.default
+                {
+                    text = text_of(Some(default));
                 }
                 match text {
                     None => {
@@ -192,12 +192,12 @@ pub fn coerce(fields: &[Field], input: &Record) -> Result<Record, InvalidInput> 
 
 fn check(field: &Field, text: &str) -> Result<Value, String> {
     let label = field.label.to_lowercase();
-    if let Some(max) = field.max_length {
-        if text.chars().count() > max {
-            return Err(format!(
-                "The {label} may not be longer than {max} characters."
-            ));
-        }
+    if let Some(max) = field.max_length
+        && text.chars().count() > max
+    {
+        return Err(format!(
+            "The {label} may not be longer than {max} characters."
+        ));
     }
     let bounds = |n: f64| -> Result<(), String> {
         if field.min.is_some_and(|min| n < min) {
