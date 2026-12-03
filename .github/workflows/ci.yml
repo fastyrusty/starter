@@ -17,7 +17,7 @@ jobs:
     name: fmt, clippy, test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
@@ -37,7 +37,7 @@ jobs:
       matrix:
         preset: [crm, kanban, blog, corporate, shop]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
@@ -53,3 +53,33 @@ jobs:
           cargo test --locked
           cargo build --locked
           BIN="$CARGO_TARGET_DIR/debug/site" scripts/smoke.sh ${{ matrix.preset }}
+
+  postgres:
+    name: PostgreSQL smoke
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: site
+          POSTGRES_PASSWORD: site
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U site" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: postgres
+      - run: cargo build --locked --features laravel-rust/database-postgres,fasty-admin/postgres
+      - name: Smoke test every preset on PostgreSQL
+        env:
+          DB_CONNECTION: postgres
+          PGPASSWORD: site
+        run: |
+          for p in crm kanban blog corporate shop; do
+            psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS site_$p" -c "CREATE DATABASE site_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_$p" scripts/smoke.sh "$p"
+          done

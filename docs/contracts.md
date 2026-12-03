@@ -37,7 +37,12 @@ for listing and lookup) and the full document in `data_json`.
 
 ## PostgreSQL
 
-The schema uses only portable types. To try PostgreSQL, build with the admin crate's
-`postgres` feature and Laravel Rust's `database-postgres` feature, then set
-`DB_CONNECTION=pgsql` and `DATABASE_URL=postgres://...`. Session storage and the query
-builder are driver-neutral.
+The same migrations and queries run on PostgreSQL (checked by the `postgres` CI job with
+`scripts/smoke.sh` for every preset). Build with the driver and point the app at a database:
+
+```sh
+cargo build --locked --release --features laravel-rust/database-postgres,fasty-admin/postgres
+DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/site ./target/release/site
+```
+
+Sessions use the same `sessions` table on both drivers.

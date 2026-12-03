@@ -7,8 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to create or update (e.g. v0.1.0)"
-        required: true
+        description: "Release tag to create or update (e.g. v0.1.0); empty = build artifacts only"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -30,7 +31,7 @@ jobs:
           - { os: macos-15-intel, target: x86_64-apple-darwin, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Toolchain
         shell: bash
         run: rustup toolchain install && rustup target add ${{ matrix.target }}
@@ -54,16 +55,17 @@ jobs:
           cp -r deploy "dist-zip/$name/deploy"
           cd dist-zip
           if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: site-${{ matrix.target }}
           path: dist-zip/site-${{ matrix.target }}.${{ matrix.archive }}
 
   release:
     needs: build
+    if: github.event_name == 'push' || github.event.inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: artifacts
           merge-multiple: true
