@@ -55,7 +55,7 @@ jobs:
           cp -r deploy "dist-zip/$name/deploy"
           cd dist-zip
           if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: site-${{ matrix.target }}
           path: dist-zip/site-${{ matrix.target }}.${{ matrix.archive }}
@@ -65,7 +65,7 @@ jobs:
     if: github.event_name == 'push' || github.event.inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           path: artifacts
           merge-multiple: true
