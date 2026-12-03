@@ -1,0 +1,22 @@
+{% extends "admin::layout" %}
+{% import "ui::components" as ui %}{% from "ui::icons" import icon %}
+{% block content %}
+{% call ui.card("Upload") %}
+<form method="POST" action="{{ panel.path }}/media" enctype="multipart/form-data" class="ui-card__body flex gap-4 items-end flex-wrap" novalidate>
+  {{ csrf_field() }}
+  <div>{{ ui.label("File", "file", true) }}<input class="ui-input" id="file" type="file" name="file" required>{{ ui.field_error("file") }}</div>
+  <div>{{ ui.label("Alt text", "alt") }}{{ ui.input("alt", old("alt", "")) }}</div>
+  {{ ui.button("Upload", type="submit", icon_name="plus") }}
+</form>
+{% endcall %}
+<div class="grid grid-4 gap-4">
+  {% for m in items %}
+  <figure class="ui-card">
+    {% if m.mime.startswith("image/") %}<img class="aspect-video" src="{{ m.path }}" alt="{{ m.alt }}" loading="lazy">{% else %}<div class="aspect-video bg-muted flex items-center justify-center">{{ icon("file", "lg") }}</div>{% endif %}
+    <figcaption class="p-4 text-sm"><div class="truncate font-medium">{{ m.original_name }}</div><code class="mono text-xs text-muted">{{ m.path }}</code></figcaption>
+  </figure>
+  {% else %}
+  <p class="text-muted">No uploads yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

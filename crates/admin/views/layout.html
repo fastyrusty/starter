@@ -1,0 +1,45 @@
+{% extends "ui::layout" %}
+{% import "ui::components" as ui %}
+{% from "ui::icons" import icon %}
+{% block title %}{{ title }} · {{ panel.brand }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<div class="admin">
+  <aside class="admin-sidebar" aria-label="Admin navigation">
+    <a class="admin-brand" href="{{ panel.path }}">{{ icon("layers") }}<span>{{ panel.brand }}</span></a>
+    <nav class="admin-nav stack-2">
+      <a href="{{ panel.path }}"{% if dashboard_active %} aria-current="page"{% endif %}>{{ icon("dashboard") }}Dashboard</a>
+      {% for group in nav %}
+        <div class="admin-nav__group">{{ group.label }}</div>
+        {% for item in group.items %}
+          <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a>
+        {% endfor %}
+      {% endfor %}
+      <div class="admin-nav__group">System</div>
+      {% for item in system_nav %}
+        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a>
+      {% endfor %}
+      {% for link in panel.links %}
+        <a href="{{ link.url }}">{{ icon(link.icon) }}{{ link.label }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <h1 class="text-lg font-semibold truncate">{{ title }}</h1>
+      <div class="flex items-center gap-2">
+        <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme">{{ icon("sun-moon") }}</button>
+        <span class="text-sm text-muted">{{ me.name or me.email }} · {{ me.role }}</span>
+        <form method="POST" action="{{ panel.path }}/logout">{{ csrf_field() }}
+          {{ ui.button("Sign out", type="submit", variant="outline", size="sm", icon_name="logout") }}
+        </form>
+      </div>
+    </header>
+    <main class="admin-content" id="main">
+      {% if status %}{{ ui.alert(status, "success") }}{% endif %}
+      {% if errors %}{{ ui.alert("Please fix the highlighted fields.", "danger") }}{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

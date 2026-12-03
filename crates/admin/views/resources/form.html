@@ -1,0 +1,29 @@
+{% extends "admin::layout" %}
+{% import "ui::components" as ui %}{% from "ui::icons" import icon %}
+{% block content %}
+<div class="flex items-center justify-between gap-4 flex-wrap">
+  {{ ui.button("All " ~ resource.plural|lower, href=resource.url, variant="ghost", icon_name="chevron-left") }}
+  <div class="flex gap-2">
+    {% if public_url %}{{ ui.button("View on site", href=public_url, variant="outline", icon_name="external", attrs={"target": "_blank"}) }}{% endif %}
+    {% for a in row_actions %}
+      <form method="POST" action="{{ a.url }}">{{ csrf_field() }}{{ ui.button(a.label, type="submit", variant="outline") }}</form>
+    {% endfor %}
+  </div>
+</div>
+<form method="POST" action="{{ action }}" class="ui-card" novalidate>
+  {{ csrf_field() }}
+  <div class="ui-card__body admin-form-grid">
+    {% for f in fields %}{% include "admin::resources.field" %}{% endfor %}
+  </div>
+  <div class="ui-card__footer">
+    {{ ui.button("Save", type="submit") }}
+  </div>
+</form>
+<datalist id="media-list">{% for m in media %}<option value="{{ m }}">{% endfor %}</datalist>
+{% if can_delete and delete_url %}
+<form method="POST" action="{{ delete_url }}" data-confirm="Delete this {{ resource.label|lower }}? This cannot be undone.">
+  {{ csrf_field() }}
+  {{ ui.button("Delete " ~ resource.label|lower, type="submit", variant="destructive", icon_name="trash") }}
+</form>
+{% endif %}
+{% endblock %}

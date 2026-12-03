@@ -1,0 +1,12 @@
+{% extends "site::layout" %}
+{% set title = case.title %}
+{% set description = case.summary %}
+{% block content %}
+<article class="site-section container max-w-3xl stack-6">
+  <p class="text-sm text-muted"><a href="/cases">Cases</a> · {{ case.client }}{% if case.completed_on %} · {{ case.completed_on|date }}{% endif %}</p>
+  <h1 class="text-3xl font-bold">{{ case.title }}</h1>
+  {% if case.cover_image %}<img class="ui-media" src="{{ case.cover_image }}" alt="">{% endif %}
+  {% if case.summary %}<p class="text-lg text-muted">{{ case.summary }}</p>{% endif %}
+  <div class="ui-prose">{{ case.body_md|markdown }}</div>
+</article>
+{% endblock %}

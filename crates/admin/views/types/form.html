@@ -1,0 +1,32 @@
+{% extends "admin::layout" %}
+{% import "ui::components" as ui %}{% from "ui::icons" import icon %}
+{% block content %}
+{{ ui.button("All content types", href=panel.path ~ "/types", variant="ghost", icon_name="chevron-left") }}
+<form method="POST" action="{{ action }}" class="stack-6" novalidate>
+  {{ csrf_field() }}
+  {% call ui.card("Type") %}
+  <div class="ui-card__body admin-form-grid">
+    <div>{{ ui.label("Name", "name", true) }}{{ ui.input("name", old("name", type.name), required=true, placeholder="Testimonials") }}{{ ui.field_error("name") }}</div>
+    <div>{{ ui.label("Slug", "slug", true) }}{{ ui.input("slug", old("slug", type.slug), required=true, attrs={"data-slug-from": "name"}) }}<p class="ui-help">URL: /admin/r/&lt;slug&gt;, public /c/&lt;slug&gt;</p>{{ ui.field_error("slug") }}</div>
+    <div>{{ ui.label("Icon", "icon") }}{{ ui.input("icon", old("icon", type.icon), placeholder="database") }}</div>
+    <div>{{ ui.label("Description", "description") }}{{ ui.input("description", old("description", type.description)) }}</div>
+  </div>
+  {% endcall %}
+  {% call ui.card("Fields") %}
+    {{ ui.field_error("fields") }}
+    <div data-repeat-list="fields">
+      {% for row in type.fields %}{% set i = loop.index0 %}{% include "admin::types.row" %}{% endfor %}
+    </div>
+    <div class="ui-card__footer justify-between">
+      <button class="ui-btn ui-btn--outline" type="button" data-repeat-add="fields">{{ icon("plus") }}Add field</button>
+      {{ ui.button("Save content type", type="submit") }}
+    </div>
+  {% endcall %}
+  <template data-repeat="fields">{% set i = "__INDEX__" %}{% set row = {"name": "", "label": "", "type": "text", "options": "", "relation": "", "required": false} %}{% include "admin::types.row" %}</template>
+</form>
+{% if editing %}
+<form method="POST" action="{{ action }}/delete" data-confirm="Delete this content type and ALL its records?">
+  {{ csrf_field() }}{{ ui.button("Delete content type", type="submit", variant="destructive", icon_name="trash") }}
+</form>
+{% endif %}
+{% endblock %}

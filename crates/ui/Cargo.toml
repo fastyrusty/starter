@@ -1,0 +1,16 @@
+[package]
+name = "fasty-ui"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Embedded MiniJinja UI kit (macros, components, precompiled utility CSS) for FastyRusty starters."
+
+[lib]
+name = "ui"
+
+[dependencies]
+laravel-rust = { workspace = true, features = ["minijinja"] }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }

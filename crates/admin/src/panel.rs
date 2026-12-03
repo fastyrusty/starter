@@ -1,0 +1,166 @@
+//! The panel: resources, dashboard widgets and navigation, registered as a service provider.
+
+use std::sync::Arc;
+
+use laravel::config::Config;
+use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
+use serde::Serialize;
+
+use crate::resource::{BoxFuture, Resource};
+use crate::store::Source;
+
+/// A dashboard widget. Each is an async function, so it can count, sum or query anything.
+#[derive(Clone)]
+pub enum Widget {
+    /// Rows in a resource.
+    Count { label: String, resource: String },
+    Custom {
+        label: String,
+        value: Arc<dyn Fn() -> BoxFuture<'static, laravel::Result<String>> + Send + Sync>,
+    },
+}
+
+impl Widget {
+    pub fn count(label: &str, resource: &str) -> Self {
+        Widget::Count {
+            label: label.into(),
+            resource: resource.into(),
+        }
+    }
+    pub fn stat<F, Fut>(label: &str, value: F) -> Self
+    where
+        F: Fn() -> Fut + Send + Sync + 'static,
+        Fut: std::future::Future<Output = laravel::Result<String>> + Send + 'static,
+    {
+        Widget::Custom {
+            label: label.into(),
+            value: Arc::new(move || Box::pin(value())),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct NavLink {
+    pub label: String,
+    pub url: String,
+    pub icon: String,
+}
+
+#[derive(Clone)]
+pub struct Panel {
+    pub brand: String,
+    pub path: String,
+    pub resources: Vec<Arc<Resource>>,
+    pub widgets: Vec<Widget>,
+    pub links: Vec<NavLink>,
+    pub content_types: bool,
+}
+
+impl Default for Panel {
+    fn default() -> Self {
+        Self {
+            brand: "Admin".into(),
+            path: "/admin".into(),
+            resources: Vec::new(),
+            widgets: Vec::new(),
+            links: Vec::new(),
+            content_types: true,
+        }
+    }
+}
+
+impl Panel {
+    pub fn new(brand: &str) -> Self {
+        Self {
+            brand: brand.into(),
+            ..Self::default()
+        }
+    }
+    pub fn resource(mut self, resource: Resource) -> Self {
+        assert!(
+            !self.resources.iter().any(|r| r.slug == resource.slug),
+            "two admin resources use the slug `{}`",
+            resource.slug
+        );
+        self.resources.push(Arc::new(resource));
+        self
+    }
+    pub fn widget(mut self, widget: Widget) -> Self {
+        self.widgets.push(widget);
+        self
+    }
+    /// An extra sidebar link, such as the public site or an app screen.
+    pub fn link(mut self, label: &str, url: &str, icon: &str) -> Self {
+        self.links.push(NavLink {
+            label: label.into(),
+            url: url.into(),
+            icon: icon.into(),
+        });
+        self
+    }
+    /// Hide the runtime content type builder.
+    pub fn without_content_types(mut self) -> Self {
+        self.content_types = false;
+        self
+    }
+
+    pub fn find(&self, slug: &str) -> Option<Arc<Resource>> {
+        self.resources.iter().find(|r| r.slug == slug).cloned()
+    }
+
+    pub fn table_names(&self) -> Vec<String> {
+        self.resources
+            .iter()
+            .filter_map(|r| match &r.source {
+                Source::Table(t) => Some(t.clone()),
+                Source::Records { .. } => None,
+            })
+            .collect()
+    }
+}
+
+/// The panel as a container service; inject with `Inject<PanelState>`.
+#[derive(Clone)]
+pub struct PanelState(pub Arc<Panel>);
+
+impl std::ops::Deref for PanelState {
+    type Target = Panel;
+    fn deref(&self) -> &Panel {
+        &self.0
+    }
+}
+
+type Build = Arc<dyn Fn(&Config) -> Panel + Send + Sync>;
+
+/// The service provider. `AdminPanel::new(|config| Panel::new("Acme").resource(..))`.
+#[derive(Clone)]
+pub struct AdminPanel {
+    build: Build,
+}
+
+impl AdminPanel {
+    pub fn new(build: impl Fn(&Config) -> Panel + Send + Sync + 'static) -> Self {
+        Self {
+            build: Arc::new(build),
+        }
+    }
+}
+
+impl ServiceProvider for AdminPanel {
+    fn config(&self, config: &mut Config, env: &laravel::config::Env) {
+        config.discover(env!("CARGO_CRATE_NAME"), env);
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        let panel = (self.build)(app.config());
+        let path = panel.path.clone();
+        app.instance(PanelState(Arc::new(panel)));
+        app.views().namespace("admin", laravel::embed!("views"));
+        app.migrations()
+            .add(laravel::db::migrations!("database/migrations"));
+        app.discover(env!("CARGO_CRATE_NAME"));
+        app.routing()
+            .web(move |route| crate::http::routes(route, &path));
+    }
+}

@@ -1,0 +1,27 @@
+{% extends "ui::layout" %}
+{% import "ui::components" as ui %}
+{% block title %}Sign in · {{ panel.brand }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<main class="auth-screen">
+  <section class="ui-card w-full max-w-sm">
+    <div class="ui-card__body stack-6">
+      <div class="stack-2">
+        <h1 class="text-2xl">{{ panel.brand }}</h1>
+        <p class="text-sm text-muted">Sign in to the admin panel.</p>
+      </div>
+      {% if driver == "local" %}
+      <form method="POST" action="{{ panel.path }}/login" class="stack-4" novalidate>
+        {{ csrf_field() }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>{{ ui.label("Email", "email") }}{{ ui.input("email", old("email", ""), type="email", required=true, attrs={"autocomplete": "username"}) }}{{ ui.field_error("email") }}</div>
+        <div>{{ ui.label("Password", "password") }}{{ ui.input("password", "", type="password", required=true, attrs={"autocomplete": "current-password"}) }}{{ ui.field_error("password") }}</div>
+        {{ ui.button("Sign in", type="submit", attrs={"class": "w-full"}) }}
+      </form>
+      {% else %}
+      {{ ui.alert("This panel signs in through your identity provider (ADMIN_AUTH=" ~ driver ~ "). The OIDC flow is not part of the starter yet.") }}
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

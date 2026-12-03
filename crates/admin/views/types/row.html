@@ -1,0 +1,15 @@
+{% import "ui::components" as ui %}{% from "ui::icons" import icon %}
+<div class="grid grid-3 gap-2 p-4 border-b" data-index="{{ i }}">
+  <div>{{ ui.label("Name", "fields-" ~ i ~ "-name") }}<input class="ui-input mono" id="fields-{{ i }}-name" name="fields[{{ i }}][name]" value="{{ row.name }}" placeholder="title">{{ ui.field_error("fields." ~ i ~ ".name") }}</div>
+  <div>{{ ui.label("Label", "fields-" ~ i ~ "-label") }}<input class="ui-input" id="fields-{{ i }}-label" name="fields[{{ i }}][label]" value="{{ row.label }}" placeholder="Title"></div>
+  <div>{{ ui.label("Type", "fields-" ~ i ~ "-type") }}
+    <select class="ui-select" id="fields-{{ i }}-type" name="fields[{{ i }}][type]">
+      {% for t in field_types %}<option value="{{ t.value }}"{% if t.value == row.type %} selected{% endif %}>{{ t.label }}</option>{% endfor %}
+    </select>{{ ui.field_error("fields." ~ i ~ ".type") }}</div>
+  <div>{{ ui.label("Options (select)", "fields-" ~ i ~ "-options") }}<input class="ui-input" id="fields-{{ i }}-options" name="fields[{{ i }}][options]" value="{{ row.options }}" placeholder="draft:Draft, published:Published">{{ ui.field_error("fields." ~ i ~ ".options") }}</div>
+  <div>{{ ui.label("Relation target", "fields-" ~ i ~ "-relation") }}<input class="ui-input mono" id="fields-{{ i }}-relation" name="fields[{{ i }}][relation]" value="{{ row.relation }}" placeholder="companies.name or type:authors.title">{{ ui.field_error("fields." ~ i ~ ".relation") }}</div>
+  <div class="flex items-end justify-between gap-2">
+    <label class="ui-check"><input type="checkbox" name="fields[{{ i }}][required]" value="1"{% if row.required %} checked{% endif %}><span>Required</span></label>
+    <button class="ui-btn ui-btn--ghost ui-btn--sm" type="button" data-repeat-remove>{{ icon("trash") }}Remove</button>
+  </div>
+</div>

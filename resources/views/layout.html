@@ -1,0 +1,33 @@
+{#- Public site layout. Every page gets `site` (name, nav, tagline...), `active` and `status`. -#}
+{% extends "ui::layout" %}
+{% import "ui::components" as ui %}
+{% from "ui::icons" import icon %}
+{% block title %}{% if title is defined and title %}{{ title }} · {% endif %}{{ site.name }}{% endblock %}
+{% block meta %}<meta name="description" content="{{ description|default(site.tagline) }}">{% endblock %}
+{% block body %}
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="site-brand" href="/">{{ icon("layers") }}<span>{{ site.name }}</span></a>
+    <nav class="site-nav" aria-label="Main">
+      {% for item in site.nav %}
+        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}{% if site.shop and item.url == "/cart" and site.cart_count %} ({{ site.cart_count }}){% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="flex items-center gap-2 ml-auto">
+      <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme">{{ icon("sun-moon") }}</button>
+      <a class="ui-btn ui-btn--outline ui-btn--sm" href="{{ site.admin_url }}">Admin</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  {% if status %}<div class="container mt-4">{{ ui.alert(status, "success") }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="container flex flex-wrap items-center justify-between gap-4">
+    <span class="text-sm text-muted">© {{ site.year }} {{ site.name }}</span>
+    <span class="text-sm text-muted">Built with FastyRusty · Laravel Rust</span>
+  </div>
+</footer>
+{% endblock %}

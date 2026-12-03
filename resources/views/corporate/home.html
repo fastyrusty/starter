@@ -1,0 +1,60 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% from "ui::icons" import icon %}
+{% block content %}
+<section class="site-hero">
+  <div class="container stack-6 max-w-3xl text-center">
+    <h1 class="text-4xl font-bold">{{ site.tagline }}</h1>
+    <p class="text-lg text-muted">Design, development and audits for teams that care about speed, privacy and maintainable code.</p>
+    <div class="flex flex-wrap gap-2 justify-center">
+      {{ ui.button("Start a project", href="/contact", size="lg") }}
+      {{ ui.button("See our work", href="/cases", variant="outline", size="lg") }}
+    </div>
+  </div>
+</section>
+
+<section class="site-section container stack-6">
+  <header class="flex items-end justify-between gap-4">
+    <h2 class="text-2xl font-bold">Services</h2>
+    <a class="ui-btn ui-btn--link" href="/services">All services</a>
+  </header>
+  <div class="grid-4">
+    {% for service in services %}
+      <a class="ui-card" href="/services/{{ service.slug }}">
+        <div class="ui-card__body stack-2">
+          <span class="text-primary">{{ icon(service.icon or "zap", "lg") }}</span>
+          <h3 class="text-lg font-semibold">{{ service.title }}</h3>
+          <p class="text-sm text-muted">{{ service.summary }}</p>
+        </div>
+      </a>
+    {% else %}
+      {{ ui.empty("No services yet.") }}
+    {% endfor %}
+  </div>
+</section>
+
+{% if cases %}
+<section class="site-section container stack-6">
+  <h2 class="text-2xl font-bold">Recent cases</h2>
+  <div class="grid-3">
+    {% for case in cases %}{% include "site::corporate.case_card" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if team %}
+<section class="site-section container stack-6">
+  <h2 class="text-2xl font-bold">Team</h2>
+  <div class="grid-3">
+    {% for member in team %}{% include "site::corporate.member_card" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="site-section container">
+  <div class="ui-card"><div class="ui-card__body flex flex-wrap items-center justify-between gap-4">
+    <div class="stack-2"><h2 class="text-xl font-semibold">Have a project in mind?</h2><p class="text-muted">Tell us about it. We answer within one business day.</p></div>
+    {{ ui.button("Contact us", href="/contact", icon_name="mail") }}
+  </div></div>
+</section>
+{% endblock %}

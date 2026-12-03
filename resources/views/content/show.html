@@ -1,0 +1,21 @@
+{% extends "site::layout" %}
+{% set title = record.title or record.name or type.name %}
+{% block content %}
+<article class="site-section container max-w-3xl stack-6">
+  <p class="text-sm text-muted"><a href="/c/{{ type.slug }}">{{ type.name }}</a></p>
+  <h1 class="text-3xl font-bold">{{ title }}</h1>
+  {% for field in fields %}
+    {% if field.value is not none and field.value != "" %}
+    <section class="stack-2">
+      <h2 class="text-sm font-semibold text-muted uppercase tracking-wide">{{ field.label }}</h2>
+      {% if field.kind == "markdown" %}<div class="ui-prose">{{ field.value|markdown }}</div>
+      {% elif field.kind == "image" %}<img class="ui-media" src="{{ field.value }}" alt="{{ field.label }}">
+      {% elif field.kind == "money" %}<p>{{ field.value|money }}</p>
+      {% elif field.kind == "boolean" %}<p>{{ "Yes" if field.value in [1, true, "1"] else "No" }}</p>
+      {% elif field.kind in ["date", "datetime"] %}<p>{{ field.value|date }}</p>
+      {% else %}<p>{{ field.value }}</p>{% endif %}
+    </section>
+    {% endif %}
+  {% endfor %}
+</article>
+{% endblock %}

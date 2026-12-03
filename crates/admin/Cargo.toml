@@ -1,0 +1,25 @@
+[package]
+name = "fasty-admin"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Filament-style admin panel for Laravel Rust: declarative resources, forms, tables, dynamic content types."
+
+[lib]
+name = "admin"
+
+[dependencies]
+fasty-ui = { path = "../ui" }
+laravel-rust = { workspace = true, features = ["database"] }
+serde.workspace = true
+serde_json.workspace = true
+ulid.workspace = true
+tokio = { version = "1", features = ["fs"] }
+
+[features]
+default = ["sqlite"]
+sqlite = ["laravel-rust/database-sqlite"]
+postgres = ["laravel-rust/database-postgres"]

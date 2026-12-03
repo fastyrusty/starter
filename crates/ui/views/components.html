@@ -1,0 +1,85 @@
+{#- FastyRusty UI kit components (MiniJinja macros). Import: {% import "ui::components" as ui %}
+    Mirrors UI8Kit primitives (button, link, input, textarea, select, checkbox, label, badge, card, separator, image)
+    with semantic HTML + ARIA. Classes are ui-* tokens from ui.css; never hardcode colors. -#}
+{%- from "ui::icons" import icon -%}
+
+{%- macro button(label="", type="button", variant="primary", size="", icon_name="", href="", attrs={}) -%}
+{%- set cls = ["ui-btn", "ui-btn--" ~ variant if variant != "primary" else "", "ui-btn--" ~ size if size else ""] -%}
+{%- if href -%}
+<a {{ attributes(attrs).merge(href=href, class=cls) }}>{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{% if caller is defined %}{{ caller() }}{% endif %}</a>
+{%- else -%}
+<button {{ attributes(attrs).merge(type=type, class=cls) }}>{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{% if caller is defined %}{{ caller() }}{% endif %}</button>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro badge(label, tone="") -%}
+<span class="ui-badge{% if tone %} ui-badge--{{ tone }}{% endif %}">{{ label }}</span>
+{%- endmacro -%}
+
+{%- macro alert(message, tone="") -%}
+<div class="ui-alert{% if tone %} ui-alert--{{ tone }}{% endif %}" role="{{ 'alert' if tone == 'danger' else 'status' }}">{{ message }}</div>
+{%- endmacro -%}
+
+{%- macro label(text, for="", required=false) -%}
+<label class="ui-label"{% if for %} for="{{ for }}"{% endif %}>{{ text }}{% if required %} <span class="text-destructive" aria-hidden="true">*</span>{% endif %}</label>
+{%- endmacro -%}
+
+{%- macro input(name, value="", type="text", id="", placeholder="", required=false, attrs={}) -%}
+<input {{ attributes(attrs).merge({"id": id or name, "name": name, "type": type, "value": value, "placeholder": placeholder or none, "required": required, "aria-invalid": "true" if error(name) else none}, class="ui-input") }}>
+{%- endmacro -%}
+
+{%- macro textarea(name, value="", id="", rows=4, code=false, required=false, attrs={}) -%}
+<textarea {{ attributes(attrs).merge({"id": id or name, "name": name, "rows": rows, "required": required, "aria-invalid": "true" if error(name) else none}, class=["ui-textarea", "ui-textarea--code" if code else ""]) }}>{{ value }}</textarea>
+{%- endmacro -%}
+
+{%- macro select(name, options, value="", id="", empty="", required=false, multiple=false, attrs={}) -%}
+<select {{ attributes(attrs).merge({"id": id or name, "name": name ~ ("[]" if multiple else ""), "required": required, "multiple": multiple, "aria-invalid": "true" if error(name) else none}, class="ui-select") }}>
+{%- if empty or not required %}<option value="">{{ empty or "—" }}</option>{% endif -%}
+{%- for o in options -%}
+<option value="{{ o.value }}"{% if (multiple and o.value in value) or (not multiple and o.value|string == value|string) %} selected{% endif %}>{{ o.label }}</option>
+{%- endfor -%}
+</select>
+{%- endmacro -%}
+
+{%- macro checkbox(name, label, checked=false, value="1", attrs={}) -%}
+<label class="ui-check"><input {{ attributes(attrs).merge(type="checkbox", name=name, value=value, checked=checked) }}><span>{{ label }}</span></label>
+{%- endmacro -%}
+
+{%- macro field_error(name) -%}
+{%- if error(name) %}<p class="ui-error" id="{{ name }}-error">{{ error(name) }}</p>{% endif -%}
+{%- endmacro -%}
+
+{%- macro card(title="", attrs={}) -%}
+<section {{ attributes(attrs).merge(class="ui-card") }}>
+{%- if title %}<header class="ui-card__header"><h2 class="text-base font-semibold">{{ title }}</h2></header>{% endif -%}
+{{ caller() }}
+</section>
+{%- endmacro -%}
+
+{%- macro stat(label, value, hint="") -%}
+<div class="ui-card ui-card__body"><div class="ui-stat__label">{{ label }}</div><div class="ui-stat__value">{{ value }}</div>{% if hint %}<div class="ui-help">{{ hint }}</div>{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro empty(message, action_label="", action_href="") -%}
+<div class="ui-empty"><p>{{ message }}</p>{% if action_href %}<p class="mt-4">{{ button(action_label, href=action_href, variant="outline", icon_name="plus") }}</p>{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro separator() -%}<hr class="ui-separator">{%- endmacro -%}
+
+{%- macro image(src, alt="", ratio="video") -%}
+{%- if src -%}<img class="aspect-{{ ratio }}" src="{{ src }}" alt="{{ alt }}" loading="lazy">{%- else -%}<div class="aspect-{{ ratio }} bg-muted" role="img" aria-label="{{ alt }}"></div>{%- endif -%}
+{%- endmacro -%}
+
+{%- macro avatar(name, src="") -%}
+<span class="ui-avatar" aria-hidden="true">{% if src %}<img src="{{ src }}" alt="">{% else %}{{ (name or "?")[:1]|upper }}{% endif %}</span>
+{%- endmacro -%}
+
+{%- macro pagination(page, pages, total, base_url) -%}
+<nav class="ui-pagination" aria-label="Pagination">
+  <span class="text-muted">{{ total }} total · page {{ page }} of {{ pages }}</span>
+  <span class="flex gap-2">
+    {%- if page > 1 %}{{ button("Previous", href=base_url ~ "page=" ~ (page - 1), variant="outline", size="sm", icon_name="chevron-left") }}{% endif -%}
+    {%- if page < pages %}{{ button("Next", href=base_url ~ "page=" ~ (page + 1), variant="outline", size="sm") }}{% endif -%}
+  </span>
+</nav>
+{%- endmacro -%}

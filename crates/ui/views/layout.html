@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('en') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ title|default('') }}{% endblock %}</title>
+  {% block meta %}{% endblock %}
+  <link rel="stylesheet" href="{{ vendor_asset('ui', 'ui.css') }}">
+  {% block head %}{% endblock %}
+  <script src="{{ vendor_asset('ui', 'ui.js') }}" defer></script>
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

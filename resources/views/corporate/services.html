@@ -1,0 +1,23 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% from "ui::icons" import icon %}
+{% set title = "Services" %}
+{% block content %}
+<section class="site-section container stack-6">
+  <h1 class="text-3xl font-bold">Services</h1>
+  <div class="grid-2">
+    {% for service in services %}
+      <article class="ui-card"><div class="ui-card__body stack-4">
+        <div class="flex items-center gap-2 text-primary">{{ icon(service.icon or "zap", "lg") }}<h2 class="text-xl font-semibold">{{ service.title }}</h2></div>
+        <p class="text-muted">{{ service.summary }}</p>
+        <div class="flex items-center justify-between gap-4">
+          {% if service.price_from_cents %}<span class="text-sm">From <strong>{{ service.price_from_cents|money }}</strong></span>{% endif %}
+          {{ ui.button("Details", href="/services/" ~ service.slug, variant="outline", size="sm") }}
+        </div>
+      </div></article>
+    {% else %}
+      {{ ui.empty("No services yet.") }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

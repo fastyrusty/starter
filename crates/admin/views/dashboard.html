@@ -1,0 +1,21 @@
+{% extends "admin::layout" %}
+{% import "ui::components" as ui %}{% from "ui::icons" import icon %}
+{% block content %}
+{% if stats %}
+<div class="grid grid-4 gap-4">
+  {% for s in stats %}
+    {% if s.url %}<a href="{{ s.url }}">{{ ui.stat(s.label, s.value) }}</a>{% else %}{{ ui.stat(s.label, s.value) }}{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% call ui.card("Resources") %}
+  <table class="ui-table">
+    <thead><tr><th>Resource</th><th class="text-right">Records</th></tr></thead>
+    <tbody>
+    {% for r in resources %}
+      <tr><td><a class="inline-flex items-center gap-2" href="{{ r.url }}">{{ icon(r.icon) }}{{ r.label }}</a></td><td class="text-right">{{ r.count }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endcall %}
+{% endblock %}

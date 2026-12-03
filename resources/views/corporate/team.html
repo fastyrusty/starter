@@ -1,0 +1,9 @@
+{% extends "site::layout" %}
+{% import "ui::components" as ui %}
+{% set title = "Team" %}
+{% block content %}
+<section class="site-section container stack-6">
+  <h1 class="text-3xl font-bold">Team</h1>
+  <div class="grid-3">{% for member in team %}{% include "site::corporate.member_card" %}{% else %}{{ ui.empty("No team members yet.") }}{% endfor %}</div>
+</section>
+{% endblock %}
