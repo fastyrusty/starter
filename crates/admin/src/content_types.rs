@@ -10,13 +10,20 @@ use crate::schema::{
 };
 use crate::store::{Row, Source};
 
+/// A content type created at runtime in `/admin/types`; its records live in `content_records`.
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct ContentType {
+    /// ULID.
     pub id: String,
+    /// URL segment: `/c/{slug}` and `/admin/r/type-{slug}`.
     pub slug: String,
+    /// Display name.
     pub name: String,
+    /// Shown under the name in the panel.
     pub description: String,
+    /// Icon name from `ui::icons`.
     pub icon: String,
+    /// The fields, validated like a code-defined form.
     pub fields: Vec<Field>,
 }
 
@@ -35,6 +42,7 @@ impl ContentType {
         })
     }
 
+    /// Every content type, by name.
     pub async fn all() -> laravel::Result<Vec<Self>> {
         let rows: Vec<Row> = db::table("content_types")
             .order_by(col("name").asc())
@@ -43,6 +51,7 @@ impl ContentType {
         Ok(rows.iter().filter_map(Self::from_row).collect())
     }
 
+    /// The content type with this id.
     pub async fn find(id: &str) -> laravel::Result<Option<Self>> {
         let row: Option<Row> = db::table("content_types")
             .filter(col("id").eq(id.to_owned()))
@@ -51,6 +60,7 @@ impl ContentType {
         Ok(row.as_ref().and_then(Self::from_row))
     }
 
+    /// The content type with this slug.
     pub async fn find_by_slug(slug: &str) -> laravel::Result<Option<Self>> {
         let row: Option<Row> = db::table("content_types")
             .filter(col("slug").eq(slug.to_owned()))
@@ -152,6 +162,7 @@ pub fn parse_options(text: &str) -> Vec<Choice> {
         .collect()
 }
 
+/// Choices as the types form edits them: `value:Label, value:Label`.
 pub fn options_text(options: &[Choice]) -> String {
     options
         .iter()
@@ -181,6 +192,7 @@ pub fn parse_relation(text: &str) -> Option<Relation> {
     })
 }
 
+/// A relation as the types form edits it: `table.column` or `type:slug.field`.
 pub fn relation_text(relation: &Option<Relation>) -> String {
     match relation {
         Some(r) if r.content_type => format!("type:{}.{}", r.target, r.label),

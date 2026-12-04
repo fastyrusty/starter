@@ -26,6 +26,7 @@ pub fn slugify(text: &str) -> String {
     slug.trim_end_matches('-').to_owned()
 }
 
+/// Whether `text` is a slug: `[a-z0-9-]+`.
 pub fn is_slug(text: &str) -> bool {
     !text.is_empty()
         && text

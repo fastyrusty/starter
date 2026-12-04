@@ -9,21 +9,28 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum FieldType {
+    /// One line of text.
     #[default]
     Text,
+    /// An email address.
     Email,
+    /// An `http(s)` URL.
     Url,
+    /// Several lines of text.
     Textarea,
     /// Markdown source, rendered with the `markdown` filter on public pages.
     Markdown,
+    /// An integer or decimal.
     Number,
     /// Integer minor units (cents) in the database; the form shows `12.34`.
     Money,
+    /// One of fixed `options`.
     Select,
     /// One id of another table/content type.
     Relation,
     /// A JSON array of ids of another table/content type.
     RelationMany,
+    /// Stored as 0/1.
     Boolean,
     /// `YYYY-MM-DD`.
     Date,
@@ -31,15 +38,18 @@ pub enum FieldType {
     Datetime,
     /// A path from the media library (`/media/...`) or an absolute URL.
     Image,
+    /// A path from the media library.
     File,
     /// `[a-z0-9-]+`, filled from `source` when left empty.
     Slug,
     /// Any JSON document, stored as text.
     Json,
+    /// A `#rrggbb` color.
     Color,
 }
 
 impl FieldType {
+    /// Every field type, in the order the types form lists them.
     pub const ALL: [FieldType; 18] = [
         FieldType::Text,
         FieldType::Email,
@@ -61,6 +71,7 @@ impl FieldType {
         FieldType::Color,
     ];
 
+    /// The snake_case name stored in content type schemas.
     pub fn as_str(self) -> &'static str {
         match self {
             FieldType::Text => "text",
@@ -84,18 +95,23 @@ impl FieldType {
         }
     }
 
+    /// The type with this snake_case name.
     pub fn parse(value: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|kind| kind.as_str() == value)
     }
 }
 
+/// An option of a select field or filter.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Choice {
+    /// Stored value.
     pub value: String,
+    /// Shown label.
     pub label: String,
 }
 
 impl Choice {
+    /// An option with this value and label.
     pub fn new(value: impl Into<String>, label: impl Into<String>) -> Self {
         Self {
             value: value.into(),
@@ -119,37 +135,52 @@ pub struct Relation {
     pub target: String,
     /// The column (or content field) shown as the option label.
     pub label: String,
+    /// Whether `target` is a content type slug instead of a table.
     #[serde(default)]
     pub content_type: bool,
 }
 
+/// One form field: name, type and validation rules.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 pub struct Field {
+    /// Column (or content field) name.
     pub name: String,
+    /// Label (default: the name, humanized).
     pub label: String,
+    /// What kind of input and value this is.
     #[serde(rename = "type", default)]
     pub kind: FieldType,
+    /// Must not be empty.
     #[serde(default)]
     pub required: bool,
+    /// Help text under the input.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub help: Option<String>,
+    /// Placeholder text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub placeholder: Option<String>,
+    /// Options of a select field.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<Choice>,
+    /// Target of a relation field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relation: Option<Relation>,
     /// For slugs: the field to derive the slug from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+    /// Minimum for numbers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min: Option<f64>,
+    /// Maximum for numbers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<f64>,
+    /// Maximum length of text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_length: Option<usize>,
+    /// Must be unique in the table.
     #[serde(default)]
     pub unique: bool,
+    /// Value of a new record.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<serde_json::Value>,
     /// Take the full form width.
@@ -160,6 +191,7 @@ pub struct Field {
 macro_rules! field_ctor {
     ($($fn:ident => $kind:ident),* $(,)?) => {
         $(
+            #[doc = concat!("A `", stringify!($kind), "` field named `name`.")]
             pub fn $fn(name: &str) -> Self {
                 Self::new(name, FieldType::$kind)
             }
@@ -168,6 +200,7 @@ macro_rules! field_ctor {
 }
 
 impl Field {
+    /// A field of any type.
     pub fn new(name: &str, kind: FieldType) -> Self {
         let wide = matches!(
             kind,
@@ -188,6 +221,7 @@ impl Field {
         image => Image, file => File, json => Json, color => Color,
     }
 
+    /// A select field with these options.
     pub fn select(name: &str, options: Vec<Choice>) -> Self {
         Self {
             options,
@@ -195,6 +229,7 @@ impl Field {
         }
     }
 
+    /// A slug field filled from `source` when left empty.
     pub fn slug(name: &str, source: &str) -> Self {
         Self {
             source: Some(source.to_owned()),
@@ -215,6 +250,7 @@ impl Field {
         }
     }
 
+    /// Several ids of another table, shown by its `label` column.
     pub fn relation_many(name: &str, table: &str, label: &str) -> Self {
         Self {
             relation: Some(Relation {
@@ -226,42 +262,52 @@ impl Field {
         }
     }
 
+    /// Set the label.
     pub fn label(mut self, label: &str) -> Self {
         self.label = label.to_owned();
         self
     }
+    /// Require a value.
     pub fn required(mut self) -> Self {
         self.required = true;
         self
     }
+    /// Set the help text.
     pub fn help(mut self, help: &str) -> Self {
         self.help = Some(help.to_owned());
         self
     }
+    /// Set the placeholder.
     pub fn placeholder(mut self, text: &str) -> Self {
         self.placeholder = Some(text.to_owned());
         self
     }
+    /// Limit text length.
     pub fn max_length(mut self, max: usize) -> Self {
         self.max_length = Some(max);
         self
     }
+    /// Minimum number.
     pub fn min(mut self, min: f64) -> Self {
         self.min = Some(min);
         self
     }
+    /// Maximum number.
     pub fn max(mut self, max: f64) -> Self {
         self.max = Some(max);
         self
     }
+    /// Require a unique value.
     pub fn unique(mut self) -> Self {
         self.unique = true;
         self
     }
+    /// Take the full form width.
     pub fn wide(mut self) -> Self {
         self.wide = true;
         self
     }
+    /// Value of a new record.
     pub fn default_value(mut self, value: impl Into<serde_json::Value>) -> Self {
         self.default = Some(value.into());
         self
@@ -282,56 +328,79 @@ pub fn humanize(name: &str) -> String {
     }
 }
 
+/// The fields of a create/edit form.
 #[derive(Clone, Debug, Default)]
 pub struct Form {
+    /// Fields in display order.
     pub fields: Vec<Field>,
 }
 
 impl Form {
+    /// An empty form.
     pub fn new() -> Self {
         Self::default()
     }
+    /// Add a field.
     pub fn field(mut self, field: Field) -> Self {
         self.fields.push(field);
         self
     }
+    /// Add fields.
     pub fn fields(mut self, fields: impl IntoIterator<Item = Field>) -> Self {
         self.fields.extend(fields);
         self
     }
+    /// The field with this name.
     pub fn get(&self, name: &str) -> Option<&Field> {
         self.fields.iter().find(|field| field.name == name)
     }
 }
 
+/// How a list column shows its value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ColumnType {
+    /// Plain text.
     Text,
+    /// A colored badge (`tones`).
     Badge,
+    /// Yes/no.
     Boolean,
+    /// Minor units as money.
     Money,
+    /// A date.
     Date,
+    /// A thumbnail.
     Image,
+    /// The label of the related record.
     Relation,
+    /// A number.
     Number,
 }
 
+/// One column of a resource's list table.
 #[derive(Clone, Debug, Serialize)]
 pub struct Column {
+    /// Column name.
     pub name: String,
+    /// Header label.
     pub label: String,
+    /// How the value is shown.
     pub kind: ColumnType,
+    /// Clickable header sorts by it.
     pub sortable: bool,
+    /// Included in the search box.
     pub searchable: bool,
     /// Badge tones by value: `[("won", "success")]`.
     pub tones: Vec<(String, String)>,
     /// For relation columns: table and label column.
     pub relation: Option<Relation>,
+    /// Column with the currency for money (default: `currency`).
     pub currency_column: Option<String>,
 }
 
 impl Column {
+    /// A column of any kind.
     pub fn new(name: &str, kind: ColumnType) -> Self {
         Self {
             name: name.to_owned(),
@@ -344,27 +413,35 @@ impl Column {
             currency_column: None,
         }
     }
+    /// A text column.
     pub fn text(name: &str) -> Self {
         Self::new(name, ColumnType::Text)
     }
+    /// A badge column.
     pub fn badge(name: &str) -> Self {
         Self::new(name, ColumnType::Badge)
     }
+    /// A yes/no column.
     pub fn boolean(name: &str) -> Self {
         Self::new(name, ColumnType::Boolean)
     }
+    /// A money column.
     pub fn money(name: &str) -> Self {
         Self::new(name, ColumnType::Money)
     }
+    /// A number column.
     pub fn number(name: &str) -> Self {
         Self::new(name, ColumnType::Number)
     }
+    /// A date column.
     pub fn date(name: &str) -> Self {
         Self::new(name, ColumnType::Date)
     }
+    /// An image thumbnail column.
     pub fn image(name: &str) -> Self {
         Self::new(name, ColumnType::Image)
     }
+    /// The `label` column of the related `table` row.
     pub fn relation(name: &str, table: &str, label: &str) -> Self {
         Self {
             relation: Some(Relation {
@@ -375,18 +452,22 @@ impl Column {
             ..Self::new(name, ColumnType::Relation)
         }
     }
+    /// Set the header label.
     pub fn label(mut self, label: &str) -> Self {
         self.label = label.to_owned();
         self
     }
+    /// Allow sorting by this column.
     pub fn sortable(mut self) -> Self {
         self.sortable = true;
         self
     }
+    /// Include in search.
     pub fn searchable(mut self) -> Self {
         self.searchable = true;
         self
     }
+    /// Badge tones by value: `[("won", "success")]`.
     pub fn tones(mut self, tones: &[(&str, &str)]) -> Self {
         self.tones = tones
             .iter()
@@ -396,14 +477,19 @@ impl Column {
     }
 }
 
+/// A select filter above the list.
 #[derive(Clone, Debug, Serialize)]
 pub struct Filter {
+    /// Column filtered on.
     pub name: String,
+    /// Label.
     pub label: String,
+    /// Options.
     pub options: Vec<Choice>,
 }
 
 impl Filter {
+    /// Filter on one of these options.
     pub fn select(name: &str, options: Vec<Choice>) -> Self {
         Self {
             name: name.to_owned(),
@@ -411,6 +497,7 @@ impl Filter {
             options,
         }
     }
+    /// Filter on a 0/1 column.
     pub fn boolean(name: &str) -> Self {
         Self::select(name, choices(&[("1", "Yes"), ("0", "No")]))
     }
@@ -419,24 +506,33 @@ impl Filter {
 /// What a bulk or row action does.
 #[derive(Clone, Debug)]
 pub enum ActionKind {
+    /// Delete the selected records (admins only).
     Delete,
     /// Set `column` to `value` on every selected record.
     Set {
+        /// Column to set.
         column: String,
+        /// Value to set.
         value: serde_json::Value,
     },
 }
 
+/// A bulk or row action on records.
 #[derive(Clone, Debug, Serialize)]
 pub struct Action {
+    /// Name in the action URL.
     pub name: String,
+    /// Button label.
     pub label: String,
+    /// Asks for confirmation and looks dangerous.
     pub destructive: bool,
+    /// What it does.
     #[serde(skip)]
     pub kind: ActionKind,
 }
 
 impl Action {
+    /// The default "Delete selected" bulk action.
     pub fn delete() -> Self {
         Self {
             name: "delete".into(),
@@ -459,13 +555,20 @@ impl Action {
     }
 }
 
+/// A resource's list page: columns, filters, actions, sort, paging.
 #[derive(Clone, Debug)]
 pub struct Table {
+    /// Columns in order.
     pub columns: Vec<Column>,
+    /// Filters above the list.
     pub filters: Vec<Filter>,
+    /// Actions on selected rows (default: delete).
     pub bulk_actions: Vec<Action>,
+    /// Actions on one row.
     pub row_actions: Vec<Action>,
+    /// `(column, descending)`; default newest first.
     pub default_sort: (String, bool),
+    /// Rows per page (1–200, default 20).
     pub per_page: u64,
 }
 
@@ -483,21 +586,26 @@ impl Default for Table {
 }
 
 impl Table {
+    /// A table with the default delete action and sort.
     pub fn new() -> Self {
         Self::default()
     }
+    /// Add a column.
     pub fn column(mut self, column: Column) -> Self {
         self.columns.push(column);
         self
     }
+    /// Add a filter.
     pub fn filter(mut self, filter: Filter) -> Self {
         self.filters.push(filter);
         self
     }
+    /// Add a bulk action.
     pub fn bulk(mut self, action: Action) -> Self {
         self.bulk_actions.push(action);
         self
     }
+    /// Add a row action.
     pub fn row_action(mut self, action: Action) -> Self {
         self.row_actions.push(action);
         self
@@ -507,6 +615,7 @@ impl Table {
         self.default_sort = (column.into(), desc);
         self
     }
+    /// Rows per page (clamped to 1–200).
     pub fn per_page(mut self, per_page: u64) -> Self {
         self.per_page = per_page.clamp(1, 200);
         self

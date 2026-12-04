@@ -4,11 +4,13 @@
 //! Register [`UiServiceProvider`] before any provider that renders `ui::` views.
 
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 use laravel::view::minijinja::Value;
 
+/// Registers the `ui::` views, the `markdown`/`money` filters, asset helpers and `/vendor/ui/` assets.
 pub struct UiServiceProvider;
 
 impl ServiceProvider for UiServiceProvider {

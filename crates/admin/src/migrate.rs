@@ -4,6 +4,7 @@
 use laravel::db::AnyTransaction;
 use laravel::db::sqlx::AssertSqlSafe;
 
+/// Run every statement of `sql` in the migration's transaction.
 pub async fn run_sql(tx: &mut AnyTransaction<'_>, sql: &str) -> laravel::Result<()> {
     for statement in statements(sql) {
         // The SQL comes from migration files compiled into the binary, never from input.
@@ -12,6 +13,7 @@ pub async fn run_sql(tx: &mut AnyTransaction<'_>, sql: &str) -> laravel::Result<
     Ok(())
 }
 
+/// Split SQL into statements on `;` at line ends, dropping `--` comment lines.
 pub fn statements(sql: &str) -> Vec<String> {
     let without_comments: String = sql
         .lines()

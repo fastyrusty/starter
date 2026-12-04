@@ -20,6 +20,7 @@ use crate::schema::{ActionKind, ColumnType, Field, FieldType};
 use crate::store::{self, ListQuery, Source, display};
 use crate::values::{self, Record};
 
+/// Mount the panel under `base` (`/admin`): login, dashboard, resources, types, media, Markdown preview.
 pub fn routes(route: &mut Router, base: &str) {
     let base = base.to_owned();
     route.get("/media/{file}", media_file);
@@ -177,16 +178,21 @@ pub fn urldecode(text: &str) -> String {
 
 // ---------------------------------------------------------------- auth
 
+/// `POST /admin/login` form.
 #[laravel::input]
 #[validate(anyone)]
 pub struct Login {
+    /// Account email.
     #[validate(required, email, max_length(255))]
     pub email: String,
+    /// Account password (never logged).
     #[validate(required)]
     pub password: Password,
+    /// Local path to return to after signing in.
     pub next: Option<String>,
 }
 
+/// `GET /admin/login`.
 pub async fn login_form(panel: Inject<PanelState>, request: Request) -> laravel::Result<View> {
     if auth::current(request.session()?).await?.is_some() {
         return Ok(view(
@@ -207,6 +213,7 @@ pub async fn login_form(panel: Inject<PanelState>, request: Request) -> laravel:
     ))
 }
 
+/// `POST /admin/login`: check the password, regenerate the session, redirect.
 pub async fn login(panel: Inject<PanelState>, request: Request) -> laravel::Result<Redirect> {
     let app_config = laravel::config();
     let config = app_config.section::<auth::AdminConfig>();
@@ -250,6 +257,7 @@ pub async fn login(panel: Inject<PanelState>, request: Request) -> laravel::Resu
     Ok(Redirect::to(target))
 }
 
+/// `POST /admin/logout`.
 pub async fn logout(panel: Inject<PanelState>, session: Session) -> laravel::Result<Redirect> {
     session.invalidate()?;
     Ok(Redirect::to(format!("{}/login", panel.path)))
@@ -261,6 +269,7 @@ pub async fn logout(panel: Inject<PanelState>, session: Session) -> laravel::Res
 #[laravel::input]
 #[validate(anyone)]
 pub struct MarkdownPreview {
+    /// Markdown source from the editor.
     #[validate(max_length(200000))]
     pub markdown: Option<String>,
 }
@@ -275,6 +284,7 @@ pub async fn markdown_preview(request: Request) -> laravel::Result<Json<Value>> 
 
 // ---------------------------------------------------------------- dashboard
 
+/// `GET /admin`: widgets and resource counts.
 pub async fn dashboard(panel: Inject<PanelState>, session: Session) -> laravel::Result<View> {
     let user = auth::require(&session).await?;
     let mut stats = Vec::new();
@@ -374,6 +384,7 @@ async fn cells(
     Ok(out)
 }
 
+/// `GET /admin/r/{slug}`: list with search, filters, sort and paging.
 pub async fn index(
     panel: Inject<PanelState>,
     Params(slug): Params<String>,
@@ -550,6 +561,7 @@ async fn render_form(
     ))
 }
 
+/// `GET /admin/r/{slug}/create`.
 pub async fn create(
     panel: Inject<PanelState>,
     Params(slug): Params<String>,
@@ -561,6 +573,7 @@ pub async fn create(
     render_form(&panel, &user, &resource, None, &session).await
 }
 
+/// `GET /admin/r/{slug}/{id}/edit`.
 pub async fn edit(
     panel: Inject<PanelState>,
     Params((slug, id)): Params<(String, String)>,
@@ -616,6 +629,7 @@ async fn validated(
     Ok(record)
 }
 
+/// `POST /admin/r/{slug}`: validate and create.
 pub async fn store(
     panel: Inject<PanelState>,
     Params(slug): Params<String>,
@@ -632,6 +646,7 @@ pub async fn store(
     )
 }
 
+/// `POST /admin/r/{slug}/{id}`: validate and update.
 pub async fn update(
     panel: Inject<PanelState>,
     Params((slug, id)): Params<(String, String)>,
@@ -652,6 +667,7 @@ pub async fn update(
     )
 }
 
+/// `POST /admin/r/{slug}/{id}/delete` (admins only).
 pub async fn destroy(
     panel: Inject<PanelState>,
     Params((slug, id)): Params<(String, String)>,
@@ -695,6 +711,7 @@ async fn run_action(
     }
 }
 
+/// `POST /admin/r/{slug}/bulk`: run a bulk action on selected ids.
 pub async fn bulk(
     panel: Inject<PanelState>,
     Params(slug): Params<String>,
@@ -713,6 +730,7 @@ pub async fn bulk(
     Ok(Redirect::to(back).with("status", message))
 }
 
+/// `POST /admin/r/{slug}/{id}/actions/{action}`: run a row action.
 pub async fn row_action(
     panel: Inject<PanelState>,
     Params((slug, id, action)): Params<(String, String, String)>,
@@ -729,33 +747,47 @@ pub async fn row_action(
 
 // ---------------------------------------------------------------- content types
 
+/// `/admin/types` form: a content type and its field rows.
 #[laravel::input]
 #[validate(anyone)]
 pub struct ContentTypeInput {
+    /// Display name.
     #[validate(required, max_length(120))]
     pub name: String,
+    /// URL slug.
     #[validate(required, max_length(64), regex("^[a-z0-9]+(-[a-z0-9]+)*$"))]
     pub slug: String,
+    /// Description.
     #[validate(max_length(500))]
     pub description: Option<String>,
+    /// Icon name.
     #[validate(max_length(40))]
     pub icon: Option<String>,
+    /// Field rows; empty rows are skipped.
     #[serde(default)]
     pub fields: Vec<FieldRow>,
 }
 
+/// One field row of the content type form.
 #[laravel::input]
 pub struct FieldRow {
+    /// Field name.
     #[validate(max_length(63))]
     pub name: Option<String>,
+    /// Label.
     #[validate(max_length(120))]
     pub label: Option<String>,
+    /// Field type (snake_case).
     #[serde(rename = "type")]
     pub kind: Option<String>,
+    /// Required checkbox.
     #[serde(default)]
     pub required: bool,
+    /// Select options: `value:Label, ...`.
     pub options: Option<String>,
+    /// Relation: `table.column` or `type:slug.field`.
     pub relation: Option<String>,
+    /// Help text.
     pub help: Option<String>,
 }
 
@@ -850,6 +882,7 @@ fn field_types() -> Vec<Value> {
         .collect()
 }
 
+/// `GET /admin/types` (admins only).
 pub async fn types_index(panel: Inject<PanelState>, session: Session) -> laravel::Result<View> {
     let user = auth::require(&session).await?;
     user.authorize(PanelPolicy::manage_content_types, ())
@@ -904,6 +937,7 @@ async fn types_form(
     ))
 }
 
+/// `GET /admin/types/create`.
 pub async fn types_create(panel: Inject<PanelState>, session: Session) -> laravel::Result<View> {
     let user = auth::require(&session).await?;
     user.authorize(PanelPolicy::manage_content_types, ())
@@ -911,6 +945,7 @@ pub async fn types_create(panel: Inject<PanelState>, session: Session) -> larave
     types_form(&panel, &user, None, &session).await
 }
 
+/// `GET /admin/types/{id}/edit`.
 pub async fn types_edit(
     panel: Inject<PanelState>,
     Params(id): Params<String>,
@@ -979,12 +1014,14 @@ async fn save_type(
     }
 }
 
+/// `POST /admin/types`.
 pub async fn types_store(panel: Inject<PanelState>, request: Request) -> laravel::Result<Redirect> {
     let id = save_type(&panel, &request, None).await?;
     Ok(Redirect::to(format!("{}/types/{id}/edit", panel.path))
         .with("status", "Content type created."))
 }
 
+/// `POST /admin/types/{id}`.
 pub async fn types_update(
     panel: Inject<PanelState>,
     Params(id): Params<String>,
@@ -996,6 +1033,7 @@ pub async fn types_update(
         .with("status", "Content type saved."))
 }
 
+/// `POST /admin/types/{id}/delete`.
 pub async fn types_destroy(
     panel: Inject<PanelState>,
     Params(id): Params<String>,
@@ -1033,19 +1071,23 @@ async fn media_urls() -> laravel::Result<Vec<String>> {
     Ok(rows)
 }
 
+/// `POST /admin/media` upload.
 #[laravel::input]
 #[validate(anyone)]
 pub struct MediaUpload {
+    /// The uploaded file: up to 10 MB, images, PDF, text, CSV or zip.
     #[validate(
         required,
         max_kilobytes(10240),
         extensions("png", "jpg", "jpeg", "gif", "webp", "pdf", "txt", "csv", "zip")
     )]
     pub file: UploadedFile,
+    /// Alternative text for images.
     #[validate(max_length(255))]
     pub alt: Option<String>,
 }
 
+/// `GET /admin/media`: the media library.
 pub async fn media_index(panel: Inject<PanelState>, session: Session) -> laravel::Result<View> {
     let user = auth::require(&session).await?;
     let rows: Vec<store::Row> = db::table("media")
@@ -1063,6 +1105,7 @@ pub async fn media_index(panel: Inject<PanelState>, session: Session) -> laravel
     ))
 }
 
+/// `POST /admin/media`: store an upload under `media/`.
 pub async fn media_store(panel: Inject<PanelState>, request: Request) -> laravel::Result<Redirect> {
     let user = auth::require(request.session()?).await?;
     user.authorize(PanelPolicy::upload_media, ()).await?;
@@ -1111,6 +1154,7 @@ pub async fn media_store(panel: Inject<PanelState>, request: Request) -> laravel
         .with("status", format!("Uploaded /media/{name}")))
 }
 
+/// `GET /media/{file}`: serve an uploaded file.
 pub async fn media_file(Params(file): Params<String>) -> laravel::Result<laravel::http::File> {
     let ok = !file.is_empty()
         && file.len() < 64

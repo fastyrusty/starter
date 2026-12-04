@@ -37,29 +37,44 @@ impl FromRow for Row {
     }
 }
 
+/// Where a resource's records live.
 #[derive(Clone, Debug)]
 pub enum Source {
+    /// A plain table.
     Table(String),
     /// Records of the content type with this id (`content_records.type_id`).
     Records {
+        /// `content_types.id`.
         type_id: String,
     },
 }
 
+/// What a list page asks for.
 #[derive(Clone, Debug, Default)]
 pub struct ListQuery {
+    /// Search text.
     pub search: Option<String>,
+    /// Columns the search looks in.
     pub search_columns: Vec<String>,
+    /// `(column, value)` equality filters.
     pub filters: Vec<(String, String)>,
+    /// `(column, descending)`.
     pub sort: (String, bool),
+    /// 1-based page.
     pub page: u64,
+    /// Rows per page.
     pub per_page: u64,
 }
 
+/// One page of records.
 pub struct Page {
+    /// The records.
     pub rows: Vec<Record>,
+    /// Rows matching the query.
     pub total: u64,
+    /// This page (1-based).
     pub page: u64,
+    /// Number of pages.
     pub pages: u64,
 }
 
@@ -119,6 +134,7 @@ fn compare(a: Option<&Value>, b: Option<&Value>) -> std::cmp::Ordering {
 }
 
 impl Source {
+    /// One page of records matching the query.
     pub async fn list(&self, query: &ListQuery) -> laravel::Result<Page> {
         let per_page = query.per_page.max(1);
         let page = query.page.max(1);
@@ -221,6 +237,7 @@ impl Source {
         }
     }
 
+    /// The record with this id.
     pub async fn find(&self, id: &str) -> laravel::Result<Option<Record>> {
         match self {
             Source::Table(table) => {
@@ -240,6 +257,7 @@ impl Source {
         }
     }
 
+    /// Number of records.
     pub async fn count(&self) -> laravel::Result<u64> {
         match self {
             Source::Table(table) => db::table(table.as_str()).count().await,
@@ -320,6 +338,7 @@ impl Source {
         Ok(id)
     }
 
+    /// Write the given columns of one record.
     pub async fn update(&self, id: &str, record: &Record, timestamps: bool) -> laravel::Result<()> {
         match self {
             Source::Table(table) => {
@@ -352,6 +371,7 @@ impl Source {
         Ok(())
     }
 
+    /// Set one column on several records (bulk actions); returns how many changed.
     pub async fn set_column(
         &self,
         ids: &[String],
@@ -369,6 +389,7 @@ impl Source {
         Ok(changed)
     }
 
+    /// Delete records by id; returns how many were deleted.
     pub async fn delete(&self, ids: &[String]) -> laravel::Result<u64> {
         if ids.is_empty() {
             return Ok(0);
@@ -450,6 +471,7 @@ async fn relation_rows(relation: &Relation) -> laravel::Result<Vec<Record>> {
     }
 }
 
+/// A value as plain text for tables and labels.
 pub fn display(value: &Value) -> String {
     match value {
         Value::Null => String::new(),

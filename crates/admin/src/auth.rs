@@ -15,23 +15,31 @@ use serde::Serialize;
 use crate::resource::Resource;
 use crate::store::Row;
 
+/// Session key holding the signed-in admin's id.
 pub const SESSION_KEY: &str = "admin.id";
 
+/// Admin authentication settings (`ADMIN_AUTH`, OIDC issuer and client id).
 #[derive(Debug, Clone, Section)]
 pub struct AdminConfig {
     /// `local` (built-in users) or `oidc` (an external identity provider such as Authfly).
     #[env("ADMIN_AUTH", default = "local")]
     pub driver: String,
+    /// OIDC issuer URL (Authfly), for `ADMIN_AUTH=oidc`.
     #[env("ADMIN_OIDC_ISSUER")]
     pub oidc_issuer: Option<String>,
+    /// OIDC client id, for `ADMIN_AUTH=oidc`.
     #[env("ADMIN_OIDC_CLIENT_ID")]
     pub oidc_client_id: Option<String>,
 }
 
+/// A person who may use the panel, whatever driver signed them in.
 #[derive(Debug, Clone, Serialize)]
 pub struct AdminUser {
+    /// ULID of the `admin_users` row.
     pub id: String,
+    /// Lower-case email, unique.
     pub email: String,
+    /// Display name.
     pub name: String,
     /// `admin` (everything) or `editor` (content, no deletes, no schema or users).
     pub role: String,
@@ -56,6 +64,7 @@ impl AdminUser {
         })
     }
 
+    /// The admin with this id, if any.
     pub async fn find(id: &str) -> laravel::Result<Option<Self>> {
         let row: Option<Row> = db::table("admin_users")
             .select(["id", "email", "name", "role", "provider", "external_id"])
@@ -65,6 +74,7 @@ impl AdminUser {
         Ok(row.as_ref().and_then(Self::from_row))
     }
 
+    /// The admin with this email (lower-cased) and their password hash, if any.
     pub async fn find_by_email(email: &str) -> laravel::Result<Option<(Self, Option<String>)>> {
         let row: Option<Row> = db::table("admin_users")
             .filter(col("email").eq(email.to_lowercase()))
@@ -80,6 +90,7 @@ impl AdminUser {
         }))
     }
 
+    /// Whether the role is `admin` (everything, including deletes).
     pub fn is_admin(&self) -> bool {
         self.role == "admin"
     }
@@ -167,18 +178,22 @@ pub struct ResourcePolicy;
 
 #[policy]
 impl ResourcePolicy {
+    /// List and view records: admins and editors.
     pub fn view_any(user: &AdminUser, _resource: &Resource) -> bool {
         matches!(user.role.as_str(), "admin" | "editor")
     }
 
+    /// Create records: admins and editors, never on read-only resources.
     pub fn create(user: &AdminUser, resource: &Resource) -> bool {
         !resource.read_only && matches!(user.role.as_str(), "admin" | "editor")
     }
 
+    /// Update records: admins and editors, never on read-only resources.
     pub fn update(user: &AdminUser, resource: &Resource) -> bool {
         !resource.read_only && matches!(user.role.as_str(), "admin" | "editor")
     }
 
+    /// Delete records: admins only, never on read-only resources.
     pub fn delete(user: &AdminUser, resource: &Resource) -> bool {
         !resource.read_only && user.is_admin()
     }
@@ -189,14 +204,17 @@ pub struct PanelPolicy;
 
 #[policy]
 impl PanelPolicy {
+    /// Enter the panel at all: admins and editors.
     pub fn enter(user: &AdminUser) -> bool {
         matches!(user.role.as_str(), "admin" | "editor")
     }
 
+    /// Create, change or delete runtime content types: admins only.
     pub fn manage_content_types(user: &AdminUser) -> bool {
         user.is_admin()
     }
 
+    /// Upload to the media library: admins and editors.
     pub fn upload_media(user: &AdminUser) -> bool {
         matches!(user.role.as_str(), "admin" | "editor")
     }
@@ -206,6 +224,7 @@ impl PanelPolicy {
 /// Apps use it for their own signed-in screens too (`/app/...` in dashboard presets).
 #[derive(Clone)]
 pub struct RequireAdmin {
+    /// Where guests are sent (`/admin/login`); `?next=` carries the page they wanted.
     pub login_path: String,
 }
 
@@ -238,6 +257,7 @@ impl Middleware for RequireAdmin {
     }
 }
 
+/// Percent-encode a path or query value (keeps `/`), for `?next=` links.
 pub fn urlencode(text: &str) -> String {
     let mut out = String::new();
     for b in text.bytes() {

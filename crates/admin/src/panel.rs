@@ -14,20 +14,30 @@ use crate::store::Source;
 #[derive(Clone)]
 pub enum Widget {
     /// Rows in a resource.
-    Count { label: String, resource: String },
-    Custom {
+    Count {
+        /// Widget title.
         label: String,
+        /// Resource slug.
+        resource: String,
+    },
+    /// Any async value, e.g. a sum or a count with a filter.
+    Custom {
+        /// Widget title.
+        label: String,
+        /// Computes the value shown on the dashboard.
         value: Arc<dyn Fn() -> BoxFuture<'static, laravel::Result<String>> + Send + Sync>,
     },
 }
 
 impl Widget {
+    /// A widget counting the rows of the resource with this slug.
     pub fn count(label: &str, resource: &str) -> Self {
         Widget::Count {
             label: label.into(),
             resource: resource.into(),
         }
     }
+    /// A widget showing what `value` returns (`Widget::stat("Revenue", || async { .. })`).
     pub fn stat<F, Fut>(label: &str, value: F) -> Self
     where
         F: Fn() -> Fut + Send + Sync + 'static,
@@ -40,20 +50,31 @@ impl Widget {
     }
 }
 
+/// An extra link in the panel sidebar.
 #[derive(Clone, Debug, Serialize)]
 pub struct NavLink {
+    /// Link text.
     pub label: String,
+    /// Target URL.
     pub url: String,
+    /// Icon name from `ui::icons`.
     pub icon: String,
 }
 
+/// The admin panel: resources, dashboard widgets, links. Built once at boot by [`AdminPanel`].
 #[derive(Clone)]
 pub struct Panel {
+    /// Name in the sidebar and page titles.
     pub brand: String,
+    /// Mount path, `/admin`.
     pub path: String,
+    /// Resources in sidebar order.
     pub resources: Vec<Arc<Resource>>,
+    /// Dashboard widgets.
     pub widgets: Vec<Widget>,
+    /// Extra sidebar links.
     pub links: Vec<NavLink>,
+    /// Whether `/admin/types` (runtime content types) is shown.
     pub content_types: bool,
 }
 
@@ -71,12 +92,14 @@ impl Default for Panel {
 }
 
 impl Panel {
+    /// A panel with this brand at `/admin`.
     pub fn new(brand: &str) -> Self {
         Self {
             brand: brand.into(),
             ..Self::default()
         }
     }
+    /// Add a resource (sidebar order: `group`, then `sort`).
     pub fn resource(mut self, resource: Resource) -> Self {
         assert!(
             !self.resources.iter().any(|r| r.slug == resource.slug),
@@ -86,6 +109,7 @@ impl Panel {
         self.resources.push(Arc::new(resource));
         self
     }
+    /// Add a dashboard widget.
     pub fn widget(mut self, widget: Widget) -> Self {
         self.widgets.push(widget);
         self
@@ -105,10 +129,12 @@ impl Panel {
         self
     }
 
+    /// The resource with this URL slug.
     pub fn find(&self, slug: &str) -> Option<Arc<Resource>> {
         self.resources.iter().find(|r| r.slug == slug).cloned()
     }
 
+    /// Tables behind code-defined resources (not content types).
     pub fn table_names(&self) -> Vec<String> {
         self.resources
             .iter()
@@ -140,6 +166,7 @@ pub struct AdminPanel {
 }
 
 impl AdminPanel {
+    /// The provider; `build` gets the config and returns the panel.
     pub fn new(build: impl Fn(&Config) -> Panel + Send + Sync + 'static) -> Self {
         Self {
             build: Arc::new(build),

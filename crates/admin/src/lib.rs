@@ -8,6 +8,7 @@
 //! - Media library, dashboard widgets, local admin auth behind a driver switch (Authfly OIDC later).
 
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 pub mod auth;
 mod commands;

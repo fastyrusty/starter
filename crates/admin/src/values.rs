@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use crate::schema::{Field, FieldType};
 use crate::util::{is_slug, slugify};
 
+/// A record as JSON: column → value.
 pub type Record = Map<String, Value>;
 
 fn text_of(value: Option<&Value>) -> Option<String> {
@@ -337,6 +338,7 @@ pub fn form_value(field: &Field, stored: Option<&Value>) -> Value {
     }
 }
 
+/// Ids from a relation-many value (JSON array or text).
 pub fn ids_of(value: Option<&Value>) -> Vec<String> {
     list_of(value)
 }
