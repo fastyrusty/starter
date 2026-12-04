@@ -49,7 +49,7 @@ make verify       # fmt --check + clippy -D warnings + tests + build (run before
 make test
 make smoke PRESET=corporate   # curl end-to-end check against a running binary
 make export PRESET=blog OUT=/tmp/my-blog   # single-preset project
-cargo deny check  # advisories, licenses, sources (CI runs it; Dependabot opens weekly updates)
+cargo deny check  # advisories, licenses, sources (CI runs it; Dependabot is configured with PRs off)
 ```
 
 Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
