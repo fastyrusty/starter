@@ -1,5 +1,10 @@
 # FastyRusty starter
 
+> **Development status: raw, pre-release.** This starter is in active development and evolves
+> together with [Laravel Rust](https://laravel.com/rust), which is not released yet (beta).
+> The API, layout and data model may change without notice. Not for production use yet.
+> Issues and pull requests are closed for now; report vulnerabilities via [SECURITY.md](SECURITY.md).
+
 A website as **one Rust binary**: [Laravel Rust](https://laravel.com/rust) + SQLite +
 server-rendered MiniJinja templates + a Filament-style admin panel. Templates, CSS and JS are
 embedded, so you copy one file to a server and run it.

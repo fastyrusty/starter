@@ -187,6 +187,7 @@ Answer each for every change before you finish; say in the commit message what y
 `make verify` passes, new behaviour has a test (unit test in the crate or a feature test in
 `tests/presets.rs`; business rules and permissions get the test first), the review checklist
 above is answered, snapshots are updated only for intended changes, the docs in `docs/` match
-what you changed, and you can name the command you ran to check it.
+what you changed, and you can name the command you ran to check it. Add a line for every user-visible change
+under `## [Unreleased]` in `CHANGELOG.md`; releases follow `docs/RELEASING.md`.
 - **Upgrade Laravel Rust:** bump the version in the root `Cargo.toml`, read the framework's
   `docs/upgrade.md`, fix the code, re-check `docs/laravel-rust-gaps.md` (skill `upgrade-laravel-rust`).
