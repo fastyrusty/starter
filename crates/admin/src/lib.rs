@@ -7,6 +7,8 @@
 //! - Runtime content types (`content_types` + `content_records`), validated by their schema.
 //! - Media library, dashboard widgets, local admin auth behind a driver switch (Authfly OIDC later).
 
+#![forbid(unsafe_code)]
+
 pub mod auth;
 mod commands;
 pub mod content_types;

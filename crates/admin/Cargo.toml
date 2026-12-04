@@ -8,6 +8,9 @@ repository.workspace = true
 publish = false
 description = "Filament-style admin panel for Laravel Rust: declarative resources, forms, tables, dynamic content types."
 
+[lints]
+workspace = true
+
 [lib]
 name = "admin"
 

@@ -348,7 +348,10 @@ mod tests {
     use serde_json::json;
 
     fn input(v: Value) -> Record {
-        v.as_object().cloned().unwrap()
+        match v {
+            Value::Object(map) => map,
+            other => panic!("test input must be an object, got {other}"),
+        }
     }
 
     #[test]

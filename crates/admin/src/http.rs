@@ -225,24 +225,24 @@ pub async fn login(panel: Inject<PanelState>, request: Request) -> laravel::Resu
         );
         return Err(errors.into());
     }
-    let found = AdminUser::find_by_email(&form.email).await?;
-    let ok = match &found {
-        Some((_, Some(hash))) => {
-            let hash = laravel::hash::PasswordHash::from(hash.clone());
-            laravel::hash::check(&form.password, &hash).await
+    let user = match AdminUser::find_by_email(&form.email).await? {
+        Some((user, Some(hash))) => {
+            let hash = laravel::hash::PasswordHash::from(hash);
+            laravel::hash::check(&form.password, &hash)
+                .await
+                .then_some(user)
         }
         _ => {
             // Spend the same time on unknown emails.
             let _ = laravel::hash::make(&form.password).await;
-            false
+            None
         }
     };
-    if !ok {
+    let Some(user) = user else {
         let mut errors = InvalidInput::new();
         errors.add("email", "These credentials do not match our records.");
         return Err(errors.into());
-    }
-    let (user, _) = found.expect("checked above");
+    };
     let session = request.session()?;
     session.regenerate()?;
     session.put(auth::SESSION_KEY, &user.id);

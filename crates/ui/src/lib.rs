@@ -3,6 +3,8 @@
 //!
 //! Register [`UiServiceProvider`] before any provider that renders `ui::` views.
 
+#![forbid(unsafe_code)]
+
 use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 use laravel::view::minijinja::Value;

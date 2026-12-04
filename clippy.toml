@@ -1,0 +1,3 @@
+# unwrap()/expect() are fine in #[test] code; elsewhere return an error or use a default.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

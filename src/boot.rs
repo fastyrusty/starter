@@ -6,6 +6,10 @@
 
 use std::path::{Path, PathBuf};
 
+#[expect(
+    unsafe_code,
+    reason = "set_var before any thread starts; the only unsafe in the starter"
+)]
 fn set_default(key: &str, value: impl AsRef<str>) {
     if std::env::var_os(key).is_none() {
         // SAFETY: called from `main` before any thread is started.
@@ -13,6 +17,10 @@ fn set_default(key: &str, value: impl AsRef<str>) {
     }
 }
 
+#[expect(
+    unsafe_code,
+    reason = "set_var before any thread starts; the only unsafe in the starter"
+)]
 fn set(key: &str, value: impl AsRef<str>) {
     // SAFETY: called from `main` before any thread is started.
     unsafe { std::env::set_var(key, value.as_ref()) };
