@@ -147,6 +147,8 @@ impl AdminPanel {
     }
 }
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 impl ServiceProvider for AdminPanel {
     fn config(&self, config: &mut Config, env: &laravel::config::Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
@@ -157,8 +159,7 @@ impl ServiceProvider for AdminPanel {
         let path = panel.path.clone();
         app.instance(PanelState(Arc::new(panel)));
         app.views().namespace("admin", laravel::embed!("views"));
-        app.migrations()
-            .add(laravel::db::migrations!("database/migrations"));
+        app.migrations().add(migrations());
         app.discover(env!("CARGO_CRATE_NAME"));
         app.routing()
             .web(move |route| crate::http::routes(route, &path));
