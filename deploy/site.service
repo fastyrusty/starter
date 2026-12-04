@@ -10,7 +10,12 @@ User=site
 Group=site
 EnvironmentFile=/etc/site/site.env
 WorkingDirectory=/var/lib/site
-# Migrations and the (idempotent) seed run before serving; AUTO_MIGRATE=false to skip.
+# Release step, separate from serving (12-factor "admin processes"): migrations and the
+# idempotent seed run as their own commands; a failure stops the start and shows in the
+# journal as that step. `serve` itself then never touches the schema.
+Environment=AUTO_MIGRATE=false
+ExecStartPre=/usr/local/bin/site migrate --force
+ExecStartPre=/usr/local/bin/site db:seed --force
 ExecStart=/usr/local/bin/site serve
 Restart=on-failure
 RestartSec=3

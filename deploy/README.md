@@ -54,8 +54,12 @@ sudo systemctl enable --now site
 curl -fsS http://127.0.0.1:8000/healthz -H "Host: example.com"   # 200
 ```
 
-On start the service runs `migrate` and `db:seed` (creates the first admin when none exists;
-demo content only with `SEED_DEMO=true`), then serves. Manage users:
+On start the service runs `site migrate --force` and `site db:seed --force` as separate
+`ExecStartPre` steps (the seed creates the first admin when none exists; demo content only
+with `SEED_DEMO=true`), then `site serve` with `AUTO_MIGRATE=false`, so serving never changes
+the schema. Check what ran with `sudo -u site sh -c 'set -a; . /etc/site/site.env; site
+migrate:status'`. Migrations only add (tables, columns): then rolling back the binary keeps
+working on the newer database. Manage users:
 
 ```sh
 sudo -u site sh -c 'set -a; . /etc/site/site.env; site admin:user owner@example.com --role admin'

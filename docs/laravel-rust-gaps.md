@@ -10,7 +10,7 @@ the *Status in 0.2.0* column records how each one was checked.
 | Gap | Workaround here | Status in 0.2.0 |
 |---|---|---|
 | App views (`resources/views`) and `public/` are read from disk by default | Templates and CSS/JS are embedded with `laravel::embed!`: view namespaces (`site::`, `admin::`, `ui::`) and `routing().assets("ui", ..)` served at `/vendor/ui/...` | still present (embed docs unchanged) |
-| The CLI has no hook to run migrations before `serve` | `boot.rs` re-runs the binary with `migrate --force` and `db:seed --force` before serving (`AUTO_MIGRATE=false` to skip) | still present (no serve-time migrate option in 0.2.0) |
+| The CLI has no hook to run migrations before `serve` | `boot.rs` re-runs the binary with `migrate --force` and `db:seed --force` before serving (`AUTO_MIGRATE=false` to skip; `deploy/site.service` does that and runs `site migrate --force` as an explicit `ExecStartPre` release step) | still present (no serve-time migrate option in 0.2.0) |
 | `Application::run()` parses `std::env::args` itself, so custom flags would be rejected | `boot.rs` turns `--preset/--port/--host/--data-dir` and `dev` into environment variables, then `exec`s itself with the remaining Laravel arguments (Unix; a child process on Windows) | still present (`src/foundation/console.rs` unchanged) |
 | No default data directory or generated `APP_KEY` for a downloaded binary | `boot.rs` picks a per-OS data dir, derives `DATABASE_URL`, and stores a random key in `$APP_DATA_DIR/app.key` | still present |
 | Migrations are Rust code only | `admin::migrate::run_sql` runs plain `.sql` files, so the schema stays portable and readable | still present |
