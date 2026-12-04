@@ -36,6 +36,18 @@ Until then `ADMIN_AUTH=oidc` makes the login form answer 501.
 - `editor`: enter the panel, create and update records, upload media; no deletes, no
   content-type changes.
 
+| Role | Enter panel | List | Create | Update | Delete | Content types |
+|---|---|---|---|---|---|---|
+| `admin` | yes | yes | yes | yes | yes | yes |
+| `editor` | yes | yes | yes | yes | no | no |
+| any other | no | no | no | no | no | no |
+
+Read-only resources (`.read_only()`, e.g. order items) are never written by any role.
+
 Policies are in `crates/admin/src/auth.rs` (`ResourcePolicy`, `PanelPolicy`); adjust them
-there. App pages outside `/admin` (CRM pipeline, kanban boards) use the same
+there. The table above is `MATRIX` in `tests/permissions.rs`, which checks it over HTTP
+(status and whether the write really happened): change a policy and that table together.
+`tests/route_guard.rs` walks the route table: every `/admin` and `/app` route needs
+`RequireAdmin` (guests get a redirect or 401), every write needs CSRF (cross-site without a
+token is 419) and every public write a `Throttle`. App pages outside `/admin` (CRM pipeline, kanban boards) use the same
 `RequireAdmin` middleware.

@@ -276,6 +276,31 @@ mod tests {
         assert!(strong_enough("a-long-passphrase"));
     }
 
+    fn user(role: &str) -> AdminUser {
+        AdminUser {
+            id: "u".into(),
+            email: "u@example.com".into(),
+            name: "U".into(),
+            role: role.into(),
+            provider: "local".into(),
+            external_id: None,
+        }
+    }
+
+    /// Read-only resources (order items, …) can be listed but never written, by any role.
+    /// The role × action matrix over HTTP is `tests/permissions.rs`.
+    #[test]
+    fn read_only_resources_are_never_written() {
+        let resource = Resource::table("order_items").read_only();
+        for role in ["admin", "editor", "viewer"] {
+            let u = user(role);
+            assert_eq!(ResourcePolicy::view_any(&u, &resource), role != "viewer");
+            assert!(!ResourcePolicy::create(&u, &resource), "{role} create");
+            assert!(!ResourcePolicy::update(&u, &resource), "{role} update");
+            assert!(!ResourcePolicy::delete(&u, &resource), "{role} delete");
+        }
+    }
+
     #[test]
     fn next_must_be_a_local_path() {
         assert_eq!(

@@ -254,8 +254,12 @@ pub fn routes(route: &mut Router) {
     route.get("/", catalog);
     route.get("/products/{slug}", product);
     route.get("/cart", cart);
-    route.post("/cart/add", cart_add);
-    route.post("/cart/update", cart_update);
+    route
+        .post("/cart/add", cart_add)
+        .middleware(Throttle::per_minute(60).bucket("cart"));
+    route
+        .post("/cart/update", cart_update)
+        .middleware(Throttle::per_minute(60).bucket("cart"));
     route.get("/checkout", checkout);
     route
         .post("/checkout", checkout_store)
