@@ -63,8 +63,21 @@ check 404 /definitely-missing
 # Admin: guests are redirected, then sign in.
 check 302 /admin
 TOKEN="$(token /admin/login)"
-post /admin/login "/admin" email=admin@example.com password=password
+# Without APP_ENV the binary runs as production, so the first admin gets a generated password
+# in $DATA/initial-admin-password (the default `password` never works there).
+ADMIN_PASSWORD_USED="password"
+if [[ -f "$DATA/initial-admin-password" ]]; then
+  ADMIN_PASSWORD_USED="$(sed -n 2p "$DATA/initial-admin-password")"
+  post /admin/login "/admin/login" email=admin@example.com password=password
+  TOKEN="$(token /admin/login)"
+fi
+post /admin/login "/admin" email=admin@example.com password="$ADMIN_PASSWORD_USED"
 check 200 /admin/ "Dashboard"
+# The markdown editor's Preview tab: JSON POST with the CSRF header, sanitized HTML back.
+TOKEN="$(token /admin/)"
+PREVIEW="$(curl -sS -b "$JAR" -c "$JAR" -H "X-CSRF-TOKEN: $TOKEN" -H "Content-Type: application/json" -H "Accept: application/json" \
+  --data '{"markdown":"**smoke** [x](javascript:alert(1))"}' "$BASE/admin/markdown/preview")"
+if [[ "$PREVIEW" == *"<strong>smoke</strong>"* && "$PREVIEW" != *"javascript:"* ]]; then echo "ok   POST /admin/markdown/preview"; else echo "FAIL POST /admin/markdown/preview -> $PREVIEW"; FAILED=1; fi
 
 case "$PRESET" in
   corporate)

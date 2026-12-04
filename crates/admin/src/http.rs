@@ -45,6 +45,7 @@ pub fn routes(route: &mut Router, base: &str) {
             route.post("/types/{id}/delete", types_destroy);
             route.get("/media", media_index);
             route.post("/media", media_store);
+            route.post("/markdown/preview", markdown_preview);
             route.get("/r/{slug}", index);
             route.get("/r/{slug}/create", create);
             route.post("/r/{slug}", store);
@@ -216,6 +217,14 @@ pub async fn login(panel: Inject<PanelState>, request: Request) -> laravel::Resu
         ));
     }
     let form: Login = request.validate().await?;
+    if auth::default_password_refused(app_config.app.env.is_production(), form.password.as_str()) {
+        let mut errors = InvalidInput::new();
+        errors.add(
+            "password",
+            "The default password is disabled in production. Set a new one with `site admin:user`.",
+        );
+        return Err(errors.into());
+    }
     let found = AdminUser::find_by_email(&form.email).await?;
     let ok = match &found {
         Some((_, Some(hash))) => {
@@ -244,6 +253,24 @@ pub async fn login(panel: Inject<PanelState>, request: Request) -> laravel::Resu
 pub async fn logout(panel: Inject<PanelState>, session: Session) -> laravel::Result<Redirect> {
     session.invalidate()?;
     Ok(Redirect::to(format!("{}/login", panel.path)))
+}
+
+// ---------------------------------------------------------------- markdown preview
+
+/// Body of `POST {panel}/markdown/preview` (JSON or form), sent by the markdown editor.
+#[laravel::input]
+#[validate(anyone)]
+pub struct MarkdownPreview {
+    #[validate(max_length(200000))]
+    pub markdown: Option<String>,
+}
+
+/// Render Markdown the way public pages do (`ui::markdown`: pulldown-cmark + ammonia) for the
+/// editor's Preview tab. Signed-in panel users only (`RequireAdmin`); CSRF like every POST.
+pub async fn markdown_preview(request: Request) -> laravel::Result<Json<Value>> {
+    let input: MarkdownPreview = request.validate().await?;
+    let html = ui::markdown(input.markdown.as_deref().unwrap_or(""));
+    Ok(Json(json!({ "html": html })))
 }
 
 // ---------------------------------------------------------------- dashboard
@@ -287,14 +314,18 @@ fn tone_for(column: &crate::schema::Column, value: &str) -> String {
         .unwrap_or_default()
 }
 
-async fn cells(resource: &Resource, rows: &[Record]) -> laravel::Result<Vec<Value>> {
+async fn cells(
+    panel: &PanelState,
+    resource: &Resource,
+    rows: &[Record],
+) -> laravel::Result<Vec<Value>> {
     let mut labels: HashMap<String, HashMap<String, String>> = HashMap::new();
     for column in &resource.table.columns {
         if let Some(relation) = &column.relation {
             labels.insert(column.name.clone(), store::relation_labels(relation).await?);
         }
     }
-    let base = format!("/admin/r/{}", resource.slug);
+    let base = format!("{}/r/{}", panel.path, resource.slug);
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
         let id = row.get("id").map(display).unwrap_or_default();
@@ -397,7 +428,7 @@ pub async fn index(
         per_page: resource.table.per_page,
     };
     let result = resource.source.list(&query).await?;
-    let rows = cells(&resource, &result.rows).await?;
+    let rows = cells(&panel, &resource, &result.rows).await?;
 
     let mut keep = vec![
         format!("q={}", auth::urlencode(&q)),

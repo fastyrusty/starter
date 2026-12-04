@@ -32,13 +32,24 @@ Panel::new("Fasty Studio")
 
 ## Fields
 
-`text`, `email`, `url`, `textarea`, `markdown`, `number` (`min`, `max`), `money` (cents),
+`text`, `email`, `url`, `textarea`, `markdown` (editor with toolbar and Preview, see below), `number` (`min`, `max`), `money` (cents),
 `select(name, choices)`, `relation(name, table, label_column)`,
 `relation_many(name, table, label_column)` (JSON array of ids), `boolean`, `date`,
 `datetime`, `image` / `file` (a `/media/...` path or an https URL; pick from the media
 library), `slug(name, source)` (auto-filled, unique), `json` (validated), `color` (`#rrggbb`).
 Builders: `.label()`, `.required()`, `.help()`, `.placeholder()`, `.max_length()`,
 `.unique()`, `.wide()` (full row), `.default_value()`.
+
+### Markdown editor
+
+`Field::markdown` renders `ui.markdown_editor`: a monospace textarea; with JS, a toolbar
+(bold, italic, heading, link, list, code; Ctrl+B, Ctrl+I, Ctrl+K) and Write/Preview tabs
+(ARIA tabs, arrow keys). Preview sends `POST /admin/markdown/preview` (JSON `{"markdown": ".."}`,
+`X-CSRF-TOKEN` header, admin session) and shows `{"html": ..}` rendered by `ui::markdown`, the
+same pulldown-cmark + ammonia pipeline public pages use: raw HTML is shown as text, unsafe URL
+schemes (`javascript:`, `data:`, ...) are removed, links get `rel="nofollow noopener noreferrer"`
+and absolute `http(s)` links `target="_blank"`. Without JS the field is a plain textarea.
+Help and validation errors are tied to every control with `aria-describedby`.
 
 ## Tables
 

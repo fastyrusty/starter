@@ -7,7 +7,8 @@ an [Incus](https://linuxcontainers.org/incus/) container works the same (section
 internet ── Caddy :443 ── site 127.0.0.1:8000 ── /var/lib/site
                                                ├─ database.sqlite (+ -wal, -shm)
                                                ├─ media/          uploads
-                                               └─ app.key         generated once
+                                               ├─ app.key         generated once (0600)
+                                               └─ initial-admin-password  only if no strong ADMIN_PASSWORD
 ```
 
 ## Rules
@@ -20,7 +21,10 @@ internet ── Caddy :443 ── site 127.0.0.1:8000 ── /var/lib/site
   no trailing slash); the proxy must forward that prefixed path to the app's `/vendor/…`.
 - The site listens on loopback; only Caddy is public. `/healthz` returns 200 when the app is up.
 - No secrets in git. The real env file is `/etc/site/site.env` (mode 0640).
-- Change the first admin's password; manage accounts with `site admin:user`.
+- The first admin needs a strong `ADMIN_PASSWORD` (12+ characters, not `password`). Without
+  one, production creates the admin with a random password in
+  `$APP_DATA_DIR/initial-admin-password` (mode 0600, never logged). The default `password`
+  never signs in when `APP_ENV=production`. Manage accounts with `site admin:user`.
 - Back up the data directory off the host (section 5). Test a restore.
 
 ## 1. Build
@@ -54,8 +58,14 @@ On start the service runs `migrate` and `db:seed` (creates the first admin when 
 demo content only with `SEED_DEMO=true`), then serves. Manage users:
 
 ```sh
-sudo -u site sh -c 'set -a; . /etc/site/site.env; site admin:user owner@example.com "<long password>" --role admin'
+sudo -u site sh -c 'set -a; . /etc/site/site.env; site admin:user owner@example.com --role admin'
 ```
+
+`admin:user` never takes the password as an argument (it would show in `ps` and shell
+history): in a terminal it asks twice; in a script, pipe it on stdin:
+`printf '%s\n' "$NEW_PASSWORD" | sudo -u site sh -c 'set -a; . /etc/site/site.env; site admin:user owner@example.com'`.
+Without a strong `ADMIN_PASSWORD`, read the first password once with
+`sudo cat /var/lib/site/initial-admin-password`, sign in, change it, then delete the file.
 
 ## 3. Caddy
 
@@ -70,18 +80,25 @@ curl -s -o /dev/null -w '%{http_code}\n' https://example.com/admin      # 302 to
 
 `TRUSTED_PROXIES=127.0.0.1,::1` (default) lets the app see real client addresses through
 Caddy, so form throttling works per visitor. If Caddy runs elsewhere, put its address there.
+Never set `TRUSTED_PROXIES=*`: any client could then fake `X-Forwarded-For` and get a fresh
+rate-limit bucket on every request.
 
 ## 4. Every deploy
 
 ```sh
 make verify && make release
-sudo cp /var/lib/site/database.sqlite /var/lib/site/database.pre-deploy.sqlite   # or a snapshot
+# Online copy of the live database (WAL mode): never `cp` the file while the site runs.
+sudo -u site sqlite3 /var/lib/site/database.sqlite ".backup '/var/lib/site/database.pre-deploy.sqlite'"
+# or, same result: sudo -u site sqlite3 /var/lib/site/database.sqlite "VACUUM INTO '/var/lib/site/database.pre-deploy.sqlite'"
 sudo install -m 0755 target/release/site /usr/local/bin/site
 sudo systemctl restart site          # migrations run on start
 curl -fsS https://example.com/healthz
 ```
 
-Rollback: reinstall the previous binary and, if a migration broke data, restore the copy.
+Rollback: reinstall the previous binary and, if a migration broke data, stop the service,
+move `database.sqlite-wal` and `database.sqlite-shm` aside, put the copy back as
+`database.sqlite`, and start the service. (`.backup` needs the `sqlite3` CLI:
+`apt install sqlite3`; `VACUUM INTO` fails if the target file already exists.)
 
 ## 5. Backups
 
@@ -123,15 +140,20 @@ data directory:
 
 ```sh
 docker build -t fastyrusty-site .
-docker run -d -p 127.0.0.1:8000:8000 -v site-data:/data \
-  -e APP_URL=https://example.com -e APP_PRESET=corporate -e ADMIN_PASSWORD='<long password>' \
-  fastyrusty-site
+# site.env: APP_URL, APP_PRESET, ADMIN_EMAIL, ADMIN_PASSWORD (12+ chars), TRUSTED_PROXIES
+docker run -d -p 127.0.0.1:8000:8000 -v site-data:/data --env-file /etc/site/site.env fastyrusty-site
 ```
+
+The image does not trust any proxy by default (`TRUSTED_PROXIES` stays `127.0.0.1,::1`, which
+never matches the Docker bridge). Set it to your proxy's address as the container sees it,
+such as the bridge gateway `172.17.0.1`; never `*`. Pass secrets with `--env-file`, not `-e`
+on the command line.
 
 ## Checklist
 
 - [ ] `make verify` passes; binary built from a clean, pushed commit
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, https `APP_URL`
-- [ ] admin password changed, `SEED_DEMO=false` for a real site
+- [ ] strong `ADMIN_PASSWORD` (or `initial-admin-password` read and deleted), `SEED_DEMO=false`
+- [ ] `TRUSTED_PROXIES` is loopback or the real proxy address, never `*`
 - [ ] Caddy serves HTTPS, `/healthz` is 200 through Caddy
 - [ ] backups scheduled and a restore tested

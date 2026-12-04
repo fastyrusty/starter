@@ -14,7 +14,7 @@ schema: `database/sql/shop.sql`.
 | `/products/{slug}` | product, Markdown description, attributes from `attributes_json`, add to cart |
 | `POST /cart/add`, `POST /cart/update` | `CartInput` (quantity 0–99, capped by stock); cart lives in the session |
 | `/cart` | lines, totals, quantity update (0 removes) |
-| `/checkout`, `POST /checkout` | `CheckoutInput` → `orders` + `order_items`, stock decremented (10/min per client) |
+| `/checkout`, `POST /checkout` | `CheckoutInput` → `orders` + `order_items` and the stock decrement in one transaction; a cart above the stock or with mixed currencies goes back to `/cart` with a message; the decrement is `stock = stock - n WHERE stock >= n`, so a concurrent order that took the stock aborts with 409 and nothing is written (10/min per client) |
 | `/orders/{number}` | confirmation, visible only to the session that placed the order |
 
 ## Admin
@@ -32,4 +32,4 @@ Widgets: products, new orders, revenue (USD, not cancelled), low stock (< 5).
 
 Put the provider call in `checkout_store` after the order is inserted (status `new`), redirect
 to the provider, and add a webhook route that sets `status = paid`. Keep amounts in cents.
-The cart assumes one currency per order (the last product's currency).
+An order has one currency: checkout refuses carts that mix currencies.

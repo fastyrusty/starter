@@ -21,10 +21,10 @@
       {{ csrf_field() }}
       <div class="ui-card__body stack-4">
         <div class="grid-2">
-          <div class="stack-2">{{ ui.label("Name", for="author_name", required=true) }}{{ ui.input("author_name", old("author_name", ""), id="author_name", required=true) }}{{ ui.field_error("author_name") }}</div>
-          <div class="stack-2">{{ ui.label("Email (not shown)", for="author_email") }}{{ ui.input("author_email", old("author_email", ""), type="email", id="author_email") }}{{ ui.field_error("author_email") }}</div>
+          <div class="stack-2">{{ ui.label("Name", for="author_name", required=true) }}{{ ui.input("author_name", old("author_name", ""), id="author_name", required=true, describedby=("author_name-error" if error("author_name") else "")) }}{{ ui.field_error("author_name") }}</div>
+          <div class="stack-2">{{ ui.label("Email (not shown)", for="author_email") }}{{ ui.input("author_email", old("author_email", ""), type="email", id="author_email", describedby=("author_email-error" if error("author_email") else "")) }}{{ ui.field_error("author_email") }}</div>
         </div>
-        <div class="stack-2">{{ ui.label("Comment", for="body", required=true) }}{{ ui.textarea("body", old("body", ""), id="body", required=true) }}{{ ui.field_error("body") }}</div>
+        <div class="stack-2">{{ ui.label("Comment", for="body", required=true) }}{{ ui.textarea("body", old("body", ""), id="body", required=true, describedby=("body-error" if error("body") else "")) }}{{ ui.field_error("body") }}</div>
       </div>
       <div class="ui-card__footer">{{ ui.button("Post comment", type="submit", icon_name="message") }}</div>
     </form>

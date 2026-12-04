@@ -47,10 +47,18 @@
   "env": [
     { "name": "APP_PRESET", "default": "corporate", "description": "crm, kanban, blog, corporate or shop" },
     { "name": "SITE_NAME", "default": "", "description": "Site and panel name; empty uses the preset's name" },
+    { "name": "APP_ENV", "default": "production", "description": "local or production; `site dev` uses local. Production refuses the default admin password and answers only the APP_URL host" },
+    { "name": "APP_DEBUG", "default": "false", "description": "Detailed error pages; never true in production" },
     { "name": "APP_URL", "default": "http://localhost:8000", "description": "Public URL; production answers only this host" },
     { "name": "ASSET_URL", "default": "", "description": "Optional URL prefix for CSS/JS when the app is served under a path (e.g. /p/abc); leave empty at the domain root" },
     { "name": "APP_DATA_DIR", "default": "storage/app", "description": "SQLite database, uploads and app key" },
+    { "name": "APP_KEY", "default": "", "description": "Encryption key (base64:...); empty generates $APP_DATA_DIR/app.key (mode 0600)", "secret": true },
+    { "name": "DATABASE_URL", "default": "", "description": "Empty uses $APP_DATA_DIR/database.sqlite; postgres://... needs the postgres build features" },
+    { "name": "AUTO_MIGRATE", "default": "true", "description": "Run migrate + db:seed before serving" },
+    { "name": "SEED_DEMO", "default": "true", "description": "Seed the preset's demo content on first start" },
+    { "name": "TRUSTED_PROXIES", "default": "127.0.0.1,::1", "description": "Comma-separated proxy IPs/CIDRs whose X-Forwarded-* headers are trusted; never *" },
     { "name": "ADMIN_EMAIL", "default": "admin@example.com", "description": "First admin account" },
-    { "name": "ADMIN_PASSWORD", "default": "password", "description": "First admin password", "secret": true }
+    { "name": "ADMIN_PASSWORD", "default": "password", "description": "First admin password. In production it must be 12+ characters and not `password`; otherwise a random one is written to $APP_DATA_DIR/initial-admin-password", "secret": true },
+    { "name": "ADMIN_AUTH", "default": "local", "description": "local (built-in users) or oidc (see docs/auth.md)" }
   ]
 }

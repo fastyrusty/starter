@@ -5,7 +5,7 @@
 {% block title %}{% if title is defined and title %}{{ title }} · {% endif %}{{ site.name }}{% endblock %}
 {% block meta %}<meta name="description" content="{{ description|default(site.tagline) }}">{% endblock %}
 {% block body %}
-<a class="sr-only" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-header__inner container">
     <a class="site-brand" href="/">{{ icon("layers") }}<span>{{ site.name }}</span></a>
@@ -20,7 +20,7 @@
     </div>
   </div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   {% if status %}<div class="container mt-4">{{ ui.alert(status, "success") }}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>

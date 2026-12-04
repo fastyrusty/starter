@@ -399,12 +399,38 @@ pub async fn checkout_store(request: Request) -> laravel::Result<Redirect> {
     let input: CheckoutInput = request.validate().await?;
     let session = request.session()?;
     let lines = cart_lines(session);
-    let (items, total, currency) = cart_items(&lines).await?;
-    if items.is_empty() {
-        return Ok(Redirect::to("/cart").with("status", "Your cart is empty."));
-    }
     let id = admin::util::new_id();
     let number = format!("FR-{}", &id[id.len() - 8..]);
+    // One transaction: the order, its items and the stock change commit together or not at all.
+    let placed =
+        db::transaction(async |_tx| place_order(&lines, &id, &number, &input).await).await?;
+    if let Err(problem) = placed {
+        return Ok(Redirect::to("/cart").with("status", problem));
+    }
+    let mut placed: Vec<String> = session.get("orders").unwrap_or_default();
+    placed.push(number.clone());
+    session.put("orders", &placed);
+    session.put("cart", Vec::<CartLine>::new());
+    Ok(Redirect::to(format!("/orders/{number}"))
+        .with("status", "Thank you! Your order has been placed."))
+}
+
+/// Check the cart and write the order. Runs inside a transaction. `Ok(Err(message))` means
+/// nothing was written and the customer should fix the cart; if a concurrent order took the
+/// stock after the check, the transaction fails (409) and rolls everything back.
+async fn place_order(
+    lines: &[CartLine],
+    id: &str,
+    number: &str,
+    input: &CheckoutInput,
+) -> laravel::Result<Result<(), String>> {
+    let (items, total, currency) = cart_items(lines).await?;
+    if items.is_empty() {
+        return Ok(Err("Your cart is empty.".into()));
+    }
+    if let Some(problem) = cart_problem(&items) {
+        return Ok(Err(problem));
+    }
     data::insert(
         "orders",
         json!({
@@ -416,24 +442,57 @@ pub async fn checkout_store(request: Request) -> laravel::Result<Redirect> {
     .await?;
     for item in &items {
         let product = &item["product"];
+        let product_id = product["id"].as_str().unwrap_or("").to_owned();
         let quantity = item["quantity"].as_i64().unwrap_or(1);
         data::insert(
             "order_items",
-            json!({"order_id": id, "product_id": product["id"], "name": product["name"], "unit_price_cents": product["price_cents"], "quantity": quantity}),
+            json!({"order_id": id, "product_id": product_id, "name": product["name"], "unit_price_cents": product["price_cents"], "quantity": quantity}),
         )
         .await?;
-        let stock = (product["stock"].as_i64().unwrap_or(0) - quantity).max(0);
-        db::table("products")
-            .filter(col("id").eq(product["id"].as_str().unwrap_or("").to_owned()))
-            .update(db::Values::new().set("stock", stock))
+        // `stock = stock - n` only where enough is left, so a concurrent order cannot oversell.
+        let updated = db::table("products")
+            .filter(col("id").eq(product_id) & col("stock").ge(quantity))
+            .decrement("stock", quantity)
             .await?;
+        if updated != 1 {
+            return Err(laravel::abort_with(
+                409,
+                "Another order just took the last items. Please review your cart and try again.",
+            ));
+        }
     }
-    let mut placed: Vec<String> = session.get("orders").unwrap_or_default();
-    placed.push(number.clone());
-    session.put("orders", &placed);
-    session.put("cart", Vec::<CartLine>::new());
-    Ok(Redirect::to(format!("/orders/{number}"))
-        .with("status", "Thank you! Your order has been placed."))
+    Ok(Ok(()))
+}
+
+/// Why a cart cannot be ordered as it is: mixed currencies or more than is in stock.
+fn cart_problem(items: &[Value]) -> Option<String> {
+    let currency = |item: &Value| {
+        item["product"]["currency"]
+            .as_str()
+            .unwrap_or("")
+            .to_owned()
+    };
+    if let Some(first) = items.first().map(currency)
+        && items.iter().any(|item| currency(item) != first)
+    {
+        return Some(
+            "Products in different currencies cannot be ordered together. Please order them separately."
+                .into(),
+        );
+    }
+    for item in items {
+        let product = &item["product"];
+        let stock = product["stock"].as_i64().unwrap_or(0);
+        if item["quantity"].as_i64().unwrap_or(1) > stock {
+            let name = product["name"].as_str().unwrap_or("A product");
+            return Some(if stock > 0 {
+                format!("Only {stock} of \u{201c}{name}\u{201d} left. Please update your cart.")
+            } else {
+                format!("\u{201c}{name}\u{201d} is out of stock. Please remove it from your cart.")
+            });
+        }
+    }
+    None
 }
 
 pub async fn order(Params(number): Params<String>, session: Session) -> laravel::Result<View> {

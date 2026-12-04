@@ -98,19 +98,95 @@ pub(crate) fn with_asset_prefix(path: &str, prefix: &str) -> String {
     }
 }
 
-/// Render Markdown to HTML. Raw HTML in the source is escaped, so user-authored text is safe.
+/// Render Markdown to safe HTML: `pulldown-cmark`, then the [`ammonia`] sanitizer.
+///
+/// Raw HTML in the source is shown as text. The sanitizer then keeps only safe tags and
+/// attributes and drops unsafe URL schemes (`javascript:`, `data:`, `vbscript:`, ...), so
+/// user-authored text cannot run scripts. Links get `rel="nofollow noopener noreferrer"`;
+/// absolute `http(s)://` links also open in a new window (`target="_blank"`).
+#[must_use]
 pub fn markdown(source: &str) -> String {
-    use pulldown_cmark::{Event, Options, Parser, html};
+    use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd, html};
+    let mut external = Vec::new();
     let parser = Parser::new_ext(
         source,
         Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH,
     )
     .map(|event| match event {
         Event::Html(raw) | Event::InlineHtml(raw) => Event::Text(raw),
+        Event::Start(Tag::Link {
+            ref dest_url,
+            ref title,
+            ..
+        }) => {
+            let is_external = is_external_url(dest_url);
+            external.push(is_external);
+            if !is_external {
+                return event;
+            }
+            let title = if title.is_empty() {
+                String::new()
+            } else {
+                format!(r#" title="{}""#, escape_attr(title))
+            };
+            Event::InlineHtml(
+                format!(
+                    r#"<a href="{}"{title} target="_blank">"#,
+                    escape_attr(dest_url)
+                )
+                .into(),
+            )
+        }
+        Event::End(TagEnd::Link) if external.pop() == Some(true) => {
+            Event::InlineHtml("</a>".into())
+        }
         other => other,
     });
     let mut out = String::new();
     html::push_html(&mut out, parser);
+    sanitizer().clean(&out).to_string()
+}
+
+/// The HTML policy for rendered Markdown (like bluemonday's UGC policy with
+/// `RequireNoFollowOnLinks` and target `_blank` on fully qualified links).
+fn sanitizer() -> &'static ammonia::Builder<'static> {
+    static POLICY: std::sync::LazyLock<ammonia::Builder<'static>> =
+        std::sync::LazyLock::new(|| {
+            let mut policy = ammonia::Builder::default();
+            policy
+                .url_schemes(["http", "https", "mailto", "tel"].into_iter().collect())
+                .link_rel(Some("nofollow noopener noreferrer"))
+                .add_tag_attributes("a", ["target"])
+                .attribute_filter(|element, attribute, value| {
+                    if element == "a" && attribute == "target" && value != "_blank" {
+                        None
+                    } else {
+                        Some(value.into())
+                    }
+                });
+            policy
+        });
+    &POLICY
+}
+
+/// `https://…`, `http://…` or protocol-relative `//…` links leave the site.
+fn is_external_url(url: &str) -> bool {
+    let lower = url.trim_start().to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("//")
+}
+
+fn escape_attr(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(ch),
+        }
+    }
     out
 }
 
@@ -161,6 +237,109 @@ mod tests {
         let html = markdown("# Hi\n\n<script>alert(1)</script>");
         assert!(html.contains("<h1>Hi</h1>"));
         assert!(!html.contains("<script>"));
+    }
+
+    /// No real tag in the output may script: unsafe tags, URL schemes or event handlers.
+    fn assert_no_script(source: &str) {
+        let html = markdown(source).to_ascii_lowercase();
+        for tag in html.split('<').skip(1) {
+            let tag = tag.split('>').next().unwrap_or("");
+            let name = tag.split([' ', '/']).next().unwrap_or("");
+            assert!(
+                !matches!(
+                    name,
+                    "script" | "iframe" | "object" | "embed" | "svg" | "style"
+                ),
+                "{source:?} rendered <{tag}>: {html}"
+            );
+            // Attribute names outside quoted values: no event handlers.
+            let names: String = tag.split('"').step_by(2).collect();
+            assert!(
+                !names.contains(" on") && !names.contains("\ton"),
+                "{source:?} rendered <{tag}>: {html}"
+            );
+            for attr in ["href=\"", "src=\""] {
+                if let Some(start) = tag.find(attr) {
+                    let value = tag[start + attr.len()..].trim_start();
+                    for bad in ["javascript:", "vbscript:", "data:"] {
+                        assert!(
+                            !value.starts_with(bad),
+                            "{source:?} rendered <{tag}>: {html}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn markdown_drops_unsafe_urls_and_html() {
+        for source in [
+            "[x](javascript:alert(1))",
+            "[x](JaVaScRiPt:alert(1))",
+            "[x](  javascript:alert(1))",
+            "[x](&#106;avascript:alert(1))",
+            "[x](&#x6A;avascript&colon;alert(1))",
+            "[x](java\tscript:alert(1))",
+            "[x](vbscript:msgbox(1))",
+            "[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)",
+            "![x](javascript:alert(1))",
+            "![x](data:image/svg+xml,<svg onload=alert(1)>)",
+            "<javascript:alert(1)>",
+            "[x][r]\n\n[r]: javascript:alert(1)",
+            "<img src=x onerror=alert(1)>",
+            "<a href=\"javascript:alert(1)\">x</a>",
+            "<iframe src=\"https://evil.example\"></iframe>",
+            "<scr<script>ipt>alert(1)</script>",
+            "[x](https://ok.example \"\\\" onclick=\\\"alert(1)\")",
+        ] {
+            assert_no_script(source);
+        }
+    }
+
+    #[test]
+    fn markdown_external_links_open_safely() {
+        let html = markdown("[site](https://example.com/a?b=1&c=2 \"Title\")");
+        assert!(
+            html.contains(r#"href="https://example.com/a?b=1&amp;c=2""#),
+            "{html}"
+        );
+        assert!(html.contains(r#"target="_blank""#), "{html}");
+        assert!(
+            html.contains(r#"rel="nofollow noopener noreferrer""#),
+            "{html}"
+        );
+        assert!(html.contains(r#"title="Title""#), "{html}");
+        assert!(html.contains(">site</a>"), "{html}");
+
+        let internal = markdown("[about](/p/about) and [mail](mailto:a@example.com)");
+        assert!(internal.contains(r#"href="/p/about""#), "{internal}");
+        assert!(
+            internal.contains(r#"href="mailto:a@example.com""#),
+            "{internal}"
+        );
+        assert!(!internal.contains("target="), "{internal}");
+        assert!(internal.contains("nofollow"), "{internal}");
+    }
+
+    #[test]
+    fn markdown_keeps_formatting() {
+        let html = markdown(
+            "## Title\n\n**bold** _it_ `code` ~~old~~\n\n- a\n- b\n\n```\nfn main() {}\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![alt](/media/x.png)",
+        );
+        for want in [
+            "<h2>Title</h2>",
+            "<strong>bold</strong>",
+            "<em>it</em>",
+            "<code>code</code>",
+            "<del>old</del>",
+            "<li>a</li>",
+            "<pre><code>fn main() {}",
+            "<table>",
+            r#"<img src="/media/x.png" alt="alt">"#,
+        ] {
+            assert!(html.contains(want), "missing {want}: {html}");
+        }
     }
 
     #[test]

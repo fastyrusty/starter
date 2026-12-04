@@ -100,6 +100,13 @@ async fn admin_requires_login_and_creates_records(app: Application) {
         .await
         .assert_ok()
         .assert_see("Web design");
+    app.get("/admin/r/services/create")
+        .with_session(admin_session(&id))
+        .await
+        .assert_ok()
+        .assert_see("data-md-editor")
+        .assert_see("/admin/markdown/preview")
+        .assert_see("role=\"tablist\"");
     app.post("/admin/r/services")
         .with_session(admin_session(&id))
         .form([
@@ -208,6 +215,82 @@ async fn shop_cart_and_checkout_create_an_order(app: Application) {
     assert_eq!(app::data::int(&product, "stock"), 97);
 }
 
+#[cfg(feature = "shop")]
+#[laravel::test(app = shop)]
+async fn shop_checkout_refuses_oversell_and_mixed_currencies(app: Application) {
+    seeded(Preset::Shop).await;
+    let product = app::data::find_by("products", "slug", "sticker-pack")
+        .await
+        .unwrap()
+        .unwrap();
+    let product_id = app::data::text(&product, "id").to_owned();
+    let added = app
+        .post("/cart/add")
+        .form([("product_id", product_id.as_str()), ("quantity", "3")])
+        .await;
+    added.assert_redirect_to("/cart");
+    // Someone else bought most of the stock after the cart was filled.
+    laravel::db::table("products")
+        .filter(laravel::db::col("id").eq(product_id.clone()))
+        .update(laravel::db::Values::new().set("stock", 2_i64))
+        .await
+        .unwrap();
+    let customer = [
+        ("customer_name", "Bo"),
+        ("email", "oversell@example.com"),
+        ("address", "1 Main street"),
+    ];
+    app.post("/checkout")
+        .with_cookies_from(&added)
+        .form(customer)
+        .await
+        .assert_redirect_to("/cart");
+    assert!(
+        app::data::find_by("orders", "email", "oversell@example.com")
+            .await
+            .unwrap()
+            .is_none(),
+        "no order for a cart that exceeds the stock"
+    );
+    let product = app::data::find_by("products", "id", &product_id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(app::data::int(&product, "stock"), 2);
+
+    // Mixed currencies in one cart are refused too.
+    let euro = app::data::insert(
+        "products",
+        json!({"name": "Euro mug", "slug": "euro-mug", "price_cents": 900, "currency": "EUR", "stock": 5, "status": "active"}),
+    )
+    .await
+    .unwrap();
+    let first = app
+        .post("/cart/add")
+        .form([("product_id", product_id.as_str()), ("quantity", "1")])
+        .await;
+    let both = app
+        .post("/cart/add")
+        .with_cookies_from(&first)
+        .form([("product_id", euro.as_str()), ("quantity", "1")])
+        .await;
+    app.post("/checkout")
+        .with_cookies_from(&both)
+        .form([
+            ("customer_name", "Bo"),
+            ("email", "mixed@example.com"),
+            ("address", "1 Main street"),
+        ])
+        .await
+        .assert_redirect_to("/cart");
+    assert!(
+        app::data::find_by("orders", "email", "mixed@example.com")
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
 #[cfg(feature = "crm")]
 #[laravel::test(app = crm)]
 async fn crm_pipeline_moves_deals(app: Application) {
@@ -266,4 +349,65 @@ async fn kanban_board_adds_and_moves_tasks(app: Application) {
         app::data::text(&task, "column_id"),
         app::data::text(&done, "id")
     );
+}
+
+// ---------------------------------------------------------------- markdown editor (any preset)
+
+fn first_preset() -> Application {
+    app::testing::configure().create()
+}
+
+fn first_compiled() -> Preset {
+    Preset::ALL
+        .into_iter()
+        .find(|p| p.compiled())
+        .expect("a compiled preset")
+}
+
+#[laravel::test(app = first_preset)]
+async fn markdown_preview_requires_an_admin(app: Application) {
+    seeded(first_compiled()).await;
+    app.post("/admin/markdown/preview")
+        .header("accept", "application/json")
+        .json(json!({"markdown": "**hi**"}))
+        .await
+        .assert_status(401);
+    app.post("/admin/markdown/preview")
+        .form([("markdown", "**hi**")])
+        .await
+        .assert_redirect();
+}
+
+#[laravel::test(app = first_preset)]
+async fn markdown_preview_renders_sanitized_html(app: Application) {
+    let id = seeded(first_compiled()).await;
+    let source = "**hi** [bad](javascript:alert(1)) <script>alert(1)</script> \
+                  <img src=x onerror=alert(1)> [ext](https://example.com)";
+    let response = app
+        .post("/admin/markdown/preview")
+        .with_session(admin_session(&id))
+        .header("accept", "application/json")
+        .json(json!({ "markdown": source }))
+        .await;
+    response.assert_ok();
+    let html = response.json()["html"].as_str().unwrap_or("").to_owned();
+    assert!(html.contains("<strong>hi</strong>"), "{html}");
+    assert!(!html.contains("javascript:"), "{html}");
+    assert!(!html.contains("<script"), "{html}");
+    assert!(!html.contains("<img"), "{html}");
+    assert!(html.contains(r#"href="https://example.com""#), "{html}");
+    assert!(html.contains(r#"target="_blank""#), "{html}");
+    assert!(html.contains("noopener"), "{html}");
+}
+
+#[laravel::test(app = first_preset)]
+async fn markdown_preview_rejects_cross_site_posts(app: Application) {
+    let id = seeded(first_compiled()).await;
+    app.post("/admin/markdown/preview")
+        .with_session(admin_session(&id))
+        .header("sec-fetch-site", "cross-site")
+        .header("accept", "application/json")
+        .json(json!({"markdown": "**hi**"}))
+        .await
+        .assert_status(419);
 }

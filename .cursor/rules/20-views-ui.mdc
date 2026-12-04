@@ -7,11 +7,14 @@ alwaysApply: false
 - View names use dots and a namespace: `site::shop.cart` = `resources/views/shop/cart.html`; `admin::...`, `ui::...` live in the crates.
 - Public pages `{% extends "site::layout" %}` and fill `{% block content %}`; set `{% set title = ... %}` for `<title>`. Layout data: `site` (name, nav, tagline, cart_count), `active`, `status`.
 - Import components: `{% import "ui::components" as ui %}` and `{% from "ui::icons" import icon %}` in each template that uses them (includes and children do not inherit imports).
-- Components: `ui.button(label, type, variant, size, icon_name, href, attrs)`, `ui.badge`, `ui.alert`, `ui.label`, `ui.input`, `ui.textarea`, `ui.select`, `ui.checkbox`, `ui.field_error(name)`, `ui.card` (call block), `ui.stat`, `ui.empty`, `ui.image`, `ui.avatar`, `ui.pagination`.
-- Filters: `|markdown` (raw HTML escaped), `|money(currency)` (minor units), `|date`.
+- Components: `ui.button(label, type, variant, size, icon_name, href, attrs)`, `ui.badge`, `ui.alert`, `ui.label`, `ui.input`, `ui.textarea`, `ui.select`, `ui.checkbox`, `ui.field_error(name, id)`, `ui.markdown_editor(name, value, id, rows, required, describedby, preview_url)`, `ui.card` (call block), `ui.stat`, `ui.empty`, `ui.image`, `ui.avatar`, `ui.pagination`.
+- `ui.input`/`ui.textarea`/`ui.select` take `describedby` (ids of help and error text, e.g. `"f-title-help f-title-error"`); give help `<p class="ui-help" id="...-help">`.
+- Every layout starts with `<a class="skip-link" href="#main">` and `<main id="main" tabindex="-1">`.
+- Filters: `|markdown` (pulldown-cmark, raw HTML escaped, then ammonia: no scripts, no `javascript:`/`data:` URLs, `rel="nofollow noopener noreferrer"`, external links `target="_blank"`), `|money(currency)` (minor units), `|date`.
 - Forms: `{{ csrf_field() }}`, `old(name, default)` for re-filled input, `ui.field_error(name)` after each control.
 - Strict undefined: guard optional data with `is defined` or `|default`. Do not name data `attributes`.
 - Spacing: 8px scale only (`gap-2` 8px, `gap-4` 16px, `gap-6` 24px, `gap-8` 32px; same for `p-*`, `py-*`, `stack-*`). 4px (`--s-h`) only inside controls. No inline `style=`, no external assets, no CSS frameworks.
-- JS behaviours in `crates/ui/public/ui.js` are attribute-driven: `data-confirm`, `data-select-all`, `data-slug-from`, `data-theme-toggle`, `data-repeat*`, `data-kanban*`.
+- JS behaviours in `crates/ui/public/ui.js` are attribute-driven: `data-confirm`, `data-select-all`, `data-slug-from`, `data-theme-toggle`, `data-repeat*`, `data-kanban*` (drag and drop, `data-kanban-dir` move buttons, Alt+arrows), `data-md-*` (markdown editor). Elements that only work with JS start `hidden` and the script reveals them. No npm, no libraries.
+- Colors: text on tinted backgrounds uses `--success-text`, `--warning-text`, `--info-text`, `--destructive-text` (WCAG AA); `--ring` is 3:1+ on the background.
 - Asset URLs in templates must be root-relative. Use `ui_asset('ui.css')` or `asset_path('namespace', 'file')`, never `vendor_asset()` (it returns `http://<request-host>/vendor/…` and breaks behind a preview proxy). When a proxy serves the app under a path prefix, set `ASSET_URL` (no trailing slash), e.g. `/p/abc`.
 

@@ -16,7 +16,9 @@ Run: `make dev PRESET=kanban` · code: `src/presets/kanban.rs` (+ `board.rs`) ·
 | `POST /app/tasks/move` | JSON `{task, column, position}` (`MoveInput`); the column must belong to the task's board |
 
 Drag and drop is vanilla JS in `crates/ui/public/ui.js` (`data-kanban*` attributes); a failed
-save reloads the page so the board shows the stored order.
+save reloads the page so the board shows the stored order. Keyboard: each card has move
+buttons (previous/next column, up, down), and Alt+arrow keys move the focused card; a live
+region announces the new place. Moves are saved in one transaction (`data::move_to`).
 
 ## Admin
 

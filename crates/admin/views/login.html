@@ -14,8 +14,8 @@
       <form method="POST" action="{{ panel.path }}/login" class="stack-4" novalidate>
         {{ csrf_field() }}
         <input type="hidden" name="next" value="{{ next }}">
-        <div>{{ ui.label("Email", "email") }}{{ ui.input("email", old("email", ""), type="email", required=true, attrs={"autocomplete": "username"}) }}{{ ui.field_error("email") }}</div>
-        <div>{{ ui.label("Password", "password") }}{{ ui.input("password", "", type="password", required=true, attrs={"autocomplete": "current-password"}) }}{{ ui.field_error("password") }}</div>
+        <div>{{ ui.label("Email", "email") }}{{ ui.input("email", old("email", ""), type="email", required=true, attrs={"autocomplete": "username"}, describedby=("email-error" if error("email") else "")) }}{{ ui.field_error("email") }}</div>
+        <div>{{ ui.label("Password", "password") }}{{ ui.input("password", "", type="password", required=true, attrs={"autocomplete": "current-password"}, describedby=("password-error" if error("password") else "")) }}{{ ui.field_error("password") }}</div>
         {{ ui.button("Sign in", type="submit", attrs={"class": "w-full"}) }}
       </form>
       {% else %}

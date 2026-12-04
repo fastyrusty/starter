@@ -27,6 +27,11 @@ the *Status in 0.2.0* column records how each one was checked.
 | Framework error pages (404, 500) carry inline `<style>` | `deploy/Caddyfile.example` allows `style-src 'unsafe-inline'`; own pages use only the embedded CSS | still present, **re-tested on 0.2.0**: a 404 response contains inline styles |
 | The `web` group starts a session (cookie) on every public page | Accepted; documented in `deploy/README.md` | still present |
 | `vendor_asset()` returns an absolute URL with the request host (`http://<host>/vendor/…?id=…`) | Templates use `ui_asset()` / `asset_path()`, which keep only path and query and prepend `ASSET_URL` when set | still present in 0.2.0 (`url::vendor_asset` uses `context.origin()`; `Assets::hash` is `pub(crate)`; no path-only API). Workaround added. |
+| `APP_ENV` defaults to `production` when unset | A plain `site serve` (double-clicked binary, Docker, systemd) is production. `db:seed` never uses the default admin password there (random one in `$APP_DATA_DIR/initial-admin-password`, 0600); the login refuses `password`; `site dev` sets `APP_ENV=local` | framework default (`config/app.rs`); found in the December 2026 update |
+| No HTML sanitizer for user Markdown | `ui::markdown` = pulldown-cmark (raw HTML → text) + `ammonia` (safe tags, `http/https/mailto/tel` only, `rel="nofollow noopener noreferrer"`, `target="_blank"` on absolute links) | not provided by the framework |
+| `console.password()` needs a terminal; there is no "read a secret from stdin" for scripts | `admin:user` prompts when interactive, otherwise reads the first stdin line; passwords are never arguments | still present |
+| The test app's `refresh_database()` refuses to run unless `APP_ENV=testing` | Production-only behaviour (default password refused, seeding rules) is unit-tested as pure functions (`admin::auth::default_password_refused`, `strong_enough`) instead of feature tests | still present |
+| `db::table` has no row locking (`SELECT … FOR UPDATE`) | Checkout runs in `db::transaction` and decrements with `stock = stock - n WHERE stock >= n` (`decrement` + filter), checking the affected-row count | still present |
 
 ## Not a gap anymore, but changed in 0.2.0
 

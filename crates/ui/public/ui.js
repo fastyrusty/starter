@@ -70,11 +70,214 @@
     try { localStorage.setItem("theme", next); } catch (_) {}
   });
 
+  // Roving focus for a group of buttons (ARIA tabs and toolbars): arrows, Home and End.
+  function roving(group, selector, onMove) {
+    group.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(group.querySelectorAll(selector));
+      var index = items.indexOf(document.activeElement);
+      if (index < 0) return;
+      var next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: items.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      next = (next + items.length) % items.length;
+      items.forEach(function (item, i) { item.setAttribute("tabindex", i === next ? "0" : "-1"); });
+      items[next].focus();
+      if (onMove) onMove(items[next]);
+    });
+  }
+
+  // Markdown editor: ui.markdown_editor macro, [data-md-editor] around a textarea.
+  // Without this script it stays a plain textarea.
+  document.querySelectorAll("[data-md-editor]").forEach(function (editor) {
+    var area = editor.querySelector("textarea");
+    var bar = editor.querySelector("[data-md-bar]");
+    var write = editor.querySelector("[data-md-write]");
+    var preview = editor.querySelector("[data-md-preview]");
+    var tools = editor.querySelector("[data-md-tools]");
+    var url = editor.getAttribute("data-preview-url");
+    if (!area || !bar) return;
+    bar.hidden = false;
+    var writeTab = editor.querySelector('[data-md-tab="write"]');
+    if (writeTab) {
+      write.setAttribute("role", "tabpanel");
+      write.setAttribute("aria-labelledby", writeTab.id);
+    }
+
+    function replace(start, end, text, selectFrom, selectTo) {
+      area.focus();
+      area.setSelectionRange(start, end);
+      // execCommand keeps the browser's undo history; setRangeText is the fallback.
+      var done = false;
+      try { done = document.execCommand("insertText", false, text); } catch (_) {}
+      if (!done) {
+        area.setRangeText(text, start, end, "end");
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      area.setSelectionRange(start + selectFrom, start + selectTo);
+    }
+    function wrap(before, after, placeholder) {
+      var start = area.selectionStart, end = area.selectionEnd;
+      var picked = area.value.slice(start, end) || placeholder;
+      replace(start, end, before + picked + after, before.length, before.length + picked.length);
+    }
+    function prefixLines(prefix) {
+      var value = area.value;
+      var start = value.lastIndexOf("\n", area.selectionStart - 1) + 1;
+      var end = value.indexOf("\n", area.selectionEnd);
+      if (end < 0) end = value.length;
+      var lines = value.slice(start, end).split("\n");
+      var all = lines.every(function (line) { return line.indexOf(prefix) === 0; });
+      var text = lines.map(function (line) {
+        return all ? line.slice(prefix.length) : prefix + line;
+      }).join("\n");
+      // A caret stays a caret (at the line end); a selection keeps the changed lines selected.
+      var caret = area.selectionStart === area.selectionEnd;
+      replace(start, end, text, caret ? text.length : 0, text.length);
+    }
+    var commands = {
+      bold: function () { wrap("**", "**", "bold text"); },
+      italic: function () { wrap("_", "_", "italic text"); },
+      heading: function () { prefixLines("## "); },
+      list: function () { prefixLines("- "); },
+      code: function () {
+        var picked = area.value.slice(area.selectionStart, area.selectionEnd);
+        if (picked.indexOf("\n") >= 0) wrap("```\n", "\n```", "");
+        else wrap("`", "`", "code");
+      },
+      link: function () {
+        var start = area.selectionStart, end = area.selectionEnd;
+        var label = area.value.slice(start, end) || "link text";
+        var text = "[" + label + "](https://)";
+        replace(start, end, text, label.length + 3, text.length - 1);
+      }
+    };
+
+    if (tools) {
+      roving(tools, "[data-md-cmd]");
+      tools.addEventListener("click", function (e) {
+        var button = e.target.closest("[data-md-cmd]");
+        if (button && commands[button.getAttribute("data-md-cmd")]) commands[button.getAttribute("data-md-cmd")]();
+      });
+    }
+    area.addEventListener("keydown", function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      var key = { b: "bold", i: "italic", k: "link" }[e.key.toLowerCase()];
+      if (!key) return;
+      e.preventDefault();
+      commands[key]();
+    });
+
+    var tabs = Array.prototype.slice.call(editor.querySelectorAll("[data-md-tab]"));
+    function show(mode) {
+      tabs.forEach(function (tab) {
+        var on = tab.getAttribute("data-md-tab") === mode;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      write.hidden = mode !== "write";
+      if (tools) tools.hidden = mode !== "write";
+      if (!preview) return;
+      preview.hidden = mode !== "preview";
+      if (mode !== "preview") return;
+      if (!area.value.trim()) {
+        preview.innerHTML = '<p class="text-muted">Nothing to preview.</p>';
+        return;
+      }
+      preview.setAttribute("aria-busy", "true");
+      preview.innerHTML = '<p class="text-muted">Loading preview…</p>';
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": csrf() },
+        body: JSON.stringify({ markdown: area.value })
+      }).then(function (res) {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      }).then(function (data) {
+        // The server renders and sanitizes the HTML (pulldown-cmark + ammonia).
+        preview.innerHTML = data.html || '<p class="text-muted">Nothing to preview.</p>';
+      }).catch(function () {
+        preview.innerHTML = '<p class="text-destructive">Preview is not available. Your text is not lost.</p>';
+      }).then(function () { preview.removeAttribute("aria-busy"); });
+    }
+    if (tabs.length) {
+      var tablist = editor.querySelector('[role="tablist"]');
+      roving(tablist, "[data-md-tab]", function (tab) { show(tab.getAttribute("data-md-tab")); });
+      tablist.addEventListener("click", function (e) {
+        var tab = e.target.closest("[data-md-tab]");
+        if (tab) show(tab.getAttribute("data-md-tab"));
+      });
+    }
+  });
+
   // Kanban drag and drop: <div data-kanban data-move-url="/app/tasks/move">
-  //   lists: [data-kanban-list][data-column="ID"], cards: [data-kanban-card][data-id="ID"] draggable
+  //   lists: [data-kanban-list][data-column="ID"], cards: [data-kanban-card][data-id="ID"] draggable.
+  //   Keyboard: the [data-kanban-move] buttons on a card, or Alt+arrow keys while it has focus.
   document.querySelectorAll("[data-kanban]").forEach(function (board) {
     var url = board.getAttribute("data-move-url");
+    var status = board.querySelector("[data-kanban-status]");
     var dragged = null;
+    board.querySelectorAll("[data-kanban-move], [data-kanban-help]").forEach(function (el) { el.hidden = false; });
+
+    function lists() { return Array.prototype.slice.call(board.querySelectorAll("[data-kanban-list]")); }
+    function save(card) {
+      var list = card.closest("[data-kanban-list]");
+      var cards = Array.prototype.slice.call(list.querySelectorAll("[data-kanban-card]"));
+      lists().forEach(function (l) {
+        var count = l.parentElement.querySelector("[data-kanban-count]");
+        if (count) count.textContent = l.querySelectorAll("[data-kanban-card]").length;
+      });
+      if (!url) return;
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": csrf() },
+        body: JSON.stringify({
+          task: card.getAttribute("data-id"),
+          column: list.getAttribute("data-column"),
+          position: cards.indexOf(card)
+        })
+      }).then(function (res) {
+        if (!res.ok) window.location.reload();
+      }).catch(function () { window.location.reload(); });
+    }
+    function moveBy(card, direction) {
+      var list = card.closest("[data-kanban-list]");
+      var all = lists();
+      var column = all.indexOf(list);
+      if (direction === "up" || direction === "down") {
+        var sibling = direction === "up" ? card.previousElementSibling : card.nextElementSibling;
+        if (!sibling) return;
+        if (direction === "up") list.insertBefore(card, sibling); else list.insertBefore(sibling, card);
+      } else {
+        var target = all[column + (direction === "left" ? -1 : 1)];
+        if (!target) return;
+        target.appendChild(card);
+      }
+      var name = card.closest("[data-kanban-list]").getAttribute("data-column-name") || "";
+      var position = Array.prototype.indexOf.call(card.parentElement.children, card) + 1;
+      if (status) status.textContent = "Moved to " + name + ", position " + position + ".";
+      save(card);
+      var again = card.querySelector('[data-kanban-dir="' + direction + '"]');
+      if (again && document.activeElement && card.contains(document.activeElement) &&
+          document.activeElement.hasAttribute("data-kanban-dir")) again.focus();
+    }
+    board.addEventListener("click", function (e) {
+      var button = e.target.closest("[data-kanban-dir]");
+      if (!button) return;
+      moveBy(button.closest("[data-kanban-card]"), button.getAttribute("data-kanban-dir"));
+    });
+    board.addEventListener("keydown", function (e) {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      var direction = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[e.key];
+      var card = e.target.closest && e.target.closest("[data-kanban-card]");
+      if (!direction || !card) return;
+      e.preventDefault();
+      var focused = document.activeElement;
+      moveBy(card, direction);
+      if (focused && card.contains(focused)) focused.focus();
+    });
+
     board.addEventListener("dragstart", function (e) {
       var card = e.target.closest("[data-kanban-card]");
       if (!card) return;
@@ -109,25 +312,7 @@
       if (!list || !dragged) return;
       e.preventDefault();
       list.classList.remove("is-over");
-      var cards = Array.prototype.slice.call(list.querySelectorAll("[data-kanban-card]"));
-      var body = {
-        task: dragged.getAttribute("data-id"),
-        column: list.getAttribute("data-column"),
-        position: cards.indexOf(dragged)
-      };
-      board.querySelectorAll("[data-kanban-list]").forEach(function (l) {
-        var count = l.parentElement.querySelector("[data-kanban-count]");
-        if (count) count.textContent = l.querySelectorAll("[data-kanban-card]").length;
-      });
-      if (!url) return;
-      fetch(url, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": csrf() },
-        body: JSON.stringify(body)
-      }).then(function (res) {
-        if (!res.ok) window.location.reload();
-      }).catch(function () { window.location.reload(); });
+      save(dragged);
     });
   });
 })();

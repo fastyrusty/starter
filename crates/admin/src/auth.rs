@@ -100,6 +100,27 @@ pub async fn require(session: &Session) -> laravel::Result<AdminUser> {
         .ok_or_else(|| laravel::abort_with(403, "Sign in to the admin panel."))
 }
 
+/// The documented development password (`ADMIN_PASSWORD` default). Never accepted in production.
+pub const DEFAULT_PASSWORD: &str = "password";
+
+/// Minimum length of an admin password in production.
+pub const MIN_PRODUCTION_PASSWORD: usize = 12;
+
+/// Whether a password may be used for an admin in production: not the default, long enough.
+#[must_use]
+pub fn strong_enough(password: &str) -> bool {
+    password != DEFAULT_PASSWORD
+        && !password.starts_with("change-me")
+        && password.chars().count() >= MIN_PRODUCTION_PASSWORD
+}
+
+/// Whether a login with this password is refused outright: the default password never signs
+/// in when `APP_ENV=production`, even if an account still has it (say, a copied dev database).
+#[must_use]
+pub fn default_password_refused(production: bool, password: &str) -> bool {
+    production && password == DEFAULT_PASSWORD
+}
+
 /// Create or update a local admin. Used by `admin:user` and seeders.
 pub async fn upsert_local_user(
     email: &str,
@@ -237,5 +258,31 @@ pub fn safe_next(next: Option<&str>, fallback: &str) -> String {
             path.to_owned()
         }
         _ => fallback.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_password_never_works_in_production() {
+        assert!(default_password_refused(true, "password"));
+        assert!(!default_password_refused(false, "password"));
+        assert!(!default_password_refused(true, "a-long-passphrase"));
+        assert!(!strong_enough("password"));
+        assert!(!strong_enough("short-pass"));
+        assert!(!strong_enough("change-me-to-a-long-random-password"));
+        assert!(strong_enough("a-long-passphrase"));
+    }
+
+    #[test]
+    fn next_must_be_a_local_path() {
+        assert_eq!(
+            safe_next(Some("/admin/r/posts"), "/admin"),
+            "/admin/r/posts"
+        );
+        assert_eq!(safe_next(Some("//evil.example"), "/admin"), "/admin");
+        assert_eq!(safe_next(Some("https://evil.example"), "/admin"), "/admin");
     }
 }

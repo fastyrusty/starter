@@ -34,9 +34,13 @@ A release binary works the same without a checkout:
 ```sh
 make release
 ./target/release/site --preset shop --port 8080     # data in ~/.local/share/fastyrusty-site
-./target/release/site admin:user me@example.com 'a-long-password'
+./target/release/site admin:user me@example.com     # asks for the password
 ./target/release/site --help
 ```
+
+A plain `site serve` runs with `APP_ENV=production`: the default password `password` does
+not sign in there. Set `ADMIN_PASSWORD` (12+ characters) before the first start, or read the
+generated one from `<data dir>/initial-admin-password`, then change it with `admin:user`.
 
 ## Develop
 
@@ -45,6 +49,7 @@ make verify       # fmt --check + clippy -D warnings + tests + build (run before
 make test
 make smoke PRESET=corporate   # curl end-to-end check against a running binary
 make export PRESET=blog OUT=/tmp/my-blog   # single-preset project
+cargo deny check  # advisories, licenses, sources (CI runs it; Dependabot opens weekly updates)
 ```
 
 Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).

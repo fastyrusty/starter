@@ -12,7 +12,9 @@ pub struct StarterConfig {
     /// The first admin account, created by `db:seed` when no admin exists yet.
     #[env("ADMIN_EMAIL", default = "admin@example.com")]
     pub admin_email: String,
-    /// Password of the first admin. Change it, or run `site admin:user <email> <password>`.
+    /// Password of the first admin. In production it must be 12+ characters and not the
+    /// default, or `db:seed` generates one (see `database/seeders`). Change it with
+    /// `site admin:user <email>`.
     #[env("ADMIN_PASSWORD", default = "password")]
     pub admin_password: String,
     /// Reverse proxies whose `X-Forwarded-*` headers are trusted (comma-separated IPs/CIDRs).

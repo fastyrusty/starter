@@ -1,0 +1,23 @@
+# Weekly update PRs for Cargo crates and GitHub Actions. Review them like any change:
+# `make verify` must pass (CI runs it), and Laravel Rust bumps follow the upgrade skill.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+    ignore:
+      # Framework upgrades are done by hand (docs/upgrade.md, skill upgrade-laravel-rust).
+      - dependency-name: laravel-rust
+        update-types: [version-update:semver-minor, version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

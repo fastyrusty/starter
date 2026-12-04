@@ -86,6 +86,27 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+/// Write a secret file readable only by its owner (mode 0600 on Unix). An existing file is
+/// replaced, and its mode is tightened too.
+pub fn write_private(path: &Path, contents: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+    }
+    file.write_all(contents.as_bytes())?;
+    file.sync_all()
+}
+
 fn ensure_app_key(dir: &Path) -> Result<(), String> {
     if env_or_dotenv("APP_KEY").is_some() {
         return Ok(());
@@ -98,7 +119,7 @@ fn ensure_app_key(dir: &Path) -> Result<(), String> {
             getrandom::fill(&mut bytes)
                 .map_err(|e| format!("could not generate an app key: {e}"))?;
             let key = format!("base64:{}", base64(&bytes));
-            std::fs::write(&path, &key)
+            write_private(&path, &key)
                 .map_err(|e| format!("could not write {}: {e}", path.display()))?;
             key
         }
@@ -225,5 +246,33 @@ pub fn reexec_if_needed(original: &[String], rest: &[String]) -> Option<std::pro
         Some(std::process::ExitCode::from(
             status.code().unwrap_or(1) as u8
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn base64_matches_rfc4648() {
+        assert_eq!(base64(b"foobar"), "Zm9vYmFy");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"f"), "Zg==");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn private_files_are_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("fasty-boot-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("app.key");
+        std::fs::write(&path, "old").unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        write_private(&path, "secret").unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "secret");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

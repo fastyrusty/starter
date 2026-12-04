@@ -47,6 +47,17 @@ pub async fn move_to(
     group: &str,
     position: usize,
 ) -> laravel::Result<()> {
+    // One transaction, so two moves at once cannot leave the group half renumbered.
+    db::transaction(async |_tx| renumber(table, id, group_column, group, position).await).await
+}
+
+async fn renumber(
+    table: &str,
+    id: &str,
+    group_column: &str,
+    group: &str,
+    position: usize,
+) -> laravel::Result<()> {
     let rows: Vec<Row> = db::table(table)
         .filter(col(group_column).eq(group.to_owned()) & col("id").ne(id.to_owned()))
         .order_by(col("position").asc())

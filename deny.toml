@@ -1,0 +1,40 @@
+# cargo-deny: advisories (RustSec), licenses, banned/duplicate crates, and dependency sources.
+# CI runs `cargo deny check`; locally: `cargo install cargo-deny --locked && cargo deny check`.
+
+[graph]
+all-features = false
+
+[advisories]
+# Every RustSec advisory (vulnerability, unmaintained, unsound, yanked) fails the check.
+# To accept one deliberately, add `ignore = [{ id = "RUSTSEC-YYYY-NNNN", reason = "..." }]`.
+yanked = "deny"
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "BSL-1.0",
+    "0BSD",
+    "CDLA-Permissive-2.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# Builds must work offline from crates.io only: no git dependencies, no other registries.
+unknown-registry = "deny"
+unknown-git = "deny"

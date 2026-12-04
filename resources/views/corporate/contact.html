@@ -11,12 +11,12 @@
     {{ csrf_field() }}
     <div class="ui-card__body stack-4">
       <div class="grid-2">
-        <div class="stack-2">{{ ui.label("Name", for="name", required=true) }}{{ ui.input("name", old("name", ""), id="name", required=true, attrs={"autocomplete": "name"}) }}{{ ui.field_error("name") }}</div>
-        <div class="stack-2">{{ ui.label("Email", for="email", required=true) }}{{ ui.input("email", old("email", ""), type="email", id="email", required=true, attrs={"autocomplete": "email"}) }}{{ ui.field_error("email") }}</div>
-        <div class="stack-2">{{ ui.label("Phone", for="phone") }}{{ ui.input("phone", old("phone", ""), type="tel", id="phone") }}{{ ui.field_error("phone") }}</div>
-        <div class="stack-2">{{ ui.label("Company", for="company") }}{{ ui.input("company", old("company", ""), id="company") }}{{ ui.field_error("company") }}</div>
+        <div class="stack-2">{{ ui.label("Name", for="name", required=true) }}{{ ui.input("name", old("name", ""), id="name", required=true, attrs={"autocomplete": "name"}, describedby=("name-error" if error("name") else "")) }}{{ ui.field_error("name") }}</div>
+        <div class="stack-2">{{ ui.label("Email", for="email", required=true) }}{{ ui.input("email", old("email", ""), type="email", id="email", required=true, attrs={"autocomplete": "email"}, describedby=("email-error" if error("email") else "")) }}{{ ui.field_error("email") }}</div>
+        <div class="stack-2">{{ ui.label("Phone", for="phone") }}{{ ui.input("phone", old("phone", ""), type="tel", id="phone", describedby=("phone-error" if error("phone") else "")) }}{{ ui.field_error("phone") }}</div>
+        <div class="stack-2">{{ ui.label("Company", for="company") }}{{ ui.input("company", old("company", ""), id="company", describedby=("company-error" if error("company") else "")) }}{{ ui.field_error("company") }}</div>
       </div>
-      <div class="stack-2">{{ ui.label("Message", for="message", required=true) }}{{ ui.textarea("message", old("message", ""), id="message", rows=6, required=true) }}{{ ui.field_error("message") }}</div>
+      <div class="stack-2">{{ ui.label("Message", for="message", required=true) }}{{ ui.textarea("message", old("message", ""), id="message", rows=6, required=true, describedby=("message-error" if error("message") else "")) }}{{ ui.field_error("message") }}</div>
     </div>
     <div class="ui-card__footer">{{ ui.button("Send message", type="submit", icon_name="mail") }}</div>
   </form>

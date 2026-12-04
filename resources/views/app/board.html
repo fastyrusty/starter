@@ -8,18 +8,25 @@
   <header class="stack-2">
     <h1 class="text-3xl font-bold">{{ board.name }}</h1>
     {% if board.description %}<p class="text-muted">{{ board.description }}</p>{% endif %}
+    <p class="text-sm text-muted" id="kanban-help" data-kanban-help hidden>Drag a card, or use its arrow buttons (Alt+arrow keys on a focused card) to move it.</p>
   </header>
-  <div class="kanban" data-kanban data-move-url="{{ move_url }}">
+  <div class="kanban" data-kanban data-move-url="{{ move_url }}" aria-describedby="kanban-help">
+    <p class="sr-only" aria-live="polite" data-kanban-status></p>
     {% for column in columns %}
       <section class="kanban__col" aria-label="{{ column.name }}">
         <header class="kanban__head"><h2 class="font-semibold">{{ column.name }}</h2><span class="ui-badge ui-badge--outline" data-kanban-count>{{ column.cards|length }}</span></header>
-        <div class="kanban__list" data-kanban-list data-column="{{ column.id }}">
+        <div class="kanban__list" data-kanban-list data-column="{{ column.id }}" data-column-name="{{ column.name }}">
           {% for card in column.cards %}
             <article class="kanban__card" draggable="true" data-kanban-card data-id="{{ card.id }}">
               <a class="font-medium" href="{{ card.url }}">{{ card.title }}</a>
               <div class="flex items-center justify-between gap-2 mt-2">
                 <span class="text-xs text-muted truncate">{{ card.meta }}</span>
                 {% if card.badge %}{{ ui.badge(card.badge, card.tone) }}{% endif %}
+              </div>
+              <div class="kanban__move mt-2" data-kanban-move hidden>
+                {%- for dir, label, glyph in [["left", "Move to the previous column", "chevron-left"], ["up", "Move up", "chevron-up"], ["down", "Move down", "chevron-down"], ["right", "Move to the next column", "chevron-right"]] %}
+                {{ ui.button("", variant="ghost", size="icon", icon_name=glyph, attrs={"aria-label": label ~ ": " ~ card.title, "title": label, "data-kanban-dir": dir}) }}
+                {%- endfor %}
               </div>
             </article>
           {% endfor %}

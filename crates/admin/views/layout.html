@@ -4,6 +4,7 @@
 {% block title %}{{ title }} · {{ panel.brand }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block body %}
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="admin">
   <aside class="admin-sidebar" aria-label="Admin navigation">
     <a class="admin-brand" href="{{ panel.path }}">{{ icon("layers") }}<span>{{ panel.brand }}</span></a>
@@ -35,7 +36,7 @@
         </form>
       </div>
     </header>
-    <main class="admin-content" id="main">
+    <main class="admin-content" id="main" tabindex="-1">
       {% if status %}{{ ui.alert(status, "success") }}{% endif %}
       {% if errors %}{{ ui.alert("Please fix the highlighted fields.", "danger") }}{% endif %}
       {% block content %}{% endblock %}

@@ -10,7 +10,7 @@ Run: `make dev PRESET=crm` · code: `src/presets/crm.rs` (+ `board.rs`) · views
 | URL | Content |
 |---|---|
 | `/` | public landing page |
-| `/app` | pipeline board (admin login required): one column per stage, drag a card to change its stage and order |
+| `/app` | pipeline board (admin login required): one column per stage, drag a card (or use its move buttons / Alt+arrow keys) to change its stage and order |
 | `POST /app/deals/move` | JSON `{task, column, position}` from `ui.js` (`MoveInput`), CSRF header required |
 
 Stages: lead, qualified, proposal, won, lost (`STAGES` in `crm.rs`).

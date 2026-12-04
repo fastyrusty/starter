@@ -29,6 +29,17 @@ jobs:
       - name: Smoke test every preset
         run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
 
+  deny:
+    name: cargo deny (advisories, licenses, sources)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+
   presets:
     name: preset ${{ matrix.preset }} alone
     runs-on: ubuntu-latest

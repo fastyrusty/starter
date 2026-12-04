@@ -12,5 +12,6 @@ description = "Embedded MiniJinja UI kit (macros, components, precompiled utilit
 name = "ui"
 
 [dependencies]
+ammonia = "4"
 laravel-rust = { workspace = true, features = ["minijinja"] }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }

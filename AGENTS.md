@@ -35,8 +35,12 @@ scripts/verify.sh              # same as make verify, without make
 `cargo run -- dev --preset blog --port 4000` is the preview contract: binds `127.0.0.1`, port
 from `--port` or `PORT`, migrates and seeds automatically, ready when `GET /healthz` returns 200.
 Admin login on a fresh database: `admin@example.com` / `password` (`ADMIN_EMAIL`,
-`ADMIN_PASSWORD`). Other commands: `site migrate`, `site db:seed`, `site admin:user <email>
-<password> [--role admin|editor]`, `site --help`.
+`ADMIN_PASSWORD`) in `dev`/local only. With `APP_ENV=production` (also the default of a plain
+`site serve`) the password `password` never signs in, and `db:seed` gives the first admin a
+random password in `$APP_DATA_DIR/initial-admin-password` (0600) unless `ADMIN_PASSWORD` is
+12+ characters. Other commands: `site migrate`, `site db:seed`, `site admin:user <email>
+[--role admin|editor]` (password asked in a terminal or read from stdin, never argv),
+`site --help`.
 
 Builds must work offline after `cargo fetch --locked`: never add git dependencies, keep
 `Cargo.lock` committed, prefer crates without C dependencies (SQLite is bundled by sqlx).
@@ -58,8 +62,10 @@ database/sql/*.sql     portable schema (SQLite + PostgreSQL), one file per prese
 database/migrations/   one .rs per SQL file (run_sql); add new files, never edit shipped ones
 database/seeders/      db:seed: first admin + preset demo data (idempotent)
 resources/views/       site templates (`site::<dir>.<name>`), MiniJinja
-crates/ui/             UI kit: views/components.html (macros), icons.html, public/ui.css, ui.js
+crates/ui/             UI kit: views/components.html (macros), icons.html, public/ui.css, ui.js;
+                       src/lib.rs: markdown() (pulldown-cmark + ammonia), money(), asset URLs
 crates/admin/          admin panel: schema.rs (Field/Column/Table), resource.rs, http.rs, views/
+                       (POST /admin/markdown/preview renders the editor's Preview tab)
 tests/presets.rs       feature tests per preset (#[laravel::test])
 tests/assets.rs        UI asset URLs are root-relative; ASSET_URL prefix
 scripts/smoke.sh       curl smoke test; scripts/export-preset.sh single-preset export
@@ -95,6 +101,9 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
    `crates/ui/public/ui.css`. No inline `style=`, no CDN, no external fonts or scripts, no
    frameworks. Spacing is an **8px scale** (`gap-2`=8px, `gap-4`=16px, `p-6`=24px, ...);
    4px (`--s-h`) is allowed only inside controls. Add CSS to `ui.css` only when no class fits.
+   Accessibility: every page has a skip link to `#main`; link help and error text to the
+   control with `describedby` (`ui.field_error(name, id=...)` renders `<id>-error`); interactive
+   widgets work from the keyboard (kanban cards have move buttons and Alt+arrow keys).
    Link CSS and JS with `ui_asset('ui.css')` / `asset_path('ui', file)` (root-relative
    `/vendor/ui/…?id=…`). Do not use `vendor_asset()`: it returns an absolute URL with the
    request host, which breaks behind a preview proxy. If the app is served under a path
@@ -105,7 +114,11 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
 7. **Security.** Admin pages sit behind `RequireAdmin`; app pages outside `/admin` use
    `presets::require_admin()`. Public POST routes get `Throttle::per_minute(n).bucket(..)`.
    Production (`APP_ENV=production`) answers only the host in `APP_URL`. Never log or commit
-   secrets; `.env` is git-ignored; change `ADMIN_PASSWORD` for anything public.
+   secrets; `.env` is git-ignored; set a strong `ADMIN_PASSWORD` for anything public. Never
+   pass passwords on the command line. `TRUSTED_PROXIES` is loopback or the real proxy IP,
+   never `*`. Markdown is rendered only through `|markdown` / `ui::markdown` (sanitized by
+   ammonia); never mark user HTML `|safe`. Multi-row writes that must stay consistent
+   (checkout, reordering) run in `db::transaction`.
 8. **Git and files.** Do not add `.cursor/hooks.json`, `.cursor/sandbox.json` or
    `.cursor/mcp.json`. Do not commit `target/`, `.env` or `storage/app/*`.
 9. **Keep presets independent.** Each preset compiles alone (`cargo build --no-default-features
@@ -128,6 +141,11 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
   in `values.rs` (`check`), input markup in `crates/admin/views/resources/field.html`, a unit test.
 - **Add a UI component:** a macro in `crates/ui/views/components.html`, classes in `ui.css`
   following the 8px scale, used from a template.
+- **Markdown fields** (`Field::markdown`) render `ui.markdown_editor`: a mono textarea plus
+  a toolbar (bold, italic, heading, link, list, code; Ctrl+B/I/K) and Write/Preview tabs from
+  `ui.js`. Preview POSTs `{markdown}` as JSON with `X-CSRF-TOKEN` to `/admin/markdown/preview`
+  (admin login required) and shows the server's sanitized HTML. Without JS it is a plain
+  textarea. Use the macro outside the panel only with a preview route behind auth.
 
 ## Done means
 

@@ -8,7 +8,16 @@ are is a driver detail, chosen by `ADMIN_AUTH`.
 
 - Accounts live in `admin_users` with a bcrypt `password_hash` (`laravel::hash`).
 - `db:seed` creates the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` when there is none.
-- `site admin:user <email> <password> [--name N] [--role admin|editor]` creates or updates one.
+  In production (`APP_ENV=production`) a password that is `password`, starts with
+  `change-me` or is shorter than 12 characters is not used: the admin gets a random
+  24-character password, written to `$APP_DATA_DIR/initial-admin-password` (mode 0600, the
+  log only names the file). Read it, sign in, change it, delete the file.
+- In production the password `password` is refused at login even if an account still has it
+  (for example a database copied from development).
+- `site admin:user <email> [--name N] [--role admin|editor]` creates or updates one. The
+  password is never an argument: a terminal prompts twice, otherwise the first line of stdin
+  is used (`printf '%s\n' "$PW" | site admin:user me@example.com`). 8+ characters; in
+  production 12+ and not the default.
 - `/admin/login` is throttled (10 per minute per client), hashes the submitted password for unknown
   emails too (similar response time), and regenerates the session on success.
 
