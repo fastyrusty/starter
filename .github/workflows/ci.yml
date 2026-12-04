@@ -22,23 +22,93 @@ jobs:
         run: rustup toolchain install && rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
       - run: cargo fetch --locked
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo test --locked --workspace
+      # nextest runs each test in its own process, in parallel; doctests need cargo test.
+      - run: cargo nextest run --locked --workspace
+      - run: cargo test --locked --workspace --doc
       - run: cargo build --locked
       - name: Smoke test every preset
         run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
 
   deny:
-    name: cargo deny (advisories, licenses, sources)
+    name: cargo deny + machete (advisories, licenses, sources, unused deps)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny
+          tool: cargo-deny,cargo-machete
       - run: cargo deny check
+      # --with-metadata resolves renamed libs (laravel-rust -> laravel, fasty-admin -> admin).
+      - run: cargo machete --with-metadata
+      - run: git diff --exit-code Cargo.lock
+
+  msrv:
+    name: MSRV (rust-version in Cargo.toml)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain at rust-version
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          echo "MSRV=$msrv" >> "$GITHUB_ENV"
+          rustup toolchain install "$msrv" --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+      - run: cargo +"$MSRV" check --locked --workspace --all-targets
+
+  coverage:
+    name: coverage (llvm-cov, floors in scripts/coverage.sh)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install && rustup component add llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: coverage
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: scripts/coverage.sh
+
+  windows:
+    name: Windows build + smoke
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        shell: bash
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows
+      - run: cargo build --locked
+      - name: Smoke (corporate)
+        shell: bash
+        env:
+          APP_PRESET: corporate
+          SERVER_PORT: "18700"
+        run: |
+          # Environment instead of flags: no re-exec, so stopping the process stops the server.
+          export APP_DATA_DIR="$RUNNER_TEMP/site-data"
+          target/debug/site.exe serve > "$RUNNER_TEMP/site.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 150); do curl -fsS http://localhost:18700/healthz >/dev/null 2>&1 && break; sleep 0.2; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:18700$1"; }
+          fail=0
+          for want in "200 /healthz" "200 /" "200 /services" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
+            got="$(code "${want#* }")"
+            if [[ "$got" == "${want%% *}" ]]; then echo "ok   $want"; else echo "FAIL $want -> $got"; fail=1; fi
+          done
+          test -f "$APP_DATA_DIR/database.sqlite" || { echo "FAIL no database file"; fail=1; }
+          kill "$pid" 2>/dev/null || true
+          if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
 
   presets:
     name: preset ${{ matrix.preset }} alone

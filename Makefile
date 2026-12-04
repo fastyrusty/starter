@@ -6,7 +6,7 @@ JOBS   ?=
 SMOKE_PORT ?= 18700
 J      := $(if $(JOBS),-j $(JOBS),)
 
-.PHONY: help dev run build release test lint fmt fmt-check clippy verify smoke smoke-all export clean-data
+.PHONY: help dev run build release check test test-preset snapshots coverage lint fmt fmt-check clippy verify smoke smoke-all export clean-data
 
 help: ## Show targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -19,6 +19,18 @@ build: ## Debug build of the `site` binary
 
 release: ## Release build: target/release/site (single binary, assets embedded)
 	$(CARGO) build $(J) --locked --release
+
+check: ## Fast loop while editing: type-check one preset only (PRESET=shop), seconds
+	$(CARGO) check $(J) --locked --no-default-features --features $(PRESET)
+
+test-preset: ## Tests of one preset only (PRESET=shop)
+	$(CARGO) test $(J) --locked --no-default-features --features $(PRESET)
+
+snapshots: ## Re-record HTML snapshots after an intended change; then read `git diff tests/snapshots`
+	INSTA_UPDATE=always $(CARGO) test $(J) --locked --test snapshots
+
+coverage: ## Line coverage with floors (needs cargo-llvm-cov + llvm-tools-preview)
+	scripts/coverage.sh
 
 test: ## Unit + feature tests (all presets)
 	$(CARGO) test $(J) --locked --workspace

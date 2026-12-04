@@ -56,10 +56,8 @@ fasty-admin = { path = "crates/admin" }
 fasty-ui = { path = "crates/ui" }
 mimalloc = "0.1"
 getrandom = "0.3"
-tokio = { version = "1", features = ["macros"] }
 serde.workspace = true
 serde_json.workspace = true
-ulid.workspace = true
 
 [dev-dependencies]
 # Property tests for business invariants (checkout, board moves); no fork/timeout extras.
@@ -75,6 +73,10 @@ blog = []
 corporate = []
 shop = []
 
+# Fast edit-check-test loop: line tables only for our code, no debug info for dependencies.
+# Rust >= 1.90 already links with lld on x86_64 Linux; mold is optional (docs/architecture.md).
+# Dependencies stay at opt-level 0: the suite runs in under a second (BCRYPT_ROUNDS=4), and
+# optimizing ~400 dependencies would slow every clean and CI build instead.
 [profile.dev]
 debug = "line-tables-only"
 

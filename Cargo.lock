@@ -895,8 +895,6 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
- "tokio",
- "ulid",
 ]
 
 [[package]]

@@ -18,7 +18,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  version:
+    name: tag matches Cargo.toml version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compare
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          version="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
+          echo "Cargo.toml version: $version, tag: ${TAG:-<none>}"
+          if [[ "${{ github.event_name }}" == "push" || -n "$TAG" ]]; then
+            [[ "$TAG" == "v$version" ]] || { echo "::error::tag $TAG does not match Cargo.toml version $version (expected v$version)"; exit 1; }
+          fi
+
   build:
+    needs: version
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
