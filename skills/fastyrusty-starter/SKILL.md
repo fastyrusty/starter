@@ -7,7 +7,7 @@ description: Work on a FastyRusty site (Laravel Rust single binary with SQLite, 
 
 1. Read `AGENTS.md` in the repository root first. It lists the presets, the layout, the hard
    rules and the commands.
-2. Pick the matching recipe in `.cursor/skills/`: `add-resource`, `add-page`,
+2. Pick the matching recipe in `.cursor/skills/`: `add-resource`, `add-page`, `upgrade-laravel-rust`,
    `add-content-type`, `add-field-type`, `add-component`, `build-test-lint`.
 3. Per-preset details are in `docs/presets/<preset>.md`; storage contracts in
    `docs/contracts.md`; admin API in `docs/admin.md`.

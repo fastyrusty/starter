@@ -5,7 +5,7 @@ you need is here. `.cursor/rules/` and `.cursor/skills/` repeat parts of it in m
 
 ## What this is
 
-A website as **one Rust binary** (`site`): [Laravel Rust](https://laravel.com/rust) 0.1.6
+A website as **one Rust binary** (`site`): [Laravel Rust](https://laravel.com/rust) 0.2.0
 (Axum/Tokio) + SQLite + MiniJinja templates + a Filament-style admin panel. Templates and
 CSS/JS are embedded in the binary. Five presets share the code; `APP_PRESET` picks one:
 
@@ -72,7 +72,9 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
    for you. If you changed pages or forms, also run `make smoke PRESET=<preset>`.
 2. **Schema changes** only through a new pair: `database/sql/<name>.sql` + a migration file
    `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` calling `admin::migrate::run_sql`.
-   Never edit a shipped migration. SQL must be portable (SQLite + PostgreSQL): `TEXT` ids
+   Never edit a shipped migration (the migrations directory is mounted once with
+   `laravel::db::migrations!(fn migrations = "database/migrations");` at module level in
+   `src/app.rs`; the 0.1 expression form `migrations!("dir")` no longer compiles). SQL must be portable (SQLite + PostgreSQL): `TEXT` ids
    (ULID, generated in Rust), `TEXT` ISO-8601 UTC timestamps (`2026-12-04T10:30:00Z`),
    `BIGINT` integers, money as `BIGINT` minor units (`*_cents`), booleans as `BIGINT` 0/1,
    JSON as `TEXT`. No `AUTOINCREMENT`, no SQLite-only functions, statements end with `;\n`.
@@ -127,3 +129,5 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
 `make verify` passes, new behaviour has a test (unit test in the crate or a feature test in
 `tests/presets.rs`), the docs in `docs/` match what you changed, and you can name the command
 you ran to check it.
+- **Upgrade Laravel Rust:** bump the version in the root `Cargo.toml`, read the framework's
+  `docs/upgrade.md`, fix the code, re-check `docs/laravel-rust-gaps.md` (skill `upgrade-laravel-rust`).

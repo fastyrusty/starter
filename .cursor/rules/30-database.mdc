@@ -4,7 +4,7 @@ globs: database/**,crates/admin/database/**,src/data.rs
 alwaysApply: false
 ---
 
-- New schema = new `database/sql/<name>.sql` + `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` with `admin::migrate::run_sql(tx, include_str!("../sql/<name>.sql")).await`. Never edit a shipped migration.
+- New schema = new `database/sql/<name>.sql` + `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` with `admin::migrate::run_sql(tx, include_str!("../sql/<name>.sql")).await`. Never edit a shipped migration. Migrations are mounted once at module level: `laravel::db::migrations!(fn migrations = "database/migrations");` (`src/app.rs`, `crates/admin/src/panel.rs`); do not use the 0.1 form `migrations!("dir")` inside a function.
 - Portable SQL (SQLite and PostgreSQL): `id TEXT PRIMARY KEY` (ULID from `admin::util::new_id()`), `created_at TEXT NOT NULL`, `updated_at TEXT NOT NULL` (ISO-8601 UTC from `admin::util::now()`), `BIGINT` for integers, money and booleans, JSON as `TEXT`. No AUTOINCREMENT, no SQLite-only functions or types. One statement per `;` + newline; `--` comments on their own line.
 - Queries use the builder: `let rows: Vec<Row> = db::table("posts").filter(col("status").eq("published")).order_by(col("published_at").desc()).get().await?;`; rows decode to JSON with `admin::Row`. Use `crate::data::insert(table, json!({..}))` to insert with id and timestamps.
 - Seeders (`src/presets/<p>.rs::seed`) must be idempotent: return early when the preset's main table has rows.
