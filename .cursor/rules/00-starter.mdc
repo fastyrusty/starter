@@ -5,7 +5,8 @@ alwaysApply: true
 
 Read `AGENTS.md` at the repository root first; it is the source of truth. Hard rules:
 
-- Finish only after `make verify` passes (fmt --check, clippy -D warnings, tests, build). No hook runs it for you.
+- Finish only after `make verify` passes (fmt --check, clippy -D warnings, tests, build). No hook runs it for you. While editing use `make check PRESET=<p>` (seconds); see `40-rust-ownership.mdc`.
+- Answer the "Review checklist" in `AGENTS.md` (who can call it, who may do it, twice/concurrently, what the user sees) for every change.
 - One binary: templates (`*/views/`) and assets (`crates/ui/public/`) are committed source embedded with `laravel::embed!`. Never write into `dist/`.
 - Offline-friendly builds: `cargo fetch --locked` then `--locked` builds. No git dependencies, keep `Cargo.lock`, avoid C dependencies.
 - Preset code lives in `src/presets/<preset>.rs`; each preset must compile alone (`--no-default-features --features <preset>`).

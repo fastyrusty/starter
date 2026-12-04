@@ -1,0 +1,39 @@
+---
+description: Rust ownership, lints and the fast edit loop for agents in this starter
+alwaysApply: true
+---
+
+The compiler checks types and ownership, not logic. Keep the code simple enough that a
+reviewer can read it, and let the workspace lints (`Cargo.toml` `[workspace.lints]`) fail CI.
+
+## Fast loop
+
+1. While editing: `make check PRESET=<preset>` (or `cargo check -p fasty-admin` for the crate).
+2. Then the tests you touched: `make test-preset PRESET=<preset>` or `cargo test --test <file>`.
+3. Once before committing: `make verify`. If you changed pages: `make smoke PRESET=<preset>`;
+   if HTML changed on purpose: `make snapshots` and read `git diff tests/snapshots`.
+
+## Ownership: do / don't
+
+- Take `&str`, `&T`, `&[T]` in function parameters; take ownership only when you store or
+  consume the value (clippy `needless_pass_by_value`).
+
+  ```rust
+  // do
+  fn slug_for(title: &str) -> String { .. }
+  // don't
+  fn slug_for(title: String) -> String { .. }
+  ```
+- No `clone()` to silence the borrow checker. Restructure (borrow shorter, return owned data
+  from the query, use `iter()` instead of `into_iter()`), or explain the clone in a comment.
+- `Arc` only for shared app state (`PanelState`, stored callbacks). Never `Arc<Mutex<..>>` in
+  handlers: state lives in the database or the session. Clone an `Arc` with `Arc::clone(&x)`
+  (clippy `clone_on_ref_ptr`).
+- No `unwrap()`/`expect()` outside tests (clippy `unwrap_used`, `expect_used`): return
+  `laravel::Result`, use `abort_with(404, ..)`, `unwrap_or_default()`, or `let .. else`.
+- No `unsafe` (`unsafe_code` is denied; the admin and UI crates forbid it).
+- No `dbg!`, no `todo!()`.
+- Traits only where there really are several implementations; no inheritance-style
+  hierarchies, no `Box<dyn ..>` "for flexibility".
+- Plain functions and structs. A helper is extracted the third time code repeats, not the
+  second; presets may duplicate a little on purpose so each can be copied or removed alone.

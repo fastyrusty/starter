@@ -24,7 +24,11 @@ Every preset also has: `/admin` (panel), `/admin/types` (runtime content types),
 ## Commands
 
 ```sh
+make check PRESET=shop         # fast loop while editing: type-check one preset (about a second)
+make test-preset PRESET=shop   # that preset's tests only
 make verify                    # REQUIRED before you finish: fmt --check + clippy -D warnings + tests + build
+make snapshots                 # re-record HTML snapshots after an intended change, then read the diff
+make coverage                  # line coverage with floors (cargo-llvm-cov), as CI runs it
 make dev PRESET=blog PORT=8000 # dev server on 127.0.0.1:8000; GET /healthz = 200 when ready
 make test                      # cargo test --locked --workspace
 make smoke PRESET=shop         # curl end-to-end check (starts the binary on a temp data dir)
@@ -68,9 +72,12 @@ crates/ui/             UI kit: views/components.html (macros), icons.html, publi
 crates/admin/          admin panel: schema.rs (Field/Column/Table), resource.rs, http.rs, views/
                        (POST /admin/markdown/preview renders the editor's Preview tab)
 tests/presets.rs       feature tests per preset (#[laravel::test])
+tests/route_guard.rs   walks the route table: RequireAdmin, CSRF (419), Throttle on public writes
+tests/permissions.rs   role × action matrix over HTTP (the spec of the policies)
+tests/snapshots.rs     insta HTML snapshots of key pages (tests/snapshots/*.snap)
 tests/assets.rs        UI asset URLs are root-relative; ASSET_URL prefix
 scripts/smoke.sh       curl smoke test; scripts/export-preset.sh single-preset export
-docs/                  per-preset docs, admin, contracts, auth, Laravel Rust gaps
+docs/                  architecture (request flow map), per-preset docs, admin, contracts, auth, gaps
 deploy/                systemd unit, Caddyfile, env example, deploy README
 ```
 
@@ -125,6 +132,33 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
 9. **Keep presets independent.** Each preset compiles alone (`cargo build --no-default-features
    --features blog`); code shared by two presets goes in `src/presets/board.rs`, `src/data.rs`
    or the crates.
+10. **Lints are the style guide.** `Cargo.toml` `[workspace.lints]` + `clippy -D warnings`:
+    no `unwrap()`/`expect()` outside tests, no needless clones or by-value parameters,
+    `Arc::clone(&x)`, no `dbg!`/`todo!`, no `unsafe` (only `src/boot.rs` sets env vars, with
+    `#[expect(unsafe_code)]`). Public items of `crates/admin` and `crates/ui` need doc
+    comments (`missing_docs`). Do and don't examples: `.cursor/rules/40-rust-ownership.mdc`.
+11. **Keep it Laravel-simple.** Handler (controller) → `#[laravel::input]` (request) →
+    policy → `db::table` (model). No wrappers around Laravel Rust APIs, no DI containers,
+    no inheritance-style traits, no DDD layers; the one rules module is
+    `src/presets/shop/checkout.rs`. Extract shared code on the third repeat. Framework
+    workarounds live in one place each and are listed in `docs/laravel-rust-gaps.md`.
+
+## Review checklist (the compiler does not check these)
+
+Answer each for every change before you finish; say in the commit message what you checked.
+
+- **Who can call it?** New route under `/admin` or `/app` → behind `RequireAdmin`; public
+  write → `Throttle`; every form has `csrf_field()`. `tests/route_guard.rs` fails otherwise.
+- **Who may do it?** Policy decides, not the handler or the template. Changed a policy →
+  change `MATRIX` in `tests/permissions.rs` and the table in `docs/auth.md`.
+- **What if it runs twice, or two at once?** Double submit, two tabs, two buyers: multi-row
+  writes in `db::transaction`, guarded updates (`stock >= n`), idempotent seeders.
+- **What does the user see?** HTML changed → `make snapshots` diff read and intended;
+  errors are messages, not 500s; no user HTML through `|safe`.
+- **Does every preset still build alone?** `cargo build --no-default-features --features <p>`.
+- **What breaks on upgrade?** No new framework workaround without a line in
+  `docs/laravel-rust-gaps.md`; no edits to shipped migrations; migrations only add.
+- **Is there a test for the new behaviour,** and does the commit message say what changed and why?
 
 ## Recipes (details in `.cursor/skills/`)
 
@@ -151,7 +185,8 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
 ## Done means
 
 `make verify` passes, new behaviour has a test (unit test in the crate or a feature test in
-`tests/presets.rs`), the docs in `docs/` match what you changed, and you can name the command
-you ran to check it.
+`tests/presets.rs`; business rules and permissions get the test first), the review checklist
+above is answered, snapshots are updated only for intended changes, the docs in `docs/` match
+what you changed, and you can name the command you ran to check it.
 - **Upgrade Laravel Rust:** bump the version in the root `Cargo.toml`, read the framework's
   `docs/upgrade.md`, fix the code, re-check `docs/laravel-rust-gaps.md` (skill `upgrade-laravel-rust`).

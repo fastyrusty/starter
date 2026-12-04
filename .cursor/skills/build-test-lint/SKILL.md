@@ -7,7 +7,11 @@ description: Build, run, test, lint and smoke-test the starter; fix common failu
 
 | Goal | Command |
 |---|---|
+| Fast loop while editing | `make check PRESET=shop`, then `make test-preset PRESET=shop` |
 | Everything required | `make verify` (fmt --check, clippy -D warnings, tests, build) |
+| HTML snapshots changed on purpose | `make snapshots`, then read `git diff tests/snapshots` |
+| Route protection / permissions | `cargo test --test route_guard`, `cargo test --test permissions` |
+| Coverage with floors | `make coverage` (needs `cargo-llvm-cov`) |
 | Format | `make fmt` |
 | Lint only | `make lint` |
 | Tests | `make test`, one test: `cargo test --test presets blog_` |
@@ -20,6 +24,12 @@ description: Build, run, test, lint and smoke-test the starter; fix common failu
 Low memory: `JOBS=2 make verify`. Offline: `cargo fetch --locked` first.
 
 Common failures:
+
+- `snapshot assertion for '…' failed`: the page HTML changed. If intended, `make snapshots`
+  and commit the `.snap` diff; if not, fix the template. Random order in a list means a
+  query without `order_by`.
+- `unprotected routes:` from `route_guard`: add `RequireAdmin` / `Throttle` to the route.
+- `used unwrap()/expect()` or `passed by value`: see `.cursor/rules/40-rust-ownership.mdc`.
 - *`site::x/y` isn't a view name* — view names use dots: `site::x.y`.
 - *`attributes` is view data here* — rename the data key.
 - *undefined value* in a template — strict mode; use `is defined` or `|default`.
