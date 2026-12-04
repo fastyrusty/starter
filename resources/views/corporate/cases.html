@@ -2,9 +2,9 @@
 {% import "ui::components" as ui %}
 {% set title = "Cases" %}
 {% block content %}
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <h1 class="text-3xl font-bold">Cases</h1>
-  <div class="grid-3">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for case in cases %}{% include "site::corporate.case_card" %}{% else %}{{ ui.empty("No cases yet.") }}{% endfor %}
   </div>
 </section>

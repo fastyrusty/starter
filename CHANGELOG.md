@@ -12,9 +12,32 @@ any release may contain breaking changes.
 ### Added
 - CHANGELOG, SECURITY, CONTRIBUTING, CODEOWNERS, `.editorconfig`, `.gitattributes`, `docs/RELEASING.md`.
 - Development-status notice in the README.
+- UI8Kit layer: generated `crates/ui8kit` (ui8kit_minijinja 3.6.1), Tailwind v4 CSS built from
+  `crates/ui/styles/` (`make css`), ui8px 0.4 gate on the kit layer (`make ui8px`, 0 violations),
+  CI job `ui8kit`, `docs/ui8kit.md`.
+- `/ui8kit` showcase page with 10 registry blocks.
+- New macros: `ui.help`, `ui.prose`, `ui.skip_link`, `ui.theme_toggle`, `ui.nav_link`, and class
+  helpers `ui.button_class`, `ui.input_class`, `ui.select_class`, `ui.badge_class`; optional
+  `cls` argument on `ui.button` and `ui.input`.
+- Dark mode follows the system until toggled; the toggle sets `aria-pressed`.
 
 ### Changed
 - Issues, wiki, discussions and projects are disabled; only private vulnerability reports are open.
+- The 17 `ui.*` macros are rebuilt on UI8Kit primitives with the same names and positional
+  arguments; site and admin layouts and screens use token classes. Buttons and inputs are 40px
+  high. Icons are Lucide (`ui::icons` keeps aliases for the old names).
+- `cargo fmt`, `clippy` and tests are scoped to the starter crates (the generated crate is excluded).
+
+### Breaking
+- **`crates/ui/public/ui.css` is removed**; link `asset_path('ui8kit', 'ui8kit.css')`
+  (`/vendor/ui8kit/ui8kit.css`) instead of `ui_asset('ui.css')`.
+- **The old classes are gone**: `ui-*` (`ui-btn`, `ui-card`, `ui-input`, `ui-badge`, `ui-help`, ...),
+  `stack-*`, `grid-2/3/4`, `container`, `site-section`, `site-hero`, `text-muted`, `mono`,
+  `skip-link`. Use Tailwind token utilities or the `ui.*_class` helpers.
+- **Macro API**: `attrs` on `ui.button` / `ui.input` must not contain `class` (use `cls`);
+  `ui.select(..., multiple=true)` no longer renders the empty option; the markup and DOM of every
+  macro changed (data-slot attributes, no `ui-*` hooks).
+- **Theme toggle**: `data-theme-toggle` is now `data-ui8kit="theme-toggle"` (or `ui.theme_toggle()`).
 
 ## [0.2.0] - 2026-12-05
 

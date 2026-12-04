@@ -2,19 +2,19 @@
 {% import "ui::components" as ui %}{% from "ui::icons" import icon %}
 {% block content %}
 <div class="flex items-center justify-between gap-4">
-  <p class="text-sm text-muted max-w-2xl">Content types are collections you define here, without code. Their records are stored generically and validated by the field schema. They appear in the sidebar and on the public site at <code class="mono">/c/&lt;slug&gt;</code>.</p>
+  <p class="text-sm text-muted-foreground max-w-2xl">Content types are collections you define here, without code. Their records are stored generically and validated by the field schema. They appear in the sidebar and on the public site at <code class="font-mono">/c/&lt;slug&gt;</code>.</p>
   {{ ui.button("New content type", href=panel.path ~ "/types/create", icon_name="plus") }}
 </div>
 {% call ui.card() %}
   {% if types %}
-  <table class="ui-table">
+  <table class="app-table">
     <thead><tr><th>Name</th><th>Slug</th><th>Fields</th><th>Records</th><th></th></tr></thead>
     <tbody>
     {% for t in types %}
       <tr>
         <td><a class="inline-flex items-center gap-2 font-medium" href="{{ panel.path }}/types/{{ t.id }}/edit">{{ icon(t.icon) }}{{ t.name }}</a></td>
-        <td class="mono text-sm">{{ t.slug }}</td><td>{{ t.fields }}</td><td>{{ t.records }}</td>
-        <td class="text-right">{{ ui.button("Records", href=panel.path ~ "/r/" ~ t.slug, variant="ghost", size="sm") }}</td>
+        <td class="font-mono text-sm">{{ t.slug }}</td><td>{{ t.fields }}</td><td>{{ t.records }}</td>
+        <td class="text-end">{{ ui.button("Records", href=panel.path ~ "/r/" ~ t.slug, variant="ghost", size="sm") }}</td>
       </tr>
     {% endfor %}
     </tbody>

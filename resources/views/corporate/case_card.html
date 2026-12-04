@@ -1,8 +1,8 @@
-<a class="ui-card" href="/cases/{{ case.slug }}">
+<a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/cases/{{ case.slug }}">
   {% if case.cover_image %}<img class="aspect-video" src="{{ case.cover_image }}" alt="" loading="lazy">{% endif %}
-  <div class="ui-card__body stack-2">
-    <p class="text-xs text-muted uppercase tracking-wide">{{ case.client }}</p>
+  <div class="p-6 space-y-2">
+    <p class="text-xs text-muted-foreground uppercase tracking-wide">{{ case.client }}</p>
     <h3 class="text-lg font-semibold">{{ case.title }}</h3>
-    <p class="text-sm text-muted">{{ case.summary }}</p>
+    <p class="text-sm text-muted-foreground">{{ case.summary }}</p>
   </div>
 </a>

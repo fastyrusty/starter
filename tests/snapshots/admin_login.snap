@@ -10,26 +10,37 @@ expression: html
   <meta name="csrf-token" content="[TOKEN]">
   <title>Sign in · Fasty Site</title>
   
-  <link rel="stylesheet" href="/vendor/ui/ui.css?id=[HASH]">
+  <link rel="stylesheet" href="/vendor/ui8kit/ui8kit.css?id=[HASH]">
+  <script src="/vendor/ui/theme.js?id=[HASH]"></script>
   <meta name="robots" content="noindex">
   <script src="/vendor/ui/ui.js?id=[HASH]" defer></script>
 </head>
-<body>
+<body class="min-h-screen bg-background text-foreground antialiased">
 
-<main class="auth-screen">
-  <section class="ui-card w-full max-w-sm">
-    <div class="ui-card__body stack-6">
-      <div class="stack-2">
+<main class="min-h-screen flex items-center justify-center p-4 bg-muted">
+  <section class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden w-full max-w-sm">
+    <div class="p-6 space-y-6">
+      <div class="space-y-2">
         <h1 class="text-2xl">Fasty Site</h1>
-        <p class="text-sm text-muted">Sign in to the admin panel.</p>
+        <p class="text-sm text-muted-foreground">Sign in to the admin panel.</p>
       </div>
       
-      <form method="POST" action="/admin/login" class="stack-4" novalidate>
+      <form method="POST" action="/admin/login" class="space-y-4" novalidate>
         <input type="hidden" name="_token" value="[TOKEN]" autocomplete="off">
         <input type="hidden" name="next" value="">
-        <div><label class="ui-label" for="email">Email</label><input id="email" name="email" type="email" value="" required class="ui-input" autocomplete="username"></div>
-        <div><label class="ui-label" for="password">Password</label><input id="password" name="password" type="password" value="" required class="ui-input" autocomplete="current-password"></div>
-        <button type="submit" class="ui-btn w-full">Sign in</button>
+        <div><label class="text-foreground block mb-2 text-sm font-medium" for="email"
+  
+>Email</label><input type="email" class="w-full min-w-0 bg-background text-foreground inset-ring inset-ring-input outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:inset-ring-ring rounded aria-invalid:inset-ring-destructive h-10 px-3 text-base md:text-sm" id="email" name="email" value="" required
+   autocomplete="username"
+></div>
+        <div><label class="text-foreground block mb-2 text-sm font-medium" for="password"
+  
+>Password</label><input type="password" class="w-full min-w-0 bg-background text-foreground inset-ring inset-ring-input outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:inset-ring-ring rounded aria-invalid:inset-ring-destructive h-10 px-3 text-base md:text-sm" id="password" name="password" value="" required
+   autocomplete="current-password"
+></div>
+        <button type="submit" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium inset-ring transition-colors disabled:pointer-events-none disabled:opacity-50 rounded bg-primary text-primary-foreground inset-ring-primary hover:bg-primary/90 h-10 px-4 text-sm gap-2 w-full"
+   data-slot="button"
+>Sign in</button>
       </form>
       
     </div>

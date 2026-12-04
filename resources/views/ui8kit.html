@@ -1,0 +1,15 @@
+{#- /ui8kit: registry blocks of UI8Kit (crates/ui8kit/blocks) with props from resources/ui8kit/page.json.
+    Each block is its own Block-rooted file; this page only assembles them (app level). -#}
+{% extends "ui::layout" %}
+{% import "ui::components" as ui %}
+{% block title %}UI8Kit on MiniJinja{% endblock %}
+{% block body %}
+{{ ui.skip_link() }}
+{#- The header block opens the page and the footer block closes it, outside <main> (landmarks). -#}
+{%- for b in blocks if b.template == 'blocks/header-simple.html' %}{% with p = b.p %}{% include b.template %}{% endwith %}{% endfor %}
+<main id="main" tabindex="-1">
+{%- for b in blocks if b.template not in ['blocks/header-simple.html', 'blocks/footer-simple.html'] %}{% with p = b.p %}{% include b.template %}{% endwith %}{% endfor %}
+</main>
+{%- for b in blocks if b.template == 'blocks/footer-simple.html' %}{% with p = b.p %}{% include b.template %}{% endwith %}{% endfor %}
+{% with p = {'Variant': 'outline', 'Class': 'fixed bottom-4 right-4 z-50', 'AriaLabel': ui_text.theme_toggle} %}{% include 'compose/theme-toggle.html' %}{% endwith %}
+{% endblock %}

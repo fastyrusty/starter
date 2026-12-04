@@ -66,7 +66,8 @@ More: [`docs/admin.md`](docs/admin.md), [`docs/contracts.md`](docs/contracts.md)
 
 ```
 src/            app: boot, routes, presets (one module each), shared site helpers
-crates/ui/      UI kit: MiniJinja components, icons, utility CSS (8px scale), vanilla JS
+crates/ui/      UI kit on UI8Kit: MiniJinja components, Lucide icons, Tailwind v4 CSS, vanilla JS
+crates/ui8kit/  generated UI8Kit primitives (ui8kit_minijinja 3.6.1), never edited by hand
 crates/admin/   admin panel crate: resources, fields, tables, policies, content types, media
 database/       portable SQL schema, migrations, seeders
 resources/views public templates per preset
@@ -74,8 +75,10 @@ tests/          feature tests per preset
 deploy/         systemd, Caddy, backups, deploy guide
 ```
 
-CSS and JS are embedded and served at `/vendor/ui/…`. Templates use `ui_asset()` so the
-URL is root-relative (`/vendor/ui/ui.css?id=…`). If a reverse proxy mounts the site under a
+CSS and JS are embedded and served at `/vendor/ui8kit/ui8kit.css` and `/vendor/ui/…`. Templates
+use `asset_path()` / `ui_asset()` so the URL is root-relative (`/vendor/ui8kit/ui8kit.css?id=…`).
+The CSS is built from `crates/ui/styles/` with standalone Tailwind v4 (`make css`); the
+registry blocks are shown at `/ui8kit`. If a reverse proxy mounts the site under a
 path prefix, set `ASSET_URL` to that prefix (no trailing slash), for example `/p/abc`.
 
 ## Deploy

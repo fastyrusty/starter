@@ -25,14 +25,31 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      # crates/ui8kit is generated (npx ui8kit add) and never edited: our fmt, lint and test
+      # policy covers our three crates only (it is a workspace member as a path dependency).
+      - run: cargo fmt -p fastyrusty-starter -p fasty-admin -p fasty-ui -- --check
+      - run: cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps -- -D warnings
       # nextest runs each test in its own process, in parallel; doctests need cargo test.
-      - run: cargo nextest run --locked --workspace
-      - run: cargo test --locked --workspace --doc
+      - run: cargo nextest run --locked --workspace --exclude ui8kit_minijinja
+      - run: cargo test --locked --workspace --exclude ui8kit_minijinja --doc
       - run: cargo build --locked
       - name: Smoke test every preset
         run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
+
+  ui8kit:
+    name: UI8Kit (kit check, CSS fresh, ui8px 8+4 gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # The installed kit matches its lock (hashes of crates/ui8kit/**): nobody edited it by hand.
+      - run: npx -y ui8kit@3.6.1 check
+      # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
+      - run: scripts/css.sh --check
+      # ui8px 0.4.0 built from its git tag; max 0 on the block layer.
+      - run: scripts/ui8px.sh
 
   deny:
     name: cargo deny + machete (advisories, licenses, sources, unused deps)
@@ -130,8 +147,8 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
-          cargo clippy --locked --all-targets -- -D warnings
-          cargo test --locked
+          cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps -- -D warnings
+          cargo test --locked --workspace --exclude ui8kit_minijinja
           cargo build --locked
           BIN="$CARGO_TARGET_DIR/debug/site" scripts/smoke.sh ${{ matrix.preset }}
 

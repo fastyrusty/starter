@@ -56,7 +56,7 @@ Admin requests go the same way through `crates/admin/src/http.rs` (`/admin/...`,
 | an admin resource | SQL + migration pair, input struct, `panel()` in the preset | `tests/presets.rs` |
 | who may do what | policies in `crates/admin/src/auth.rs` | `tests/permissions.rs` (matrix), `tests/route_guard.rs` |
 | order rules | `src/presets/shop/checkout.rs` only | property tests in that file |
-| a UI component | macro in `crates/ui/views/components.html`, CSS in `crates/ui/public/ui.css` | snapshots |
+| a UI component | macro in `crates/ui/views/components.html` on UI8Kit primitives, token classes, `make css` | `crates/ui/src/render_tests.rs`, snapshots, `make ui8px` |
 | a framework gap | one place, listed in `docs/laravel-rust-gaps.md` | the test next to it |
 
 ## Crates

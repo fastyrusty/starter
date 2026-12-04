@@ -2,23 +2,23 @@
 {% import "ui::components" as ui %}
 {% set title = product.name %}
 {% block content %}
-<section class="site-section container grid-2 gap-8">
+<section class="grid py-16 mx-auto w-full max-w-6xl px-4 md:px-8 grid-cols-1 md:grid-cols-2 gap-8">
   <div>{{ ui.image(product.image or "", product.name, "square") }}</div>
-  <div class="stack-4">
-    <p class="text-sm text-muted"><a href="/">Catalog</a></p>
+  <div class="space-y-4">
+    <p class="text-sm text-muted-foreground"><a href="/">Catalog</a></p>
     <h1 class="text-3xl font-bold">{{ product.name }}</h1>
     <p class="text-2xl font-semibold">{{ product.price_cents|money(product.currency) }}</p>
-    <div class="ui-prose">{{ product.description_md|markdown }}</div>
+    {{ ui.prose(product.description_md|markdown) }}
     {% if specs is mapping and specs %}
-      <dl class="stack-2 text-sm">{% for key, value in specs|items %}<div class="flex gap-2"><dt class="text-muted">{{ key }}</dt><dd>{{ value|join(", ") if value is sequence and value is not string else value }}</dd></div>{% endfor %}</dl>
+      <dl class="space-y-2 text-sm">{% for key, value in specs|items %}<div class="flex gap-2"><dt class="text-muted-foreground">{{ key }}</dt><dd>{{ value|join(", ") if value is sequence and value is not string else value }}</dd></div>{% endfor %}</dl>
     {% endif %}
     {% if product.stock > 0 %}
     <form method="post" action="/cart/add" class="flex items-end gap-2">
       {{ csrf_field() }}<input type="hidden" name="product_id" value="{{ product.id }}">
-      <div class="stack-2">{{ ui.label("Quantity", for="quantity") }}{{ ui.input("quantity", "1", type="number", id="quantity", attrs={"min": "1", "max": product.stock}) }}</div>
+      <div class="space-y-2">{{ ui.label("Quantity", for="quantity") }}{{ ui.input("quantity", "1", type="number", id="quantity", attrs={"min": "1", "max": product.stock}) }}</div>
       {{ ui.button("Add to cart", type="submit", icon_name="cart") }}
     </form>
-    <p class="text-sm text-muted">{{ product.stock }} in stock</p>
+    <p class="text-sm text-muted-foreground">{{ product.stock }} in stock</p>
     {% else %}{{ ui.badge("Sold out", "warning") }}{% endif %}
   </div>
 </section>

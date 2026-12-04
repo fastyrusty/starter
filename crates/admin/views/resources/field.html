@@ -4,7 +4,7 @@
 {#- Help and error text are linked to the control with aria-describedby. -#}
 {%- set desc = ((fid ~ "-help ") if f.help else "") ~ ((fid ~ "-error") if error(f.name) else "") -%}
 {%- set desc = desc|trim -%}
-<div class="{{ 'span-2' if f.wide else '' }}">
+<div class="{{ 'md:col-span-2' if f.wide else '' }}">
   {% if f.kind == "boolean" %}
     <input type="hidden" name="{{ f.name }}" value="0">
     {{ ui.checkbox(f.name, f.label, checked=(old(f.name, "1" if f.value else "") in ["1", "on", true])) }}
@@ -17,13 +17,13 @@
     {% elif f.kind in ["select", "relation"] %}
       {{ ui.select(f.name, f.options, old(f.name, f.value), id=fid, required=f.required, describedby=desc) }}
     {% elif f.kind == "relation_many" %}
-      <select class="ui-select" id="{{ fid }}" name="{{ f.name }}[]" multiple size="{{ [f.options|length, 6]|min if f.options else 3 }}"{% if desc %} aria-describedby="{{ desc }}"{% endif %}>
+      <select class="{{ ui.select_class() }} h-auto py-2" id="{{ fid }}" name="{{ f.name }}[]" multiple size="{{ [f.options|length, 6]|min if f.options else 3 }}"{% if desc %} aria-describedby="{{ desc }}"{% endif %}>
         {% set chosen = old(f.name, f.value) %}
         {% for o in f.options %}<option value="{{ o.value }}"{% if o.value in chosen %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
       </select>
     {% elif f.kind in ["image", "file"] %}
       {{ ui.input(f.name, old(f.name, f.value), id=fid, placeholder="/media/... or https://...", describedby=desc, attrs={"list": "media-list"}) }}
-      {% if f.kind == "image" and f.value %}<img class="ui-table__thumb mt-2" src="{{ f.value }}" alt="">{% endif %}
+      {% if f.kind == "image" and f.value %}<img class="size-10 rounded object-cover bg-muted mt-2" src="{{ f.value }}" alt="">{% endif %}
     {% elif f.kind == "slug" %}
       {{ ui.input(f.name, old(f.name, f.value), id=fid, describedby=desc, attrs={"data-slug-from": f.source, "pattern": "[a-z0-9]+(-[a-z0-9]+)*"} if f.source else {}) }}
     {% else %}
@@ -31,6 +31,6 @@
       {{ ui.input(f.name, old(f.name, f.value), type=(types[f.kind] if f.kind in types else "text"), id=fid, placeholder=f.placeholder or ("0.00" if f.kind == "money" else ""), required=f.required, describedby=desc, attrs={"inputmode": "decimal"} if f.kind == "money" else ({"step": "any"} if f.kind == "number" else {})) }}
     {% endif %}
   {% endif %}
-  {% if f.help %}<p class="ui-help" id="{{ fid }}-help">{{ f.help }}</p>{% endif %}
+  {% if f.help %}<p class="mt-2 text-sm text-muted-foreground" id="{{ fid }}-help">{{ f.help }}</p>{% endif %}
   {{ ui.field_error(f.name, id=fid) }}
 </div>

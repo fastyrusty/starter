@@ -4,3 +4,7 @@
 !/storage/app/.gitkeep
 /dist-zip
 *.snap.new
+
+# ui8px: extract and reports are generated (scripts/ui8px.sh)
+.ui8px/reports/
+.ui8px/telemetry/

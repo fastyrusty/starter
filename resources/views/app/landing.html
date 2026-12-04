@@ -2,23 +2,23 @@
 {% import "ui::components" as ui %}
 {% from "ui::icons" import icon %}
 {% block content %}
-<section class="site-hero">
-  <div class="container max-w-3xl stack-6 text-center">
+<section class="py-24">
+  <div class="mx-auto w-full px-4 md:px-8 max-w-3xl space-y-6 text-center">
     <h1 class="text-4xl font-bold">{{ site.name }}</h1>
-    <p class="text-lg text-muted">{{ site.tagline }}</p>
+    <p class="mx-auto max-w-2xl text-lg text-muted-foreground">{{ site.tagline }}</p>
     <div class="flex flex-wrap gap-2 justify-center">
       {{ ui.button(cta.label, href=cta.url, size="lg") }}
       {{ ui.button("Admin panel", href=site.admin_url, variant="outline", size="lg") }}
     </div>
   </div>
 </section>
-<section class="site-section container">
-  <div class="grid-3">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for feature in features %}
-      <div class="ui-card"><div class="ui-card__body stack-2">
+      <div class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden"><div class="p-6 space-y-2">
         <span class="text-primary">{{ icon(feature.icon, "lg") }}</span>
         <h2 class="text-lg font-semibold">{{ feature.title }}</h2>
-        <p class="text-sm text-muted">{{ feature.text }}</p>
+        <p class="text-sm text-muted-foreground">{{ feature.text }}</p>
       </div></div>
     {% endfor %}
   </div>

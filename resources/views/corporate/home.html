@@ -2,10 +2,10 @@
 {% import "ui::components" as ui %}
 {% from "ui::icons" import icon %}
 {% block content %}
-<section class="site-hero">
-  <div class="container stack-6 max-w-3xl text-center">
+<section class="py-24">
+  <div class="mx-auto w-full px-4 md:px-8 space-y-6 max-w-3xl text-center">
     <h1 class="text-4xl font-bold">{{ site.tagline }}</h1>
-    <p class="text-lg text-muted">Design, development and audits for teams that care about speed, privacy and maintainable code.</p>
+    <p class="mx-auto max-w-2xl text-lg text-muted-foreground">Design, development and audits for teams that care about speed, privacy and maintainable code.</p>
     <div class="flex flex-wrap gap-2 justify-center">
       {{ ui.button("Start a project", href="/contact", size="lg") }}
       {{ ui.button("See our work", href="/cases", variant="outline", size="lg") }}
@@ -13,18 +13,18 @@
   </div>
 </section>
 
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <header class="flex items-end justify-between gap-4">
     <h2 class="text-2xl font-bold">Services</h2>
-    <a class="ui-btn ui-btn--link" href="/services">All services</a>
+    <a class="{{ ui.button_class('link') }}" href="/services">All services</a>
   </header>
-  <div class="grid-4">
+  <div class="grid gap-6 grid-cols-2 md:grid-cols-4">
     {% for service in services %}
-      <a class="ui-card" href="/services/{{ service.slug }}">
-        <div class="ui-card__body stack-2">
+      <a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/services/{{ service.slug }}">
+        <div class="p-6 space-y-2">
           <span class="text-primary">{{ icon(service.icon or "zap", "lg") }}</span>
           <h3 class="text-lg font-semibold">{{ service.title }}</h3>
-          <p class="text-sm text-muted">{{ service.summary }}</p>
+          <p class="text-sm text-muted-foreground">{{ service.summary }}</p>
         </div>
       </a>
     {% else %}
@@ -34,26 +34,26 @@
 </section>
 
 {% if cases %}
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <h2 class="text-2xl font-bold">Recent cases</h2>
-  <div class="grid-3">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for case in cases %}{% include "site::corporate.case_card" %}{% endfor %}
   </div>
 </section>
 {% endif %}
 
 {% if team %}
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <h2 class="text-2xl font-bold">Team</h2>
-  <div class="grid-3">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for member in team %}{% include "site::corporate.member_card" %}{% endfor %}
   </div>
 </section>
 {% endif %}
 
-<section class="site-section container">
-  <div class="ui-card"><div class="ui-card__body flex flex-wrap items-center justify-between gap-4">
-    <div class="stack-2"><h2 class="text-xl font-semibold">Have a project in mind?</h2><p class="text-muted">Tell us about it. We answer within one business day.</p></div>
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8">
+  <div class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden"><div class="p-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-2"><h2 class="text-xl font-semibold">Have a project in mind?</h2><p class="text-muted-foreground">Tell us about it. We answer within one business day.</p></div>
     {{ ui.button("Contact us", href="/contact", icon_name="mail") }}
   </div></div>
 </section>

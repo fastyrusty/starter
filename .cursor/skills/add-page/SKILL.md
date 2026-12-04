@@ -25,14 +25,14 @@ Example: `/pricing` in the `corporate` preset.
    {% import "ui::components" as ui %}
    {% set title = "Pricing" %}
    {% block content %}
-   <section class="site-section container stack-6">
+   <section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
      <h1 class="text-3xl font-bold">Pricing</h1>
-     <div class="grid-3">
-       {% for s in services %}{% call ui.card(s.title) %}<div class="ui-card__body">{{ s.price_from_cents|money }}</div>{% endcall %}{% endfor %}
+     <div class="grid gap-6 md:grid-cols-3">
+       {% for s in services %}{% call ui.card(s.title) %}<p class="p-6">{{ s.price_from_cents|money }}</p>{% endcall %}{% endfor %}
      </div>
    </section>
    {% endblock %}
    ```
 4. Navigation: add `NavItem { label: "Pricing", url: "/pricing" }` to the preset in `Preset::nav()` (`src/presets/mod.rs`).
 5. Test in `tests/presets.rs`: `app.get("/pricing").await.assert_ok().assert_see("Pricing");`
-6. `make verify`; `make smoke PRESET=corporate` (add the path to `PAGES` in `scripts/smoke.sh`).
+6. `make css` (new classes), `make verify`; `make smoke PRESET=corporate` (add the path to `PAGES` in `scripts/smoke.sh`).

@@ -4,10 +4,10 @@
 <div class="flex items-center justify-between gap-4 flex-wrap">
   <form method="GET" class="flex gap-2 flex-wrap items-center" role="search">
     <label class="sr-only" for="q">Search</label>
-    <input class="ui-input" id="q" type="search" name="q" value="{{ q }}" placeholder="Search {{ resource.plural|lower }}">
+    <input class="{{ ui.input_class() }} w-64" id="q" type="search" name="q" value="{{ q }}" placeholder="Search {{ resource.plural|lower }}">
     {% for f in filters %}
       <label class="sr-only" for="{{ f.name }}">{{ f.label }}</label>
-      <select class="ui-select" id="{{ f.name }}" name="{{ f.name }}" onchange="this.form.submit()">
+      <select class="{{ ui.select_class() }} w-auto" id="{{ f.name }}" name="{{ f.name }}" onchange="this.form.submit()">
         <option value="">{{ f.label }}: all</option>
         {% for o in f.options %}<option value="{{ o.value }}"{% if o.value == f.value %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
       </select>
@@ -18,13 +18,13 @@
   {% if can_create %}{{ ui.button("New " ~ resource.label|lower, href=resource.url ~ "/create", icon_name="plus") }}{% endif %}
 </div>
 
-<section class="ui-card">
+<section class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden">
   <form method="POST" action="{{ resource.url }}/bulk" data-confirm="Apply this action to the selected records?">
     {{ csrf_field() }}
     {% if bulk and rows %}
-    <div class="admin-toolbar">
+    <div class="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-border">
       <label class="sr-only" for="bulk-action">Bulk action</label>
-      <select class="ui-select max-w-sm" id="bulk-action" name="action">
+      <select class="{{ ui.select_class() }} w-auto" id="bulk-action" name="action">
         {% for a in bulk %}<option value="{{ a.name }}">{{ a.label }}</option>{% endfor %}
       </select>
       {{ ui.button("Apply", type="submit", variant="outline", size="sm") }}
@@ -32,13 +32,13 @@
     {% endif %}
     {% if rows %}
     <div class="overflow-x-auto">
-    <table class="ui-table">
+    <table class="app-table">
       <thead><tr>
-        {% if bulk %}<th class="w-check"><input type="checkbox" data-select-all="ids[]" aria-label="Select all"></th>{% endif %}
+        {% if bulk %}<th class="w-10"><input type="checkbox" data-select-all="ids[]" aria-label="Select all"></th>{% endif %}
         {% for c in columns %}
-          <th>{% if c.sortable %}<a class="ui-sort" href="{{ c.url }}">{{ c.label }}{% if c.active %}{{ icon("arrow-up-down") }}{% endif %}</a>{% else %}{{ c.label }}{% endif %}</th>
+          <th>{% if c.sortable %}<a class="inline-flex items-center gap-2" href="{{ c.url }}">{{ c.label }}{% if c.active %}{{ icon("arrow-up-down") }}{% endif %}</a>{% else %}{{ c.label }}{% endif %}</th>
         {% endfor %}
-        <th class="text-right"><span class="sr-only">Actions</span></th>
+        <th class="text-end"><span class="sr-only">Actions</span></th>
       </tr></thead>
       <tbody>
       {% for row in rows %}
@@ -47,12 +47,12 @@
           {% for cell in row.cells %}
             <td>
               {% if cell.kind == "badge" %}{% if cell.text %}{{ ui.badge(cell.text, cell.tone) }}{% endif %}
-              {% elif cell.kind == "image" %}{% if cell.url %}<img class="ui-table__thumb" src="{{ cell.url }}" alt="">{% endif %}
+              {% elif cell.kind == "image" %}{% if cell.url %}<img class="size-10 rounded object-cover bg-muted" src="{{ cell.url }}" alt="">{% endif %}
               {% elif loop.first %}<a class="font-medium" href="{{ row.edit_url }}">{{ cell.text or "—" }}</a>
               {% else %}{{ cell.text }}{% endif %}
             </td>
           {% endfor %}
-          <td class="text-right"><span class="inline-flex gap-2">
+          <td class="text-end"><span class="inline-flex gap-2">
             {% if row.public_url %}{{ ui.button("", href=row.public_url, variant="ghost", size="sm", icon_name="external", attrs={"aria-label": "Open on site", "target": "_blank"}) }}{% endif %}
             {{ ui.button("Edit", href=row.edit_url, variant="ghost", size="sm", icon_name="pencil") }}
           </span></td>

@@ -1,5 +1,7 @@
-//! FastyRusty UI kit: MiniJinja macros (`ui::components`, `ui::icons`, `ui::layout`) and a precompiled
-//! utility/component stylesheet, embedded in the binary. No Node toolchain at build or run time.
+//! FastyRusty UI kit: MiniJinja macros (`ui::components`, `ui::icons`, `ui::layout`) composed from the
+//! UI8Kit primitives (`ui8kit_minijinja`, generated into `crates/ui8kit` by `npx ui8kit add`) and a
+//! precompiled Tailwind v4 stylesheet (`assets/ui8kit.css`, built by `scripts/css.sh`), all embedded in
+//! the binary. No Node toolchain at build or run time.
 //!
 //! Register [`UiServiceProvider`] before any provider that renders `ui::` views.
 
@@ -10,14 +12,21 @@ use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 use laravel::view::minijinja::Value;
 
-/// Registers the `ui::` views, the `markdown`/`money` filters, asset helpers and `/vendor/ui/` assets.
+pub mod text;
+
+/// Registers the `ui::` views, the UI8Kit templates and helpers, the `ui_text` dictionary, the
+/// `markdown`/`money`/`date` filters, asset helpers, and the `/vendor/ui/` (script) and
+/// `/vendor/ui8kit/` (stylesheet) assets.
 pub struct UiServiceProvider;
 
 impl ServiceProvider for UiServiceProvider {
     fn register(&self, app: &mut Registrar) {
         app.views().namespace("ui", laravel::embed!("views"));
         app.routing().assets("ui", laravel::embed!("public"));
+        app.routing().assets("ui8kit", laravel::embed!("assets"));
+        app.views().minijinja(ui8kit_minijinja::register);
         app.views().minijinja(|env| {
+            env.add_global("ui_text", Value::from_iter(text::EN.iter().copied()));
             env.add_filter("markdown", |text: Option<String>| {
                 Value::from_safe_string(markdown(text.as_deref().unwrap_or("")))
             });
@@ -224,6 +233,9 @@ pub fn money(cents: i64, currency: &str) -> String {
 pub fn date(value: &str) -> String {
     value.get(..10).unwrap_or(value).to_owned()
 }
+
+#[cfg(test)]
+mod render_tests;
 
 #[cfg(test)]
 mod tests {

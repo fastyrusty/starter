@@ -1,0 +1,24 @@
+/* App-level styles of the starter's screens (brand layer, not UI8Kit blocks): the base type scale
+   and the few app widgets with no UI8Kit part yet (data table, kanban board). Tokens only. */
+@layer base {
+  body { font-size: 15px; line-height: 1.5; }
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .app-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .app-table th { text-align: left; font-weight: 500; color: var(--color-muted-foreground); padding: 8px 16px; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+  .app-table td { padding: 8px 16px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+  .app-table tr:last-child td { border-bottom: 0; }
+  .app-table tbody tr:hover { background: var(--color-muted); }
+
+  .kanban { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; align-items: flex-start; }
+  .kanban__col { flex: 0 0 288px; background: var(--color-muted); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .kanban__head { display: flex; justify-content: space-between; align-items: center; padding: 8px; font-weight: 600; font-size: 14px; }
+  .kanban__list { display: flex; flex-direction: column; gap: 8px; min-height: 48px; }
+  .kanban__card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: calc(var(--radius) * 0.6); padding: 8px 16px; cursor: grab; font-size: 14px; }
+  .kanban__move { display: flex; gap: 8px; }
+  .kanban__card.is-dragging { opacity: 0.5; }
+  .kanban__list.is-over { outline: 2px dashed var(--color-ring); outline-offset: 2px; border-radius: calc(var(--radius) * 0.6); }
+}

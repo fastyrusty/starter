@@ -1,0 +1,18 @@
+{
+  "extends": "ui8kit",
+  "why": "FastyRusty starter deltas: status color tokens (brand.css), hairline borders, a monospace code field",
+  "utilities": [
+    "bg-success/15",
+    "text-success-foreground",
+    "bg-warning/15",
+    "text-warning-foreground",
+    "bg-info/15",
+    "text-info-foreground",
+    "bg-destructive/15",
+    "border-b",
+    "border-t",
+    "resize-y",
+    "font-mono",
+    "cursor-pointer"
+  ]
+}

@@ -1,0 +1,338 @@
+[
+ {
+  "template": "blocks/header-simple.html",
+  "p": {
+   "id": "headersimple-inline",
+   "brand": "FastyRusty",
+   "brandHref": "#/",
+   "links": [
+    {
+     "id": "navlink-product",
+     "label": "Product",
+     "href": "#/product"
+    },
+    {
+     "id": "navlink-pricing",
+     "label": "Pricing",
+     "href": "#/pricing"
+    },
+    {
+     "id": "navlink-customers",
+     "label": "Customers",
+     "href": "#/customers"
+    },
+    {
+     "id": "navlink-docs",
+     "label": "Docs",
+     "href": "#/docs"
+    },
+    {
+     "id": "navlink-blog",
+     "label": "Blog",
+     "href": "#/blog"
+    }
+   ],
+   "actionLabel": "Get started",
+   "actionHref": "#/start",
+   "layout": "inline",
+   "landmarkLabel": "headersimple inline"
+  }
+ },
+ {
+  "template": "blocks/hero-simple.html",
+  "p": {
+   "id": "herosimple-mediaEnd",
+   "badge": "New",
+   "title": "Build the page, keep the content",
+   "description": "One content model drives every layout of the block: move the picture, keep the words.",
+   "imageAlt": "A laptop on a desk with a page in progress",
+   "actionLabel": "Get started",
+   "actionHref": "#/start",
+   "secondaryActionLabel": "Take the tour",
+   "secondaryActionHref": "#/tour",
+   "media": "end",
+   "ratio": "landscape",
+   "level": 1,
+   "landmarkLabel": "herosimple mediaEnd"
+  }
+ },
+ {
+  "template": "blocks/logos-simple.html",
+  "p": {
+   "id": "logossimple-row",
+   "title": "Trusted by teams at",
+   "logos": [
+    {
+     "id": "logo-northwind",
+     "title": "Northwind"
+    },
+    {
+     "id": "logo-lumen",
+     "title": "Lumen"
+    },
+    {
+     "id": "logo-harbor",
+     "title": "Harbor"
+    },
+    {
+     "id": "logo-summit",
+     "title": "Summit"
+    },
+    {
+     "id": "logo-orbit",
+     "title": "Orbit"
+    },
+    {
+     "id": "logo-grove",
+     "title": "Grove"
+    }
+   ],
+   "surface": "plain",
+   "level": 2,
+   "landmarkLabel": "logossimple row"
+  }
+ },
+ {
+  "template": "blocks/features-simple.html",
+  "p": {
+   "id": "featuressimple-cols3",
+   "title": "Everything a page needs",
+   "description": "Small, plain blocks that work together and read the same content.",
+   "items": [
+    {
+     "id": "feature-fast",
+     "title": "Fast by default",
+     "description": "Pages render from static data and ship little script."
+    },
+    {
+     "id": "feature-clear",
+     "title": "Clear structure",
+     "description": "One heading per page, landmarks and a skip link come built in."
+    },
+    {
+     "id": "feature-safe",
+     "title": "Safe forms",
+     "description": "Inputs carry labels and errors are announced to assistive tools."
+    },
+    {
+     "id": "feature-global",
+     "title": "Ready for any language",
+     "description": "Every text lives in a dictionary, so a new language is one more file."
+    }
+   ],
+   "layout": "stack",
+   "cols": "3",
+   "marker": "top",
+   "level": 2,
+   "landmarkLabel": "featuressimple cols3"
+  }
+ },
+ {
+  "template": "blocks/stats-simple.html",
+  "p": {
+   "id": "statssimple-cols4",
+   "title": "The kit in numbers",
+   "description": "What teams have built with the simple line so far.",
+   "items": [
+    {
+     "id": "stat-sites",
+     "value": "12.4K",
+     "title": "Sites published",
+     "description": "since launch"
+    },
+    {
+     "id": "stat-uptime",
+     "value": "100",
+     "title": "Uptime",
+     "description": "last 12 months"
+    },
+    {
+     "id": "stat-teams",
+     "value": "3.2K",
+     "title": "Teams",
+     "description": "in 60 countries"
+    },
+    {
+     "id": "stat-speed",
+     "value": "0.8",
+     "title": "Median load",
+     "description": "on a mobile network"
+    }
+   ],
+   "cols": "4",
+   "surface": "plain",
+   "level": 2,
+   "landmarkLabel": "statssimple cols4"
+  }
+ },
+ {
+  "template": "blocks/testimonials-simple.html",
+  "p": {
+   "id": "testimonialssimple-cols3",
+   "title": "What teams say",
+   "description": "People who ship their pages with the simple line.",
+   "quotes": [
+    {
+     "id": "testimonial-mara",
+     "quote": "We moved our marketing site in a week and the pages got faster.",
+     "title": "Mara Quinn",
+     "description": "Head of Growth"
+    },
+    {
+     "id": "testimonial-jon",
+     "quote": "Every page reads the same data, so nothing drifts between teams.",
+     "title": "Jon Ellis",
+     "description": "Engineering Lead"
+    },
+    {
+     "id": "testimonial-aya",
+     "quote": "The structure is clear, so new people ship on their first day.",
+     "title": "Aya Tanaka",
+     "description": "Product Designer"
+    },
+    {
+     "id": "testimonial-luis",
+     "quote": "Support answers in minutes and the docs are short and exact.",
+     "title": "Luis Ortega",
+     "description": "Operations"
+    }
+   ],
+   "layout": "cards",
+   "cols": "3",
+   "level": 2,
+   "landmarkLabel": "testimonialssimple cols3"
+  }
+ },
+ {
+  "template": "blocks/pricing-simple.html",
+  "p": {
+   "id": "pricingsimple-cards3",
+   "title": "Plans for every team",
+   "description": "Start free and upgrade when your site grows. Every plan includes the full block library.",
+   "plans": [
+    {
+     "id": "simpleplan-starter",
+     "title": "Starter",
+     "price": "$0 / month",
+     "description": "For one person and a first site.",
+     "actionLabel": "Start free",
+     "actionHref": "#/signup"
+    },
+    {
+     "id": "simpleplan-team",
+     "title": "Team",
+     "price": "$24 / month",
+     "description": "For a small team with shared content.",
+     "badge": "Popular",
+     "actionLabel": "Start a trial",
+     "actionHref": "#/trial"
+    },
+    {
+     "id": "simpleplan-business",
+     "title": "Business",
+     "price": "$64 / month",
+     "description": "For many sites, roles and reviews.",
+     "actionLabel": "Talk to sales",
+     "actionHref": "#/sales"
+    }
+   ],
+   "layout": "cards",
+   "cols": "3",
+   "level": 2,
+   "landmarkLabel": "pricingsimple cards3"
+  }
+ },
+ {
+  "template": "blocks/faq-simple.html",
+  "p": {
+   "id": "faqsimple-grid2",
+   "title": "Questions and answers",
+   "description": "The short answers to what people ask first.",
+   "items": [
+    {
+     "id": "faq-trial",
+     "title": "Is there a free plan?",
+     "description": "Yes. Solo is free and has no time limit."
+    },
+    {
+     "id": "faq-switch",
+     "title": "Can I change plans later?",
+     "description": "You can move up or down at any time; the change applies to the next month."
+    },
+    {
+     "id": "faq-export",
+     "title": "Can I export my data?",
+     "description": "Every plan can export all content as files."
+    },
+    {
+     "id": "faq-support",
+     "title": "How fast is support?",
+     "description": "Team answers within one working day, Scale within four hours."
+    }
+   ],
+   "columns": "two",
+   "level": 2,
+   "landmarkLabel": "faqsimple grid2"
+  }
+ },
+ {
+  "template": "blocks/cta-simple.html",
+  "p": {
+   "id": "ctasimple-center",
+   "badge": "New Year",
+   "title": "Book the grill set for your holiday table",
+   "description": "Pick up a hot set on the 30th or the 31st, or we bring it to your door. Orders close on 28 December.",
+   "actionLabel": "Order the set",
+   "actionHref": "#order",
+   "secondaryActionLabel": "See the menu",
+   "secondaryActionHref": "#menu",
+   "layout": "stack",
+   "surface": "muted",
+   "level": 2,
+   "landmarkLabel": "ctasimple center"
+  }
+ },
+ {
+  "template": "blocks/footer-simple.html",
+  "p": {
+   "id": "footersimple-brandLinks",
+   "brand": "FastyRusty",
+   "description": "Simple blocks for fast, accessible sites.",
+   "links": [
+    {
+     "id": "footlink-about",
+     "label": "About",
+     "href": "#/about"
+    },
+    {
+     "id": "footlink-careers",
+     "label": "Careers",
+     "href": "#/careers"
+    },
+    {
+     "id": "footlink-pricing",
+     "label": "Pricing",
+     "href": "#/pricing"
+    },
+    {
+     "id": "footlink-docs",
+     "label": "Docs",
+     "href": "#/docs"
+    },
+    {
+     "id": "footlink-privacy",
+     "label": "Privacy",
+     "href": "#/privacy"
+    },
+    {
+     "id": "footlink-terms",
+     "label": "Terms",
+     "href": "#/terms"
+    }
+   ],
+   "copyright": "\u00a9 2026 FastyRusty. All rights reserved.",
+   "layout": "row",
+   "landmarkLabel": "footersimple brandLinks"
+  }
+ }
+]

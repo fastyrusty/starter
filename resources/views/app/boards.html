@@ -2,17 +2,17 @@
 {% import "ui::components" as ui %}
 {% set title = "Boards" %}
 {% block content %}
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <header class="flex items-center justify-between gap-4">
     <h1 class="text-3xl font-bold">Boards</h1>
     {{ ui.button("New board", href="/admin/r/boards/create", icon_name="plus") }}
   </header>
-  <div class="grid-3">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for board in boards %}
-      <a class="ui-card" href="/app/boards/{{ board.slug }}"><div class="ui-card__body stack-2">
+      <a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/app/boards/{{ board.slug }}"><div class="p-6 space-y-2">
         <h2 class="text-lg font-semibold">{{ board.name }}</h2>
-        <p class="text-sm text-muted">{{ board.description }}</p>
-        <p class="text-xs text-muted">{{ board.tasks }} tasks</p>
+        <p class="text-sm text-muted-foreground">{{ board.description }}</p>
+        <p class="text-xs text-muted-foreground">{{ board.tasks }} tasks</p>
       </div></a>
     {% else %}
       {{ ui.empty("No boards yet.", "Create a board", "/admin/r/boards/create") }}

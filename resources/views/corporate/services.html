@@ -3,13 +3,13 @@
 {% from "ui::icons" import icon %}
 {% set title = "Services" %}
 {% block content %}
-<section class="site-section container stack-6">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <h1 class="text-3xl font-bold">Services</h1>
-  <div class="grid-2">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-2">
     {% for service in services %}
-      <article class="ui-card"><div class="ui-card__body stack-4">
+      <article class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden"><div class="p-6 space-y-4">
         <div class="flex items-center gap-2 text-primary">{{ icon(service.icon or "zap", "lg") }}<h2 class="text-xl font-semibold">{{ service.title }}</h2></div>
-        <p class="text-muted">{{ service.summary }}</p>
+        <p class="text-muted-foreground">{{ service.summary }}</p>
         <div class="flex items-center justify-between gap-4">
           {% if service.price_from_cents %}<span class="text-sm">From <strong>{{ service.price_from_cents|money }}</strong></span>{% endif %}
           {{ ui.button("Details", href="/services/" ~ service.slug, variant="outline", size="sm") }}

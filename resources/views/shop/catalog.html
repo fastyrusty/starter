@@ -1,22 +1,22 @@
 {% extends "site::layout" %}
 {% import "ui::components" as ui %}
 {% block content %}
-<section class="site-section container stack-6">
-  <header class="stack-2">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
+  <header class="space-y-2">
     <h1 class="text-3xl font-bold">{{ site.name }}</h1>
-    <p class="text-muted">{{ site.tagline }}</p>
+    <p class="text-muted-foreground">{{ site.tagline }}</p>
   </header>
   <nav class="flex flex-wrap gap-2" aria-label="Categories">
-    <a class="ui-btn ui-btn--sm {{ 'ui-btn--outline' if selected else '' }}" href="/">All</a>
+    <a class="{{ ui.button_class('outline' if selected else 'primary', 'sm') }}" href="/">All</a>
     {% for category in categories %}
-      <a class="ui-btn ui-btn--sm {{ '' if selected == category.slug else 'ui-btn--outline' }}" href="/?category={{ category.slug }}">{{ category.name }}</a>
+      <a class="{{ ui.button_class('primary' if selected == category.slug else 'outline', 'sm') }}" href="/?category={{ category.slug }}">{{ category.name }}</a>
     {% endfor %}
   </nav>
-  <div class="grid-4">
+  <div class="grid gap-6 grid-cols-2 md:grid-cols-4">
     {% for product in products %}
-      <article class="ui-card">
+      <article class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden">
         {{ ui.image(product.image or "", product.name, "square") }}
-        <div class="ui-card__body stack-2">
+        <div class="p-6 space-y-2">
           <h2 class="font-semibold"><a href="/products/{{ product.slug }}">{{ product.name }}</a></h2>
           <div class="flex items-center justify-between gap-2">
             <strong>{{ product.price_cents|money(product.currency) }}</strong>

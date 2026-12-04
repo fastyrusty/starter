@@ -1,6 +1,6 @@
 ---
 name: fastyrusty-starter
-description: Work on a FastyRusty site (Laravel Rust single binary with SQLite, MiniJinja UI kit and an admin panel). Use for any change in this repository.
+description: Work on a FastyRusty site (Laravel Rust single binary with SQLite, MiniJinja UI kit on UI8Kit and an admin panel). Use for any change in this repository.
 ---
 
 # FastyRusty starter

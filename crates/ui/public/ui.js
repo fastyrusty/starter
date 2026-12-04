@@ -56,18 +56,24 @@
     }
   });
 
-  // Theme toggle: <button data-theme-toggle>
+  // Theme toggle: the UI8Kit ThemeToggle (`compose/theme-toggle.html`, data-ui8kit="theme-toggle").
+  // theme.js already applied the saved or system theme as data-theme on <html>; here the
+  // button flips it, saves the choice and mirrors it in aria-pressed (pressed = dark).
   var root = document.documentElement;
-  var saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (_) {}
-  if (saved) root.setAttribute("data-theme", saved);
+  function isDark() { return root.getAttribute("data-theme") === "dark"; }
+  function syncToggles() {
+    document.querySelectorAll('[data-ui8kit="theme-toggle"]').forEach(function (b) {
+      b.setAttribute("aria-pressed", isDark() ? "true" : "false");
+    });
+  }
+  syncToggles();
   document.addEventListener("click", function (e) {
-    if (!e.target.closest || !e.target.closest("[data-theme-toggle]")) return;
-    var dark = root.getAttribute("data-theme") === "dark" ||
-      (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    var next = dark ? "light" : "dark";
+    if (!e.target.closest || !e.target.closest('[data-ui8kit="theme-toggle"]')) return;
+    var next = isDark() ? "light" : "dark";
     root.setAttribute("data-theme", next);
+    root.classList.toggle("dark", next === "dark");
     try { localStorage.setItem("theme", next); } catch (_) {}
+    syncToggles();
   });
 
   // Roving focus for a group of buttons (ARIA tabs and toolbars): arrows, Home and End.
@@ -172,6 +178,9 @@
       tabs.forEach(function (tab) {
         var on = tab.getAttribute("data-md-tab") === mode;
         tab.setAttribute("aria-selected", on ? "true" : "false");
+        // The selected look follows aria-selected (classes of the kit's accent tokens).
+        ["bg-accent", "text-foreground"].forEach(function (c) { tab.classList.toggle(c, on); });
+        tab.classList.toggle("text-muted-foreground", !on);
         tab.setAttribute("tabindex", on ? "0" : "-1");
       });
       write.hidden = mode !== "write";
@@ -180,11 +189,11 @@
       preview.hidden = mode !== "preview";
       if (mode !== "preview") return;
       if (!area.value.trim()) {
-        preview.innerHTML = '<p class="text-muted">Nothing to preview.</p>';
+        preview.innerHTML = '<p class="text-muted-foreground">Nothing to preview.</p>';
         return;
       }
       preview.setAttribute("aria-busy", "true");
-      preview.innerHTML = '<p class="text-muted">Loading preview…</p>';
+      preview.innerHTML = '<p class="text-muted-foreground">Loading preview…</p>';
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
@@ -195,7 +204,7 @@
         return res.json();
       }).then(function (data) {
         // The server renders and sanitizes the HTML (pulldown-cmark + ammonia).
-        preview.innerHTML = data.html || '<p class="text-muted">Nothing to preview.</p>';
+        preview.innerHTML = data.html || '<p class="text-muted-foreground">Nothing to preview.</p>';
       }).catch(function () {
         preview.innerHTML = '<p class="text-destructive">Preview is not available. Your text is not lost.</p>';
       }).then(function () { preview.removeAttribute("aria-busy"); });

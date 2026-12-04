@@ -2,23 +2,23 @@
 {% import "ui::components" as ui %}
 {% set title = "Contact" %}
 {% block content %}
-<section class="site-section container max-w-2xl stack-6">
-  <header class="stack-2">
+<section class="py-16 mx-auto w-full px-4 md:px-8 max-w-2xl space-y-6">
+  <header class="space-y-2">
     <h1 class="text-3xl font-bold">Contact us</h1>
-    <p class="text-muted">Tell us about your project. We store your message only to answer you.</p>
+    <p class="text-muted-foreground">Tell us about your project. We store your message only to answer you.</p>
   </header>
-  <form class="ui-card" method="post" action="/contact" novalidate>
+  <form class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" method="post" action="/contact" novalidate>
     {{ csrf_field() }}
-    <div class="ui-card__body stack-4">
-      <div class="grid-2">
-        <div class="stack-2">{{ ui.label("Name", for="name", required=true) }}{{ ui.input("name", old("name", ""), id="name", required=true, attrs={"autocomplete": "name"}, describedby=("name-error" if error("name") else "")) }}{{ ui.field_error("name") }}</div>
-        <div class="stack-2">{{ ui.label("Email", for="email", required=true) }}{{ ui.input("email", old("email", ""), type="email", id="email", required=true, attrs={"autocomplete": "email"}, describedby=("email-error" if error("email") else "")) }}{{ ui.field_error("email") }}</div>
-        <div class="stack-2">{{ ui.label("Phone", for="phone") }}{{ ui.input("phone", old("phone", ""), type="tel", id="phone", describedby=("phone-error" if error("phone") else "")) }}{{ ui.field_error("phone") }}</div>
-        <div class="stack-2">{{ ui.label("Company", for="company") }}{{ ui.input("company", old("company", ""), id="company", describedby=("company-error" if error("company") else "")) }}{{ ui.field_error("company") }}</div>
+    <div class="p-6 space-y-4">
+      <div class="grid gap-6 grid-cols-1 md:grid-cols-2">
+        <div class="space-y-2">{{ ui.label("Name", for="name", required=true) }}{{ ui.input("name", old("name", ""), id="name", required=true, attrs={"autocomplete": "name"}, describedby=("name-error" if error("name") else "")) }}{{ ui.field_error("name") }}</div>
+        <div class="space-y-2">{{ ui.label("Email", for="email", required=true) }}{{ ui.input("email", old("email", ""), type="email", id="email", required=true, attrs={"autocomplete": "email"}, describedby=("email-error" if error("email") else "")) }}{{ ui.field_error("email") }}</div>
+        <div class="space-y-2">{{ ui.label("Phone", for="phone") }}{{ ui.input("phone", old("phone", ""), type="tel", id="phone", describedby=("phone-error" if error("phone") else "")) }}{{ ui.field_error("phone") }}</div>
+        <div class="space-y-2">{{ ui.label("Company", for="company") }}{{ ui.input("company", old("company", ""), id="company", describedby=("company-error" if error("company") else "")) }}{{ ui.field_error("company") }}</div>
       </div>
-      <div class="stack-2">{{ ui.label("Message", for="message", required=true) }}{{ ui.textarea("message", old("message", ""), id="message", rows=6, required=true, describedby=("message-error" if error("message") else "")) }}{{ ui.field_error("message") }}</div>
+      <div class="space-y-2">{{ ui.label("Message", for="message", required=true) }}{{ ui.textarea("message", old("message", ""), id="message", rows=6, required=true, describedby=("message-error" if error("message") else "")) }}{{ ui.field_error("message") }}</div>
     </div>
-    <div class="ui-card__footer">{{ ui.button("Send message", type="submit", icon_name="mail") }}</div>
+    <div class="flex justify-end gap-2 px-6 py-4 border-t border-border">{{ ui.button("Send message", type="submit", icon_name="mail") }}</div>
   </form>
 </section>
 {% endblock %}

@@ -11,7 +11,7 @@ MIN_ADMIN="${MIN_ADMIN:-55}"
 MIN_SHOP="${MIN_SHOP:-80}"
 OUT="${OUT:-target/llvm-cov-summary.json}"
 
-cargo llvm-cov --locked --workspace --json --summary-only --output-path "$OUT"
+cargo llvm-cov --locked --workspace --exclude ui8kit_minijinja --ignore-filename-regex "crates/ui8kit/" --json --summary-only --output-path "$OUT"
 
 python3 - "$OUT" "$MIN_TOTAL" "$MIN_ADMIN" "$MIN_SHOP" <<'PY'
 import json, sys

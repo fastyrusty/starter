@@ -10,43 +10,79 @@ expression: html
   <meta name="csrf-token" content="[TOKEN]">
   <title>Web design · Fasty Studio</title>
   <meta name="description" content="Clear, fast interfaces built on a design system.">
-  <link rel="stylesheet" href="/vendor/ui/ui.css?id=[HASH]">
+  <link rel="stylesheet" href="/vendor/ui8kit/ui8kit.css?id=[HASH]">
+  <script src="/vendor/ui/theme.js?id=[HASH]"></script>
   
   <script src="/vendor/ui/ui.js?id=[HASH]" defer></script>
 </head>
-<body>
+<body class="min-h-screen bg-background text-foreground antialiased">
 
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="site-header__inner container">
-    <a class="site-brand" href="/"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><span>Fasty Studio</span></a>
-    <nav class="site-nav" aria-label="Main">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+  
+>Skip to content</a>
+<header class="border-b border-border bg-background"
+  
+>
+  <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 md:px-8"
+  
+>
+    <a href="/" class="inline-flex items-center gap-2 text-lg font-bold"
+  
+><span data-slot="icon" class="items-center justify-center inline-block shrink-0 size-4" aria-hidden="true"
+   data-lucide="layers"
+><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg></span><span
+  
+>Fasty Studio</span></a>
+    <nav class="flex flex-wrap gap-2"
+   aria-label="Main"
+>
       
-        <a href="/">Home</a>
+        <a href="/" class="inline-flex items-center gap-2 px-4 py-2 rounded text-sm hover:bg-accent hover:text-foreground text-muted-foreground"
+  
+>Home</a>
       
-        <a href="/services" aria-current="page">Services</a>
+        <a href="/services" class="inline-flex items-center gap-2 px-4 py-2 rounded text-sm hover:bg-accent hover:text-foreground bg-accent text-foreground" aria-current="page"
+  
+>Services</a>
       
-        <a href="/cases">Cases</a>
+        <a href="/cases" class="inline-flex items-center gap-2 px-4 py-2 rounded text-sm hover:bg-accent hover:text-foreground text-muted-foreground"
+  
+>Cases</a>
       
-        <a href="/team">Team</a>
+        <a href="/team" class="inline-flex items-center gap-2 px-4 py-2 rounded text-sm hover:bg-accent hover:text-foreground text-muted-foreground"
+  
+>Team</a>
       
-        <a href="/contact">Contact</a>
+        <a href="/contact" class="inline-flex items-center gap-2 px-4 py-2 rounded text-sm hover:bg-accent hover:text-foreground text-muted-foreground"
+  
+>Contact</a>
       
     </nav>
-    <div class="flex items-center gap-2 ml-auto">
-      <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button>
-      <a class="ui-btn ui-btn--outline ui-btn--sm" href="/admin">Admin</a>
+    <div class="ml-auto flex items-center gap-2"
+  
+>
+      <button type="button" class="inline-flex shrink-0 cursor-pointer items-center justify-center rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-transparent text-foreground hover:bg-muted size-10"
+   data-ui8kit="theme-toggle" aria-pressed="false" aria-label="Dark mode"
+><span data-slot="icon" class="shrink-0 items-center justify-center hidden size-5 dark:block" aria-hidden="true"
+  
+><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></span><span data-slot="icon" class="shrink-0 items-center justify-center block size-5 dark:hidden" aria-hidden="true"
+  
+><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span></button>
+      <a href="/admin" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium inset-ring transition-colors disabled:pointer-events-none disabled:opacity-50 rounded bg-card text-foreground inset-ring-border hover:bg-accent hover:text-accent-foreground h-8 px-3 text-sm gap-2"
+   data-slot="button"
+>Admin</a>
     </div>
   </div>
-</header>
-<main id="main" tabindex="-1">
+</header><main id="main" tabindex="-1">
   
   
-<article class="site-section container max-w-3xl stack-6">
-  <p class="text-sm text-muted"><a href="/services">Services</a></p>
+<article class="py-16 mx-auto w-full px-4 md:px-8 max-w-3xl space-y-6">
+  <p class="text-sm text-muted-foreground"><a href="/services">Services</a></p>
   <h1 class="text-3xl font-bold">Web design</h1>
   <p>From <strong>$1,500.00</strong></p>
-  <div class="ui-prose"><h2>Web design</h2>
+  <div class="w-full min-w-0 break-words [&amp;&gt;*+*]:mt-4 [&amp;&gt;:first-child]:mt-0 [&amp;_h2]:mt-8 [&amp;_h2]:text-2xl [&amp;_h2]:font-semibold [&amp;_h3]:mt-6 [&amp;_h3]:text-xl [&amp;_h3]:font-semibold [&amp;_a]:text-primary [&amp;_a]:underline [&amp;_a]:underline-offset-4 [&amp;_ul]:list-disc [&amp;_ul]:pl-6 [&amp;_ol]:list-decimal [&amp;_ol]:pl-6 [&amp;_li+li]:mt-2 [&amp;_blockquote]:border-l-4 [&amp;_blockquote]:border-border [&amp;_blockquote]:pl-4 [&amp;_blockquote]:text-muted-foreground [&amp;_img]:h-auto [&amp;_img]:max-w-full [&amp;_img]:rounded [&amp;_code]:rounded [&amp;_code]:bg-muted [&amp;_code]:px-2 [&amp;_pre]:overflow-x-auto [&amp;_pre]:rounded [&amp;_pre]:bg-muted [&amp;_pre]:p-4 [&amp;_table]:w-full [&amp;_table]:border-collapse [&amp;_th]:border-b [&amp;_th]:border-border [&amp;_th]:py-2 [&amp;_th]:pr-4 [&amp;_th]:text-left [&amp;_th]:font-semibold [&amp;_td]:border-b [&amp;_td]:border-border [&amp;_td]:py-2 [&amp;_td]:pr-4 [&amp;_figcaption]:mt-2 [&amp;_figcaption]:text-sm [&amp;_figcaption]:text-muted-foreground [&amp;_.wp-caption-text]:mt-2 [&amp;_.wp-caption-text]:text-sm [&amp;_.wp-caption-text]:text-muted-foreground [&amp;_.wp-element-caption]:mt-2 [&amp;_.wp-element-caption]:text-sm [&amp;_.wp-element-caption]:text-muted-foreground [&amp;_.aligncenter]:mx-auto [&amp;_.alignwide]:w-full [&amp;_.alignfull]:w-full text-base leading-6 max-w-4xl mx-0"
+  
+><h2>Web design</h2>
 <p>Clear, fast interfaces built on a design system.</p>
 <ul>
 <li>Discovery workshop</li>
@@ -56,23 +92,33 @@ expression: html
 </div>
   
     <h2 class="text-xl font-semibold">Related cases</h2>
-    <div class="grid-2"><a class="ui-card" href="/cases/northwind-relaunch">
+    <div class="grid gap-6 grid-cols-1 md:grid-cols-2"><a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/cases/northwind-relaunch">
   
-  <div class="ui-card__body stack-2">
-    <p class="text-xs text-muted uppercase tracking-wide">Northwind</p>
+  <div class="p-6 space-y-2">
+    <p class="text-xs text-muted-foreground uppercase tracking-wide">Northwind</p>
     <h3 class="text-lg font-semibold">Northwind relaunch</h3>
-    <p class="text-sm text-muted">How we helped Northwind ship faster.</p>
+    <p class="text-sm text-muted-foreground">How we helped Northwind ship faster.</p>
   </div>
 </a></div>
   
-  <div><a href="/contact" class="ui-btn  ">Ask about Web design</a></div>
+  <div><a href="/contact" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium inset-ring transition-colors disabled:pointer-events-none disabled:opacity-50 rounded bg-primary text-primary-foreground inset-ring-primary hover:bg-primary/90 h-10 px-4 text-sm gap-2"
+   data-slot="button"
+>Ask about Web design</a></div>
 </article>
 
 </main>
-<footer class="site-footer">
-  <div class="container flex flex-wrap items-center justify-between gap-4">
-    <span class="text-sm text-muted">© 2026 Fasty Studio</span>
-    <span class="text-sm text-muted">Built with FastyRusty · Laravel Rust</span>
+<footer class="mt-16 border-t border-border py-8 text-sm text-muted-foreground"
+  
+>
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 md:px-8"
+  
+>
+    <span
+  
+>© 2026 Fasty Studio</span>
+    <span
+  
+>Built with FastyRusty · Laravel Rust</span>
   </div>
 </footer>
 

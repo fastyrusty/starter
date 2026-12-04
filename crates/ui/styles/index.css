@@ -1,0 +1,15 @@
+/* Entry of the kit stylesheet: scripts/css.sh compiles it with the standalone Tailwind v4 CLI into
+   crates/ui/assets/ui8kit.css (served at /vendor/ui8kit/ui8kit.css). theme.css and kit.css come from the
+   UI8Kit registry (utils item) unchanged; brand.css and app.css are ours. */
+@import "./theme.css";
+@import "./kit.css";
+@import "./brand.css";
+@import "./app.css";
+
+/* The whole kit crate: many classes live in recipes (compose/compose.json, src/ext/**), not in .html. */
+@source "../../ui8kit";
+@source "../views";
+@source "../public";
+@source "../../admin/views";
+@source "../../../resources/views";
+@source "../../../src";

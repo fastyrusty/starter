@@ -10,12 +10,12 @@
     {% endfor %}
   </div>
 </div>
-<form method="POST" action="{{ action }}" class="ui-card" novalidate>
+<form method="POST" action="{{ action }}" class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" novalidate>
   {{ csrf_field() }}
-  <div class="ui-card__body admin-form-grid">
+  <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
     {% for f in fields %}{% include "admin::resources.field" %}{% endfor %}
   </div>
-  <div class="ui-card__footer">
+  <div class="flex justify-end gap-2 px-6 py-4 border-t border-border">
     {{ ui.button("Save", type="submit") }}
   </div>
 </form>

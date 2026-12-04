@@ -1,54 +1,113 @@
-{#- FastyRusty UI kit components (MiniJinja macros). Import: {% import "ui::components" as ui %}
-    Mirrors UI8Kit primitives (button, link, input, textarea, select, checkbox, label, badge, card, separator, image)
-    with semantic HTML + ARIA. Classes are ui-* tokens from ui.css; never hardcode colors. -#}
+{#- FastyRusty UI kit components: MiniJinja macros composed from UI8Kit primitives (crates/ui8kit, installed with
+    `npx ui8kit add`; never edited by hand). Import: {% import "ui::components" as ui %}.
+    Every macro renders through the kit's compose templates (`compose/<part>.html`, recipe classes) or primitives,
+    so the DOM, tokens and ARIA match the other UI8Kit runtimes. Rules: no bare HTML here, no inline style, colors
+    only via tokens, Lucide icons only, interface words from `ui_text` (crates/ui/src/text.rs).
+    `children` of a primitive is trusted HTML: user values go through `{% set x %}{{ value }}{% endset %}` (escaped). -#}
 {%- from "ui::icons" import icon -%}
+{%- import "ui8kit.html" as kit -%}
+{%- set button_variants = {"primary": "default", "secondary": "secondary", "outline": "outline", "ghost": "ghost", "destructive": "destructive", "danger": "destructive", "link": "link"} -%}
+{%- set badge_tones = {
+  "success": "bg-success/15 text-success-foreground inset-ring-transparent",
+  "warning": "bg-warning/15 text-warning-foreground inset-ring-transparent",
+  "info": "bg-info/15 text-info-foreground inset-ring-transparent",
+  "danger": "bg-destructive/15 text-destructive inset-ring-transparent"
+} -%}
+{%- set alert_variants = {"success": "success", "danger": "destructive", "warning": "warning"} -%}
 
-{%- macro button(label="", type="button", variant="primary", size="", icon_name="", href="", attrs={}) -%}
-{%- set cls = ["ui-btn", "ui-btn--" ~ variant if variant != "primary" else "", "ui-btn--" ~ size if size else ""] -%}
-{%- if href -%}
-<a {{ attributes(attrs).merge(href=href, class=cls) }}>{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{% if caller is defined %}{{ caller() }}{% endif %}</a>
-{%- else -%}
-<button {{ attributes(attrs).merge(type=type, class=cls) }}>{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{% if caller is defined %}{{ caller() }}{% endif %}</button>
-{%- endif -%}
+{#- Recipe classes of a button without rendering one (for a link or a summary styled as a button). -#}
+{%- macro button_class(variant="primary", size="") -%}
+{{ compose_props('Button', {'Variant': button_variants[variant] if variant in button_variants else 'default', 'Size': size if size in ['sm', 'lg'] else 'default', 'Class': 'gap-2'})['Class'] }}
+{%- endmacro -%}
+
+{#- Recipe classes of a text input (for a native control the kit has no part for, e.g. type=file). -#}
+{%- macro input_class(size="") -%}
+{{ compose_props('Input', {'Size': size if size in ['sm', 'lg'] else 'default'})['Class'] }}
+{%- endmacro -%}
+
+{#- `attrs` must not carry `class`: pass extra classes as `cls`. `size="icon"` is a square 40px button. -#}
+{%- macro button(label="", type="button", variant="primary", size="", icon_name="", href="", attrs={}, cls="") -%}
+{%- set body -%}{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{% if caller is defined %}{{ caller() }}{% endif %}{%- endset -%}
+{%- with p = {'Variant': button_variants[variant] if variant in button_variants else 'default', 'Size': size if size in ['sm', 'lg'] else 'default', 'Type': type, 'Href': href, 'Class': ('gap-2 size-10 px-0 ' if size == 'icon' else 'gap-2 ') ~ cls, 'Attrs': attrs}, children = body -%}
+{%- include 'compose/button.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro badge(label, tone="") -%}
-<span class="ui-badge{% if tone %} ui-badge--{{ tone }}{% endif %}">{{ label }}</span>
+{%- set body %}{{ label }}{% endset -%}
+{%- with p = {'Variant': 'outline' if (tone in badge_tones or tone == 'outline') else 'secondary', 'Class': badge_tones[tone] if tone in badge_tones else ''}, children = body -%}
+{%- include 'compose/badge.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro alert(message, tone="") -%}
-<div class="ui-alert{% if tone %} ui-alert--{{ tone }}{% endif %}" role="{{ 'alert' if tone == 'danger' else 'status' }}">{{ message }}</div>
+{%- set body %}{{ message }}{% endset -%}
+{%- with p = {'Variant': alert_variants[tone] if tone in alert_variants else 'default', 'Class': 'px-4 py-2 text-sm', 'Attrs': {'role': 'alert' if tone == 'danger' else 'status'}}, children = body -%}
+{%- include 'compose/alert.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro label(text, for="", required=false) -%}
-<label class="ui-label"{% if for %} for="{{ for }}"{% endif %}>{{ text }}{% if required %} <span class="text-destructive" aria-hidden="true">*</span>{% endif %}</label>
+{%- set body -%}{{ text }}{% if required %} {{ kit.text({'Tag': 'span', 'Class': 'text-destructive', 'Attrs': {'aria-hidden': 'true'}}, children='*') }}{% endif %}{%- endset -%}
+{%- with p = {'For': for, 'Class': 'block mb-2 text-sm font-medium'}, children = body -%}
+{%- include 'compose/label.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {#- `describedby`: space-separated ids of help text and the error message (see `field_error`). -#}
-{%- macro input(name, value="", type="text", id="", placeholder="", required=false, describedby="", attrs={}) -%}
-<input {{ attributes(attrs).merge({"id": id or name, "name": name, "type": type, "value": value, "placeholder": placeholder or none, "required": required, "aria-invalid": "true" if error(name) else none, "aria-describedby": describedby or none}, class="ui-input") }}>
+{%- macro input(name, value="", type="text", id="", placeholder="", required=false, describedby="", attrs={}, cls="") -%}
+{%- with p = {'ID': id or name, 'Name': name, 'Type': type, 'Value': value, 'Placeholder': placeholder, 'Required': required, 'AriaInvalid': 'true' if error(name) else '', 'AriaDescribedBy': describedby, 'Class': cls, 'Attrs': attrs} -%}
+{%- include 'compose/input.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro textarea(name, value="", id="", rows=4, code=false, required=false, describedby="", attrs={}) -%}
-<textarea {{ attributes(attrs).merge({"id": id or name, "name": name, "rows": rows, "required": required, "aria-invalid": "true" if error(name) else none, "aria-describedby": describedby or none}, class=["ui-textarea", "ui-textarea--code" if code else ""]) }}>{{ value }}</textarea>
+{%- with p = {'ID': id or name, 'Name': name, 'Value': value, 'Rows': rows|string, 'Required': required, 'AriaInvalid': 'true' if error(name) else '', 'AriaDescribedBy': describedby, 'Class': 'min-h-40 resize-y font-mono' if code else 'min-h-24 resize-y', 'Attrs': attrs} -%}
+{%- include 'compose/textarea.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
+{#- `options`: [{value, label}]; `multiple`: `value` is a list and the name gets `[]`. -#}
 {%- macro select(name, options, value="", id="", empty="", required=false, multiple=false, describedby="", attrs={}) -%}
-<select {{ attributes(attrs).merge({"id": id or name, "name": name ~ ("[]" if multiple else ""), "required": required, "multiple": multiple, "aria-invalid": "true" if error(name) else none, "aria-describedby": describedby or none}, class="ui-select") }}>
-{%- if empty or not required %}<option value="">{{ empty or "—" }}</option>{% endif -%}
+{%- set body -%}
+{%- if (empty or not required) and not multiple %}{% set none_text %}{{ empty or ui_text.empty_option }}{% endset %}{{ kit.select_option({'Value': ''}, children=none_text) }}{% endif -%}
 {%- for o in options -%}
-<option value="{{ o.value }}"{% if (multiple and o.value in value) or (not multiple and o.value|string == value|string) %} selected{% endif %}>{{ o.label }}</option>
+{%- set text %}{{ o.label }}{% endset -%}
+{{ kit.select_option({'Value': o.value|string, 'Selected': (o.value in value) if multiple else (o.value|string == value|string)}, children=text) }}
 {%- endfor -%}
-</select>
+{%- endset -%}
+{%- with p = {'ID': id or name, 'Name': name ~ ("[]" if multiple else ""), 'Multiple': multiple, 'Required': required, 'AriaInvalid': 'true' if error(name) else '', 'AriaDescribedBy': describedby, 'Class': 'h-auto min-h-24 py-2' if multiple else '', 'Attrs': attrs}, children = body -%}
+{%- include 'compose/select.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro checkbox(name, label, checked=false, value="1", attrs={}) -%}
-<label class="ui-check"><input {{ attributes(attrs).merge(type="checkbox", name=name, value=value, checked=checked) }}><span>{{ label }}</span></label>
+{%- set body -%}
+{%- with p = {'Name': name, 'Value': value, 'Checked': checked, 'Size': 'sm', 'Attrs': attrs} %}{% include 'compose/checkbox.html' %}{% endwith -%}
+{%- set text %}{{ label }}{% endset -%}
+{{ kit.text({'Tag': 'span'}, children=text) }}
+{%- endset -%}
+{%- with p = {'Class': 'inline-flex items-center gap-2 text-sm font-normal cursor-pointer'}, children = body -%}
+{%- include 'compose/label.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {#- The error id is `<id>-error` (default `<name>-error`); point the control's `describedby` at it. -#}
 {%- macro field_error(name, id="") -%}
-{%- if error(name) %}<p class="ui-error" id="{{ id or name }}-error">{{ error(name) }}</p>{% endif -%}
+{%- if error(name) -%}
+{%- set body %}{{ error(name) }}{% endset -%}
+{%- with p = {'Class': 'mt-2 text-sm font-medium', 'Attrs': {'id': (id or name) ~ '-error'}}, children = body -%}
+{%- include 'compose/form-message.html' -%}
+{%- endwith -%}
+{%- endif -%}
+{%- endmacro -%}
+
+{#- Help text under a control; `id` is what the control's `describedby` points at. -#}
+{%- macro help(text, id="") -%}
+{%- set body %}{{ text }}{% endset -%}
+{%- with p = {'Class': 'mt-2 text-sm font-normal', 'Attrs': {'id': id or none}}, children = body -%}
+{%- include 'compose/form-description.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {#- Markdown field: a plain monospace textarea, enhanced by ui.js (no JS = just the textarea) with a
@@ -56,58 +115,135 @@
     CSRF header and shows the server-rendered, sanitized HTML. -#}
 {%- macro markdown_editor(name, value="", id="", rows=12, required=false, describedby="", preview_url="") -%}
 {%- set mid = id or name -%}
-<div class="ui-md" data-md-editor{% if preview_url %} data-preview-url="{{ preview_url }}"{% endif %}>
-  <div class="ui-md__bar" data-md-bar hidden>
-    <div class="ui-md__tabs" role="tablist" aria-label="Editor mode">
-      <button class="ui-md__tab" type="button" role="tab" id="{{ mid }}-tab-write" aria-controls="{{ mid }}-write" aria-selected="true" data-md-tab="write">Write</button>
-      {%- if preview_url %}<button class="ui-md__tab" type="button" role="tab" id="{{ mid }}-tab-preview" aria-controls="{{ mid }}-preview" aria-selected="false" tabindex="-1" data-md-tab="preview">Preview</button>{% endif %}
-    </div>
-    <div class="ui-md__tools" role="toolbar" aria-label="Formatting" aria-controls="{{ mid }}" data-md-tools>
-      {%- for cmd, label, text, keys in [["bold", "Bold", "B", "Control+B"], ["italic", "Italic", "I", "Control+I"], ["heading", "Heading", "H", ""], ["link", "Link", "Link", "Control+K"], ["list", "Bulleted list", "List", ""], ["code", "Code", "Code", ""]] %}
-      <button class="ui-md__tool" type="button" data-md-cmd="{{ cmd }}" aria-label="{{ label }}" title="{{ label }}{% if keys %} ({{ keys|replace('Control', 'Ctrl') }}){% endif %}"{% if keys %} aria-keyshortcuts="{{ keys }}"{% endif %}{% if not loop.first %} tabindex="-1"{% endif %}>{{ text }}</button>
-      {%- endfor %}
-    </div>
-  </div>
-  <div id="{{ mid }}-write" data-md-write>
-    {{ textarea(name, value, id=mid, rows=rows, code=true, required=required, describedby=describedby) }}
-  </div>
-  {%- if preview_url %}
-  <div class="ui-md__preview ui-prose" id="{{ mid }}-preview" role="tabpanel" aria-labelledby="{{ mid }}-tab-preview" tabindex="0" aria-live="polite" data-md-preview hidden></div>
-  {%- endif %}
-</div>
+{#- ui.js swaps the selected look (bg-accent text-foreground) with aria-selected. -#}
+{%- set tab_on = 'bg-accent text-foreground' -%}
+{%- set tab_off = 'text-muted-foreground' -%}
+{%- set tabs -%}
+{{ kit.button({'Class': button_class('ghost', 'sm') ~ ' ' ~ tab_on, 'Attrs': {'role': 'tab', 'id': mid ~ '-tab-write', 'aria-controls': mid ~ '-write', 'aria-selected': 'true', 'data-md-tab': 'write'}}, children=ui_text.md_write) }}
+{%- if preview_url %}{{ kit.button({'Class': button_class('ghost', 'sm') ~ ' ' ~ tab_off, 'Attrs': {'role': 'tab', 'id': mid ~ '-tab-preview', 'aria-controls': mid ~ '-preview', 'aria-selected': 'false', 'tabindex': '-1', 'data-md-tab': 'preview'}}, children=ui_text.md_preview) }}{% endif -%}
+{%- endset -%}
+{%- set tools -%}
+{%- for cmd, keys, look in [["bold", "Control+B", "font-bold"], ["italic", "Control+I", "italic"], ["heading", "", ""], ["link", "Control+K", ""], ["list", "", ""], ["code", "", "font-mono"]] -%}
+{%- set name_ = ui_text['md_' ~ cmd] -%}
+{{ kit.button({'Class': button_class('ghost', 'sm') ~ ' min-w-8 px-2 text-muted-foreground ' ~ look, 'AriaLabel': name_, 'Attrs': {'data-md-cmd': cmd, 'title': name_ ~ ((' (' ~ keys|replace('Control', 'Ctrl') ~ ')') if keys else ''), 'aria-keyshortcuts': keys or none, 'tabindex': none if loop.first else '-1'}}, children=ui_text['md_' ~ cmd ~ '_glyph']) }}
+{%- endfor -%}
+{%- endset -%}
+{%- set bar -%}
+{{ kit.box({'Class': 'inline-flex items-center gap-2', 'Attrs': {'role': 'tablist', 'aria-label': ui_text.md_mode}}, children=tabs) }}
+{{ kit.box({'Class': 'inline-flex flex-wrap items-center gap-2', 'Attrs': {'role': 'toolbar', 'aria-label': ui_text.md_formatting, 'aria-controls': mid, 'data-md-tools': true}}, children=tools) }}
+{%- endset -%}
+{%- set body -%}
+{{ kit.box({'Class': 'flex flex-wrap items-center justify-between gap-2', 'Attrs': {'data-md-bar': true, 'hidden': true}}, children=bar) }}
+{{ kit.box({'Attrs': {'id': mid ~ '-write', 'data-md-write': true}}, children=textarea(name, value, id=mid, rows=rows, code=true, required=required, describedby=describedby)) }}
+{%- if preview_url %}{% with p = {'Class': 'min-h-40 max-w-none p-4 rounded inset-ring inset-ring-input bg-background', 'Attrs': {'id': mid ~ '-preview', 'role': 'tabpanel', 'aria-labelledby': mid ~ '-tab-preview', 'tabindex': '0', 'aria-live': 'polite', 'data-md-preview': true, 'hidden': true}}, children = '' %}{% include 'compose/prose.html' %}{% endwith %}{% endif -%}
+{%- endset -%}
+{{ kit.box({'Class': 'flex flex-col gap-2', 'Attrs': {'data-md-editor': true, 'data-preview-url': preview_url or none}}, children=body) }}
 {%- endmacro -%}
 
+{#- A section card; the body (`{% call %}`) sits flush, so tables reach the edges. Pad text with `card_body`. -#}
 {%- macro card(title="", attrs={}) -%}
-<section {{ attributes(attrs).merge(class="ui-card") }}>
-{%- if title %}<header class="ui-card__header"><h2 class="text-base font-semibold">{{ title }}</h2></header>{% endif -%}
+{%- set body -%}
+{%- if title -%}
+{%- set heading %}{{ title }}{% endset -%}
+{%- set head %}{% with p = {'As': 2, 'Size': 'base'}, children = heading %}{% include 'compose/title.html' %}{% endwith %}{% endset -%}
+{{ kit.box({'Tag': 'header', 'Class': 'flex items-center justify-between gap-4 px-6 py-4 border-b border-border'}, children=head) }}
+{%- endif -%}
 {{ caller() }}
-</section>
+{%- endset -%}
+{%- with p = {'Tag': 'section', 'Class': 'gap-0 p-0 overflow-hidden', 'Attrs': attrs}, children = body -%}
+{%- include 'compose/card.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro stat(label, value, hint="") -%}
-<div class="ui-card ui-card__body"><div class="ui-stat__label">{{ label }}</div><div class="ui-stat__value">{{ value }}</div>{% if hint %}<div class="ui-help">{{ hint }}</div>{% endif %}</div>
+{%- set body -%}
+{%- set a %}{{ label }}{% endset %}{%- set b %}{{ value }}{% endset -%}
+{{ kit.text({'Class': 'text-sm text-muted-foreground'}, children=a) }}
+{{ kit.text({'Class': 'mt-2 text-3xl font-semibold'}, children=b) }}
+{%- if hint %}{{ help(hint) }}{% endif -%}
+{%- endset -%}
+{%- with p = {'Class': 'gap-0'}, children = body -%}
+{%- include 'compose/card.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro empty(message, action_label="", action_href="") -%}
-<div class="ui-empty"><p>{{ message }}</p>{% if action_href %}<p class="mt-4">{{ button(action_label, href=action_href, variant="outline", icon_name="plus") }}</p>{% endif %}</div>
+{%- set body -%}
+{%- set m %}{{ message }}{% endset -%}
+{{ kit.text({}, children=m) }}
+{%- if action_href %}{{ kit.box({'Class': 'mt-4'}, children=button(action_label, href=action_href, variant="outline", icon_name="plus")) }}{% endif -%}
+{%- endset -%}
+{{ kit.box({'Class': 'px-6 py-12 text-center text-muted-foreground'}, children=body) }}
 {%- endmacro -%}
 
-{%- macro separator() -%}<hr class="ui-separator">{%- endmacro -%}
+{%- macro separator() -%}{% with p = {} %}{% include 'compose/separator.html' %}{% endwith %}{%- endmacro -%}
 
+{#- `ratio`: video | square. Without `src`, a muted placeholder named by `alt`. -#}
 {%- macro image(src, alt="", ratio="video") -%}
-{%- if src -%}<img class="aspect-{{ ratio }}" src="{{ src }}" alt="{{ alt }}" loading="lazy">{%- else -%}<div class="aspect-{{ ratio }} bg-muted" role="img" aria-label="{{ alt }}"></div>{%- endif -%}
+{%- if src -%}
+{%- with p = {'Src': src, 'Alt': alt, 'Aspect': ratio, 'Fit': 'cover', 'Loading': 'lazy', 'Class': 'w-full'} %}{% include 'compose/image.html' %}{% endwith -%}
+{%- else -%}
+{{ kit.box({'Class': 'w-full bg-muted aspect-' ~ ('square' if ratio == 'square' else 'video'), 'Attrs': {'role': 'img', 'aria-label': alt}}) }}
+{%- endif -%}
 {%- endmacro -%}
 
 {%- macro avatar(name, src="") -%}
-<span class="ui-avatar" aria-hidden="true">{% if src %}<img src="{{ src }}" alt="">{% else %}{{ (name or "?")[:1]|upper }}{% endif %}</span>
+{%- set body -%}
+{%- if src %}{% with p = {'Src': src, 'Alt': '', 'Size': 'full', 'Fit': 'cover'} %}{% include 'compose/image.html' %}{% endwith %}{% else %}{{ (name or "?")[:1]|upper }}{% endif -%}
+{%- endset -%}
+{%- with p = {'Variant': 'secondary', 'Size': 'sm', 'Class': 'overflow-hidden rounded-full', 'Attrs': {'aria-hidden': 'true'}}, children = body -%}
+{%- include 'compose/icon-badge.html' -%}
+{%- endwith -%}
 {%- endmacro -%}
 
 {%- macro pagination(page, pages, total, base_url) -%}
-<nav class="ui-pagination" aria-label="Pagination">
-  <span class="text-muted">{{ total }} total · page {{ page }} of {{ pages }}</span>
-  <span class="flex gap-2">
-    {%- if page > 1 %}{{ button("Previous", href=base_url ~ "page=" ~ (page - 1), variant="outline", size="sm", icon_name="chevron-left") }}{% endif -%}
-    {%- if page < pages %}{{ button("Next", href=base_url ~ "page=" ~ (page + 1), variant="outline", size="sm") }}{% endif -%}
-  </span>
-</nav>
+{%- set body -%}
+{%- set summary %}{{ total }} {{ ui_text.total }} · {{ ui_text.page }} {{ page }} {{ ui_text.of }} {{ pages }}{% endset -%}
+{{ kit.text({'Tag': 'span', 'Class': 'text-muted-foreground'}, children=summary) }}
+{%- set links -%}
+{%- if page > 1 %}{{ button(ui_text.previous, href=base_url ~ "page=" ~ (page - 1), variant="outline", size="sm", icon_name="chevron-left") }}{% endif -%}
+{%- if page < pages %}{{ button(ui_text.next, href=base_url ~ "page=" ~ (page + 1), variant="outline", size="sm") }}{% endif -%}
+{%- endset -%}
+{{ kit.box({'Class': 'flex gap-2'}, children=links) }}
+{%- endset -%}
+{{ kit.box({'Tag': 'nav', 'Class': 'flex items-center justify-between gap-4 px-6 py-4 border-t border-border text-sm', 'Attrs': {'aria-label': ui_text.pagination}}, children=body) }}
+{%- endmacro -%}
+
+{#- Recipe classes of a native select the macro does not cover (a multi-select with `size`, an auto-submit filter). -#}
+{%- macro select_class(size="") -%}
+{{ compose_props('Select', {'Size': size if size in ['sm', 'lg'] else 'default'})['Class'] }}
+{%- endmacro -%}
+
+{#- Recipe classes of a badge without rendering one (a tag link styled as a badge). -#}
+{%- macro badge_class(tone="") -%}
+{{ compose_props('Badge', {'Variant': 'outline' if (tone in badge_tones or tone == 'outline') else 'secondary', 'Class': badge_tones[tone] if tone in badge_tones else ''})['Class'] }}
+{%- endmacro -%}
+
+{#- Rendered Markdown in the kit's Prose part. `html` must already be safe markup (the `|markdown` filter). -#}
+{%- macro prose(html, width="wide") -%}
+{%- with p = {'Width': width, 'Class': 'mx-0'}, children = html -%}
+{%- include 'compose/prose.html' -%}
+{%- endwith -%}
+{%- endmacro -%}
+
+{#- The first focusable element of every layout; targets `<main id="main">`. -#}
+{%- macro skip_link() -%}
+{%- with p = {'Href': '#main', 'Class': 'sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground'}, children = ui_text.skip_to_content -%}
+{%- include 'compose/link-plain.html' -%}
+{%- endwith -%}
+{%- endmacro -%}
+
+{#- The UI8Kit ThemeToggle: aria-pressed = dark; ui.js flips data-theme on <html> and saves it. -#}
+{%- macro theme_toggle() -%}
+{%- with p = {'Variant': 'ghost', 'AriaLabel': ui_text.theme_toggle} -%}
+{%- include 'compose/theme-toggle.html' -%}
+{%- endwith -%}
+{%- endmacro -%}
+
+{#- A navigation link of a layout; `active` sets aria-current="page" and the accent background. -#}
+{%- macro nav_link(label, href, active=false, icon_name="", block=false) -%}
+{%- set body -%}{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}{%- endset -%}
+{%- with p = {'Href': href, 'AriaCurrent': 'page' if active else '', 'Class': ('flex w-full items-center gap-2 p-2' if block else 'inline-flex items-center gap-2 px-4 py-2') ~ ' rounded text-sm hover:bg-accent hover:text-foreground ' ~ ('bg-accent text-foreground' if active else 'text-muted-foreground')}, children = body -%}
+{%- include 'compose/link-plain.html' -%}
+{%- endwith -%}
 {%- endmacro -%}

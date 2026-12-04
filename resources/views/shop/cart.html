@@ -2,29 +2,29 @@
 {% import "ui::components" as ui %}
 {% set title = "Cart" %}
 {% block content %}
-<section class="site-section container max-w-3xl stack-6">
+<section class="py-16 mx-auto w-full px-4 md:px-8 max-w-3xl space-y-6">
   <h1 class="text-3xl font-bold">Cart</h1>
   {% if items %}
-  <div class="ui-card overflow-x-auto">
-    <table class="ui-table">
-      <thead><tr><th>Product</th><th>Quantity</th><th class="text-right">Total</th></tr></thead>
+  <div class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden overflow-x-auto">
+    <table class="app-table">
+      <thead><tr><th>Product</th><th>Quantity</th><th class="text-end">Total</th></tr></thead>
       <tbody>
         {% for item in items %}
         <tr>
-          <td><a href="/products/{{ item.product.slug }}">{{ item.product.name }}</a><div class="text-xs text-muted">{{ item.product.price_cents|money(item.product.currency) }} each</div></td>
+          <td><a href="/products/{{ item.product.slug }}">{{ item.product.name }}</a><div class="text-xs text-muted-foreground">{{ item.product.price_cents|money(item.product.currency) }} each</div></td>
           <td>
             <form method="post" action="/cart/update" class="flex gap-2 items-center">
               {{ csrf_field() }}<input type="hidden" name="product_id" value="{{ item.product.id }}">
               <label class="sr-only" for="q-{{ item.product.id }}">Quantity</label>
-              <input class="ui-input w-check" id="q-{{ item.product.id }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99">
+              <input class="{{ ui.input_class('sm') }} w-20" id="q-{{ item.product.id }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99">
               {{ ui.button("Update", type="submit", variant="outline", size="sm") }}
             </form>
           </td>
-          <td class="text-right">{{ item.line_cents|money(item.product.currency) }}</td>
+          <td class="text-end">{{ item.line_cents|money(item.product.currency) }}</td>
         </tr>
         {% endfor %}
       </tbody>
-      <tfoot><tr><th colspan="2">Total</th><th class="text-right">{{ total|money(currency) }}</th></tr></tfoot>
+      <tfoot><tr><th colspan="2">Total</th><th class="text-end">{{ total|money(currency) }}</th></tr></tfoot>
     </table>
   </div>
   <div class="flex justify-between gap-2">{{ ui.button("Continue shopping", href="/", variant="outline") }}{{ ui.button("Checkout", href="/checkout") }}</div>

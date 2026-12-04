@@ -2,16 +2,16 @@
 {% import "ui::components" as ui %}
 {% set title = "Categories" %}
 {% block content %}
-<section class="site-section container max-w-3xl stack-6">
+<section class="py-16 mx-auto w-full px-4 md:px-8 max-w-3xl space-y-6">
   <h1 class="text-3xl font-bold">Categories</h1>
-  <div class="grid-2">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-2">
     {% for category in categories %}
-      <a class="ui-card" href="/categories/{{ category.slug }}"><div class="ui-card__body stack-2"><h2 class="text-lg font-semibold">{{ category.name }}</h2><p class="text-sm text-muted">{{ category.description }}</p></div></a>
+      <a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/categories/{{ category.slug }}"><div class="p-6 space-y-2"><h2 class="text-lg font-semibold">{{ category.name }}</h2><p class="text-sm text-muted-foreground">{{ category.description }}</p></div></a>
     {% else %}{{ ui.empty("No categories yet.") }}{% endfor %}
   </div>
   {% if tags %}
   <h2 class="text-xl font-semibold">Tags</h2>
-  <p class="flex flex-wrap gap-2">{% for tag in tags %}<a class="ui-badge ui-badge--outline" href="/tags/{{ tag.slug }}">#{{ tag.name }}</a>{% endfor %}</p>
+  <p class="flex flex-wrap gap-2">{% for tag in tags %}<a class="{{ ui.badge_class('outline') }}" href="/tags/{{ tag.slug }}">#{{ tag.name }}</a>{% endfor %}</p>
   {% endif %}
 </section>
 {% endblock %}

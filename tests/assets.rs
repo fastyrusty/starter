@@ -1,4 +1,5 @@
-//! Embedded UI assets are served at `/vendor/ui/…` and templates link them with a root-relative
+//! Embedded UI assets are served at `/vendor/ui/…` (scripts) and `/vendor/ui8kit/…` (the UI8Kit
+//! stylesheet), and templates link them with a root-relative
 //! path (`ui_asset` / `asset_path`), not the absolute request-host URL from `vendor_asset()`.
 
 use laravel::testing::prelude::*;
@@ -38,14 +39,31 @@ async fn pages_link_root_relative_ui_assets(app: Application) {
     page.assert_ok();
     let html = page.text();
     assert!(
-        html.contains(r#"href="/vendor/ui/ui.css?id="#),
-        "expected root-relative ui.css with a cache-busting id, got: {html}"
+        html.contains(r#"href="/vendor/ui8kit/ui8kit.css?id="#),
+        "expected root-relative ui8kit.css with a cache-busting id, got: {html}"
     );
     assert!(
         html.contains(r#"src="/vendor/ui/ui.js?id="#),
         "expected root-relative ui.js with a cache-busting id, got: {html}"
     );
+    assert!(
+        html.contains(r#"src="/vendor/ui/theme.js?id="#),
+        "expected the pre-paint theme script, got: {html}"
+    );
     assert_no_absolute_asset_urls(&html);
+}
+
+#[laravel::test(app = app)]
+async fn ui8kit_showcase_renders_registry_blocks(app: Application) {
+    let html = app.get("/ui8kit").await.assert_ok().text();
+    for want in [
+        r#"data-ui8kit="theme-toggle""#,
+        r#"aria-pressed="false""#,
+        "Build the page, keep the content",
+        "Plans for every team",
+    ] {
+        assert!(html.contains(want), "missing {want}");
+    }
 }
 
 #[laravel::test(app = app)]
@@ -57,7 +75,7 @@ async fn ui_stylesheet_is_served(app: Application) {
         .and_then(|s| s.split('"').next())
         .expect("stylesheet href");
     assert!(
-        href.starts_with("/vendor/ui/ui.css?id="),
+        href.starts_with("/vendor/ui8kit/ui8kit.css?id="),
         "unexpected stylesheet href: {href}"
     );
     app.get(href)
@@ -72,8 +90,8 @@ async fn asset_url_prefixes_stylesheet_and_script(app: Application) {
     page.assert_ok();
     let html = page.text();
     assert!(
-        html.contains(r#"href="/p/abc/vendor/ui/ui.css?id="#),
-        "expected ASSET_URL prefix on ui.css, got: {html}"
+        html.contains(r#"href="/p/abc/vendor/ui8kit/ui8kit.css?id="#),
+        "expected ASSET_URL prefix on ui8kit.css, got: {html}"
     );
     assert!(
         html.contains(r#"src="/p/abc/vendor/ui/ui.js?id="#),
@@ -81,7 +99,7 @@ async fn asset_url_prefixes_stylesheet_and_script(app: Application) {
     );
     assert_no_absolute_asset_urls(&html);
     // The application still serves assets at the un-prefixed path; the proxy strips ASSET_URL.
-    app.get("/vendor/ui/ui.css")
+    app.get("/vendor/ui8kit/ui8kit.css")
         .await
         .assert_ok()
         .assert_header_contains("content-type", "text/css");

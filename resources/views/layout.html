@@ -1,33 +1,37 @@
-{#- Public site layout. Every page gets `site` (name, nav, tagline...), `active` and `status`. -#}
+{#- Public site layout. Every page gets `site` (name, nav, tagline...), `active` and `status`.
+    App top level, built from UI8Kit primitives (`ui8kit.html`) and the kit macros. -#}
 {% extends "ui::layout" %}
 {% import "ui::components" as ui %}
+{% import "ui8kit.html" as kit %}
 {% from "ui::icons" import icon %}
 {% block title %}{% if title is defined and title %}{{ title }} · {% endif %}{{ site.name }}{% endblock %}
 {% block meta %}<meta name="description" content="{{ description|default(site.tagline) }}">{% endblock %}
 {% block body %}
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="site-header__inner container">
-    <a class="site-brand" href="/">{{ icon("layers") }}<span>{{ site.name }}</span></a>
-    <nav class="site-nav" aria-label="Main">
+{{ ui.skip_link() }}
+{% call kit.box({'Tag': 'header', 'Class': 'border-b border-border bg-background'}) %}
+  {% call kit.box({'Class': 'mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 md:px-8'}) %}
+    {% call kit.link({'Href': '/', 'Class': 'inline-flex items-center gap-2 text-lg font-bold'}) %}{{ icon("layers") }}{{ kit.text({'Tag': 'span'}, children=site.name|e) }}{% endcall %}
+    {% call kit.box({'Tag': 'nav', 'Class': 'flex flex-wrap gap-2', 'Attrs': {'aria-label': 'Main'}}) %}
       {% for item in site.nav %}
-        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}{% if site.shop and item.url == "/cart" and site.cart_count %} ({{ site.cart_count }}){% endif %}</a>
+        {{ ui.nav_link(item.label ~ ((" (" ~ site.cart_count ~ ")") if (site.shop and item.url == "/cart" and site.cart_count) else ""), item.url, item.active) }}
       {% endfor %}
-    </nav>
-    <div class="flex items-center gap-2 ml-auto">
-      <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme">{{ icon("sun-moon") }}</button>
-      <a class="ui-btn ui-btn--outline ui-btn--sm" href="{{ site.admin_url }}">Admin</a>
-    </div>
-  </div>
-</header>
+    {% endcall %}
+    {% call kit.box({'Class': 'ml-auto flex items-center gap-2'}) %}
+      {{ ui.theme_toggle() }}
+      {{ ui.button("Admin", href=site.admin_url, variant="outline", size="sm") }}
+    {% endcall %}
+  {% endcall %}
+{% endcall %}
+{#- Raw <main>: a {% block %} cannot sit inside a macro call ({% call kit.box %}), so the one landmark
+    that wraps the page content stays a bare tag (a MiniJinja limit, not a missing primitive). -#}
 <main id="main" tabindex="-1">
-  {% if status %}<div class="container mt-4">{{ ui.alert(status, "success") }}</div>{% endif %}
+  {% if status %}{{ kit.box({'Class': 'mx-auto mt-4 w-full max-w-6xl px-4 md:px-8'}, children=ui.alert(status, "success")) }}{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer class="site-footer">
-  <div class="container flex flex-wrap items-center justify-between gap-4">
-    <span class="text-sm text-muted">© {{ site.year }} {{ site.name }}</span>
-    <span class="text-sm text-muted">Built with FastyRusty · Laravel Rust</span>
-  </div>
-</footer>
+{% call kit.box({'Tag': 'footer', 'Class': 'mt-16 border-t border-border py-8 text-sm text-muted-foreground'}) %}
+  {% call kit.box({'Class': 'mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 md:px-8'}) %}
+    {% call kit.text({'Tag': 'span'}) %}© {{ site.year }} {{ site.name }}{% endcall %}
+    {% call kit.text({'Tag': 'span'}) %}Built with FastyRusty · Laravel Rust{% endcall %}
+  {% endcall %}
+{% endcall %}
 {% endblock %}

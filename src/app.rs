@@ -31,7 +31,10 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, config| {
             let preset = Preset::from_config(config.section::<StarterConfig>());
             routing
-                .web(move |route| presets::routes(route, preset))
+                .web(move |route| {
+                    presets::routes(route, preset);
+                    crate::ui8kit::routes(route);
+                })
                 .health("/healthz");
         })
 }

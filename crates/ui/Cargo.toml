@@ -17,4 +17,5 @@ name = "ui"
 [dependencies]
 ammonia = "4"
 laravel-rust = { workspace = true, features = ["minijinja"] }
+ui8kit_minijinja = { path = "../ui8kit" }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }

@@ -2,18 +2,18 @@
 {% import "ui::components" as ui %}
 {% set title = type.name %}
 {% block content %}
-<section class="site-section container stack-6">
-  <header class="stack-2">
+<section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
+  <header class="space-y-2">
     <h1 class="text-3xl font-bold">{{ type.name }}</h1>
-    {% if type.description %}<p class="text-muted">{{ type.description }}</p>{% endif %}
+    {% if type.description %}<p class="text-muted-foreground">{{ type.description }}</p>{% endif %}
   </header>
   {% if records %}
-  <div class="grid-3">
+  <div class="grid gap-6 grid-cols-1 md:grid-cols-3">
     {% for record in records %}
-      <a class="ui-card" href="/c/{{ type.slug }}/{{ record.slug or record.id }}">
-        <div class="ui-card__body stack-2">
+      <a class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden" href="/c/{{ type.slug }}/{{ record.slug or record.id }}">
+        <div class="p-6 space-y-2">
           <h2 class="text-lg font-semibold">{{ record.title or record.name or record.id }}</h2>
-          <p class="text-sm text-muted">{{ record.updated_at|date }}</p>
+          <p class="text-sm text-muted-foreground">{{ record.updated_at|date }}</p>
         </div>
       </a>
     {% endfor %}

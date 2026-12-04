@@ -1,12 +1,13 @@
 {% extends "site::layout" %}
+{% import "ui::components" as ui %}
 {% set title = case.title %}
 {% set description = case.summary %}
 {% block content %}
-<article class="site-section container max-w-3xl stack-6">
-  <p class="text-sm text-muted"><a href="/cases">Cases</a> · {{ case.client }}{% if case.completed_on %} · {{ case.completed_on|date }}{% endif %}</p>
+<article class="py-16 mx-auto w-full px-4 md:px-8 max-w-3xl space-y-6">
+  <p class="text-sm text-muted-foreground"><a href="/cases">Cases</a> · {{ case.client }}{% if case.completed_on %} · {{ case.completed_on|date }}{% endif %}</p>
   <h1 class="text-3xl font-bold">{{ case.title }}</h1>
-  {% if case.cover_image %}<img class="ui-media" src="{{ case.cover_image }}" alt="">{% endif %}
-  {% if case.summary %}<p class="text-lg text-muted">{{ case.summary }}</p>{% endif %}
-  <div class="ui-prose">{{ case.body_md|markdown }}</div>
+  {% if case.cover_image %}<img class="rounded-lg overflow-hidden bg-muted" src="{{ case.cover_image }}" alt="">{% endif %}
+  {% if case.summary %}<p class="text-lg text-muted-foreground">{{ case.summary }}</p>{% endif %}
+  {{ ui.prose(case.body_md|markdown) }}
 </article>
 {% endblock %}

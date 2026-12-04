@@ -1,3 +1,5 @@
+{#- The document shell of every page (public site and admin). App top level: the document tags
+    (html, head, meta, link, script, title, body) have no UI8Kit primitive and stay raw. -#}
 <!DOCTYPE html>
 <html lang="{{ lang|default('en') }}">
 <head>
@@ -6,11 +8,12 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{{ title|default('') }}{% endblock %}</title>
   {% block meta %}{% endblock %}
-  <link rel="stylesheet" href="{{ ui_asset('ui.css') }}">
+  <link rel="stylesheet" href="{{ asset_path('ui8kit', 'ui8kit.css') }}">
+  <script src="{{ ui_asset('theme.js') }}"></script>
   {% block head %}{% endblock %}
   <script src="{{ ui_asset('ui.js') }}" defer></script>
 </head>
-<body>
+<body class="min-h-screen bg-background text-foreground antialiased">
 {% block body %}{% endblock %}
 </body>
 </html>

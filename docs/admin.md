@@ -75,5 +75,5 @@ max; png, jpg, gif, webp, pdf, txt, csv, zip; SVG is refused because it can carr
 ## Templates
 
 `crates/admin/views/` (`admin::layout`, `admin::resources.index`, `admin::resources.form`,
-...). They use the UI kit (`ui::components`). Override by editing these files; the panel is
+...). They use the UI kit (`ui::components`, built on UI8Kit; see `docs/ui8kit.md`). Override by editing these files; the panel is
 part of this repository, not a dependency.

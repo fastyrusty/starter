@@ -1,42 +1,40 @@
+{#- Admin shell (app top level, exempt from 8+4): sidebar, top bar and content, built from UI8Kit
+    primitives. Raw tags: the shell grid, the content column and <main>, because they wrap
+    {% block content %} and MiniJinja does not allow a {% block %} inside a {% call %} body. -#}
 {% extends "ui::layout" %}
 {% import "ui::components" as ui %}
+{% import "ui8kit.html" as kit %}
 {% from "ui::icons" import icon %}
 {% block title %}{{ title }} · {{ panel.brand }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block body %}
-<a class="skip-link" href="#main">Skip to content</a>
-<div class="admin">
-  <aside class="admin-sidebar" aria-label="Admin navigation">
-    <a class="admin-brand" href="{{ panel.path }}">{{ icon("layers") }}<span>{{ panel.brand }}</span></a>
-    <nav class="admin-nav stack-2">
-      <a href="{{ panel.path }}"{% if dashboard_active %} aria-current="page"{% endif %}>{{ icon("dashboard") }}Dashboard</a>
+{{ ui.skip_link() }}
+<div class="grid min-h-screen grid-cols-1 lg:grid-cols-[256px_1fr]">
+  {% call kit.box({'Tag': 'aside', 'Class': 'flex flex-col gap-4 border-b border-border bg-sidebar p-4 lg:border-r lg:border-b-0', 'Attrs': {'aria-label': 'Admin navigation'}}) %}
+    {% call kit.link({'Href': panel.path, 'Class': 'flex items-center gap-2 p-2 font-bold'}) %}{{ icon("layers") }}{{ kit.text({'Tag': 'span'}, children=panel.brand|e) }}{% endcall %}
+    {% call kit.box({'Tag': 'nav', 'Class': 'flex flex-col gap-2'}) %}
+      {{ ui.nav_link("Dashboard", panel.path, dashboard_active, "dashboard", block=true) }}
       {% for group in nav %}
-        <div class="admin-nav__group">{{ group.label }}</div>
-        {% for item in group.items %}
-          <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a>
-        {% endfor %}
+        {{ kit.text({'Class': 'px-2 pt-2 text-xs uppercase tracking-wide text-muted-foreground'}, children=group.label|e) }}
+        {% for item in group.items %}{{ ui.nav_link(item.label, item.url, item.active, item.icon, block=true) }}{% endfor %}
       {% endfor %}
-      <div class="admin-nav__group">System</div>
-      {% for item in system_nav %}
-        <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.label }}</a>
-      {% endfor %}
-      {% for link in panel.links %}
-        <a href="{{ link.url }}">{{ icon(link.icon) }}{{ link.label }}</a>
-      {% endfor %}
-    </nav>
-  </aside>
-  <div class="admin-main">
-    <header class="admin-topbar">
-      <h1 class="text-lg font-semibold truncate">{{ title }}</h1>
-      <div class="flex items-center gap-2">
-        <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme">{{ icon("sun-moon") }}</button>
-        <span class="text-sm text-muted">{{ me.name or me.email }} · {{ me.role }}</span>
-        <form method="POST" action="{{ panel.path }}/logout">{{ csrf_field() }}
+      {% call kit.text({'Class': 'px-2 pt-2 text-xs uppercase tracking-wide text-muted-foreground'}) %}System{% endcall %}
+      {% for item in system_nav %}{{ ui.nav_link(item.label, item.url, item.active, item.icon, block=true) }}{% endfor %}
+      {% for link in panel.links %}{{ ui.nav_link(link.label, link.url, false, link.icon, block=true) }}{% endfor %}
+    {% endcall %}
+  {% endcall %}
+  <div class="flex min-w-0 flex-col">
+    {% call kit.box({'Tag': 'header', 'Class': 'flex h-14 items-center justify-between gap-4 border-b border-border px-6'}) %}
+      {% call kit.text({'Tag': 'h1', 'Class': 'truncate text-lg font-semibold'}) %}{{ title }}{% endcall %}
+      {% call kit.box({'Class': 'flex items-center gap-2'}) %}
+        {{ ui.theme_toggle() }}
+        {% call kit.text({'Tag': 'span', 'Class': 'text-sm text-muted-foreground'}) %}{{ me.name or me.email }} · {{ me.role }}{% endcall %}
+        {% call kit.form({'Method': 'post', 'Action': panel.path ~ '/logout'}) %}{{ csrf_field() }}
           {{ ui.button("Sign out", type="submit", variant="outline", size="sm", icon_name="logout") }}
-        </form>
-      </div>
-    </header>
-    <main class="admin-content" id="main" tabindex="-1">
+        {% endcall %}
+      {% endcall %}
+    {% endcall %}
+    <main class="flex flex-col gap-6 p-6 lg:p-8" id="main" tabindex="-1">
       {% if status %}{{ ui.alert(status, "success") }}{% endif %}
       {% if errors %}{{ ui.alert("Please fix the highlighted fields.", "danger") }}{% endif %}
       {% block content %}{% endblock %}
