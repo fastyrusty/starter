@@ -55,9 +55,10 @@ src/app.rs             providers (ui, admin), views namespace `site`, routes, /h
 src/config.rs          StarterConfig (APP_PRESET, SITE_NAME, ADMIN_EMAIL, ...)
 src/presets/mod.rs     Preset enum, panel(), routes(), seed() dispatch, Settings resource
 src/presets/<p>.rs     one preset: typed inputs, admin resources, public handlers, seed data
+src/presets/shop/checkout.rs  the shop's order rules (cart items, stock check, total, place_order)
 src/presets/board.rs   shared drag-and-drop board types (crm, kanban)
 src/site.rs            render() with layout data, /c/{type} content pages
-src/data.rs            JSON row helpers: insert, find_by, text, int, move_to
+src/data.rs            JSON row helpers: insert, find_by, text, int, move_to (+ pure reorder)
 database/sql/*.sql     portable schema (SQLite + PostgreSQL), one file per preset
 database/migrations/   one .rs per SQL file (run_sql); add new files, never edit shipped ones
 database/seeders/      db:seed: first admin + preset demo data (idempotent)

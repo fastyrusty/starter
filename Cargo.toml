@@ -61,6 +61,10 @@ serde.workspace = true
 serde_json.workspace = true
 ulid.workspace = true
 
+[dev-dependencies]
+# Property tests for business invariants (checkout, board moves); no fork/timeout extras.
+proptest = { version = "1", default-features = false, features = ["std"] }
+
 [features]
 default = ["crm", "kanban", "blog", "corporate", "shop"]
 crm = []

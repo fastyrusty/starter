@@ -51,6 +51,15 @@ pub async fn move_to(
     db::transaction(async |_tx| renumber(table, id, group_column, group, position).await).await
 }
 
+/// The group's new order: `id` inserted at `position` (clamped to the end) among the other
+/// ids, which keep their order. Nothing is lost or duplicated (property-tested below).
+#[must_use]
+pub fn reorder(mut others: Vec<String>, id: &str, position: usize) -> Vec<String> {
+    others.retain(|other| other != id);
+    others.insert(position.min(others.len()), id.to_owned());
+    others
+}
+
 async fn renumber(
     table: &str,
     id: &str,
@@ -64,11 +73,11 @@ async fn renumber(
         .order_by(col("created_at").asc())
         .get()
         .await?;
-    let mut ids: Vec<String> = rows
+    let others: Vec<String> = rows
         .into_iter()
         .map(|r| text(&r.0, "id").to_owned())
         .collect();
-    ids.insert(position.min(ids.len()), id.to_owned());
+    let ids = reorder(others, id, position);
     let stamp = admin::util::now();
     for (index, row_id) in ids.iter().enumerate() {
         let mut values = db::Values::new().set("position", index as i64);
@@ -83,4 +92,31 @@ async fn renumber(
             .await?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::reorder;
+    use proptest::prelude::*;
+
+    proptest! {
+        /// A move loses nothing: every card is still there once, the moved one where asked,
+        /// and the others in their old order.
+        #[test]
+        fn moves_lose_nothing(count in 0..20usize, position in 0..30usize) {
+            let others: Vec<String> = (0..count).map(|i| format!("c{i}")).collect();
+            let ids = reorder(others.clone(), "moved", position);
+            prop_assert_eq!(ids.len(), count + 1);
+            prop_assert_eq!(ids.iter().filter(|id| *id == "moved").count(), 1);
+            prop_assert_eq!(ids.iter().position(|id| id == "moved"), Some(position.min(count)));
+            let rest: Vec<String> = ids.into_iter().filter(|id| id != "moved").collect();
+            prop_assert_eq!(rest, others);
+        }
+    }
+
+    #[test]
+    fn moving_within_the_group_does_not_duplicate() {
+        let ids = reorder(vec!["a".into(), "b".into(), "c".into()], "b", 0);
+        assert_eq!(ids, ["b", "a", "c"]);
+    }
 }

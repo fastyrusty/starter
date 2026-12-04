@@ -24,7 +24,7 @@ rm -f "$DEST/.cursor/hooks.json" "$DEST/.cursor/sandbox.json" "$DEST/.cursor/mcp
 
 for other in "${ALL[@]}"; do
   [[ "$other" == "$PRESET" ]] && continue
-  rm -f "$DEST/src/presets/$other.rs" "$DEST/database/sql/$other.sql" "$DEST/docs/presets/$other.md"
+  rm -rf "$DEST/src/presets/$other.rs" "$DEST/src/presets/$other" "$DEST/database/sql/$other.sql" "$DEST/docs/presets/$other.md"
   rm -f "$DEST"/database/migrations/*_create_"$other"_tables.rs
   case "$other" in
     corporate|blog|shop) rm -rf "$DEST/resources/views/$other" ;;
