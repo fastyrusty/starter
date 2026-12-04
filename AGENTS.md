@@ -61,6 +61,7 @@ resources/views/       site templates (`site::<dir>.<name>`), MiniJinja
 crates/ui/             UI kit: views/components.html (macros), icons.html, public/ui.css, ui.js
 crates/admin/          admin panel: schema.rs (Field/Column/Table), resource.rs, http.rs, views/
 tests/presets.rs       feature tests per preset (#[laravel::test])
+tests/assets.rs        UI asset URLs are root-relative; ASSET_URL prefix
 scripts/smoke.sh       curl smoke test; scripts/export-preset.sh single-preset export
 docs/                  per-preset docs, admin, contracts, auth, Laravel Rust gaps
 deploy/                systemd unit, Caddyfile, env example, deploy README
@@ -94,6 +95,10 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
    `crates/ui/public/ui.css`. No inline `style=`, no CDN, no external fonts or scripts, no
    frameworks. Spacing is an **8px scale** (`gap-2`=8px, `gap-4`=16px, `p-6`=24px, ...);
    4px (`--s-h`) is allowed only inside controls. Add CSS to `ui.css` only when no class fits.
+   Link CSS and JS with `ui_asset('ui.css')` / `asset_path('ui', file)` (root-relative
+   `/vendor/ui/…?id=…`). Do not use `vendor_asset()`: it returns an absolute URL with the
+   request host, which breaks behind a preview proxy. If the app is served under a path
+   prefix, set `ASSET_URL` to that prefix with no trailing slash (for example `/p/abc`).
 6. **Single binary.** Assets live in `crates/ui/public/` and templates in `*/views/`; both are
    committed source and embedded at compile time. Never generate files into `dist/` or
    depend on files next to the binary.

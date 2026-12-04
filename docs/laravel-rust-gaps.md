@@ -26,6 +26,7 @@ the *Status in 0.2.0* column records how each one was checked.
 | No built-in image processing | Media are stored as uploaded | still present |
 | Framework error pages (404, 500) carry inline `<style>` | `deploy/Caddyfile.example` allows `style-src 'unsafe-inline'`; own pages use only the embedded CSS | still present, **re-tested on 0.2.0**: a 404 response contains inline styles |
 | The `web` group starts a session (cookie) on every public page | Accepted; documented in `deploy/README.md` | still present |
+| `vendor_asset()` returns an absolute URL with the request host (`http://<host>/vendor/…?id=…`) | Templates use `ui_asset()` / `asset_path()`, which keep only path and query and prepend `ASSET_URL` when set | still present in 0.2.0 (`url::vendor_asset` uses `context.origin()`; `Assets::hash` is `pub(crate)`; no path-only API). Workaround added. |
 
 ## Not a gap anymore, but changed in 0.2.0
 

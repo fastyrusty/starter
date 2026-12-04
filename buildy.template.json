@@ -48,6 +48,7 @@
     { "name": "APP_PRESET", "default": "corporate", "description": "crm, kanban, blog, corporate or shop" },
     { "name": "SITE_NAME", "default": "", "description": "Site and panel name; empty uses the preset's name" },
     { "name": "APP_URL", "default": "http://localhost:8000", "description": "Public URL; production answers only this host" },
+    { "name": "ASSET_URL", "default": "", "description": "Optional URL prefix for CSS/JS when the app is served under a path (e.g. /p/abc); leave empty at the domain root" },
     { "name": "APP_DATA_DIR", "default": "storage/app", "description": "SQLite database, uploads and app key" },
     { "name": "ADMIN_EMAIL", "default": "admin@example.com", "description": "First admin account" },
     { "name": "ADMIN_PASSWORD", "default": "password", "description": "First admin password", "secret": true }

@@ -6,9 +6,9 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{{ title|default('') }}{% endblock %}</title>
   {% block meta %}{% endblock %}
-  <link rel="stylesheet" href="{{ vendor_asset('ui', 'ui.css') }}">
+  <link rel="stylesheet" href="{{ ui_asset('ui.css') }}">
   {% block head %}{% endblock %}
-  <script src="{{ vendor_asset('ui', 'ui.js') }}" defer></script>
+  <script src="{{ ui_asset('ui.js') }}" defer></script>
 </head>
 <body>
 {% block body %}{% endblock %}

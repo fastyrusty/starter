@@ -23,7 +23,78 @@ impl ServiceProvider for UiServiceProvider {
             env.add_filter("date", |value: Option<String>| {
                 date(value.as_deref().unwrap_or(""))
             });
+            env.add_function("asset_path", |namespace: String, file: String| {
+                asset_path(&namespace, &file)
+            });
+            env.add_function("ui_asset", |file: String| ui_asset(&file));
         });
+    }
+
+    fn config(&self, config: &mut laravel::config::Config, env: &laravel::config::Env) {
+        let prefix = env.get::<String>("ASSET_URL").unwrap_or_default();
+        config.set(AssetUrl(prefix.trim().trim_end_matches('/').to_owned()));
+    }
+}
+
+/// Optional prefix for public asset URLs, from the `ASSET_URL` environment variable, without a
+/// trailing slash. Empty when the site is served from the origin root.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AssetUrl(pub String);
+
+/// A root-relative URL of a registered vendor asset, such as `/vendor/ui/ui.css?id=…`.
+///
+/// Laravel Rust's `vendor_asset()` returns an absolute URL with the request host. Behind a
+/// preview proxy or a path-prefixed front, that host is the wrong origin, so CSS and JS fail
+/// to load. This helper keeps only the path and query (and the cache-busting `id` hash). When
+/// `ASSET_URL` is set, it is prepended (trailing slashes stripped), e.g. `/p/abc` plus
+/// `/vendor/ui/ui.css?id=…` becomes `/p/abc/vendor/ui/ui.css?id=…`.
+///
+/// # Panics
+///
+/// Panics outside an application context, as `vendor_asset` does.
+#[track_caller]
+#[must_use]
+pub fn asset_path(namespace: &str, file: &str) -> String {
+    let relative = path_and_query(&laravel::url::vendor_asset(namespace, file));
+    let config = laravel::config();
+    let prefix = config
+        .get::<AssetUrl>()
+        .map(|url| url.0.as_str())
+        .unwrap_or("");
+    with_asset_prefix(&relative, prefix)
+}
+
+/// `asset_path("ui", file)` — the UI kit stylesheet and script.
+#[track_caller]
+#[must_use]
+pub fn ui_asset(file: &str) -> String {
+    asset_path("ui", file)
+}
+
+/// Path and query of an absolute URL, or a path returned as-is (with a leading slash).
+pub(crate) fn path_and_query(url: &str) -> String {
+    let rest = match url.find("://") {
+        Some(index) => &url[index + 3..],
+        None => {
+            return if url.starts_with('/') {
+                url.to_owned()
+            } else {
+                format!("/{url}")
+            };
+        }
+    };
+    match rest.find('/') {
+        Some(index) => rest[index..].to_owned(),
+        None => "/".to_owned(),
+    }
+}
+
+/// Prepend `ASSET_URL` (already trimmed of a trailing slash) to a root-relative path.
+pub(crate) fn with_asset_prefix(path: &str, prefix: &str) -> String {
+    if prefix.is_empty() {
+        path.to_owned()
+    } else {
+        format!("{prefix}{path}")
     }
 }
 
@@ -90,5 +161,38 @@ mod tests {
         let html = markdown("# Hi\n\n<script>alert(1)</script>");
         assert!(html.contains("<h1>Hi</h1>"));
         assert!(!html.contains("<script>"));
+    }
+
+    #[test]
+    fn path_and_query_keeps_path_and_hash() {
+        assert_eq!(
+            path_and_query("http://127.0.0.1:8123/vendor/ui/ui.css?id=abc123"),
+            "/vendor/ui/ui.css?id=abc123"
+        );
+        assert_eq!(
+            path_and_query("https://example.com/vendor/ui/ui.js?id=fff"),
+            "/vendor/ui/ui.js?id=fff"
+        );
+        assert_eq!(
+            path_and_query("/vendor/ui/ui.css?id=already"),
+            "/vendor/ui/ui.css?id=already"
+        );
+        assert_eq!(path_and_query("http://localhost:8000"), "/");
+    }
+
+    #[test]
+    fn asset_url_prefix_is_applied() {
+        assert_eq!(
+            with_asset_prefix("/vendor/ui/ui.css?id=abc", ""),
+            "/vendor/ui/ui.css?id=abc"
+        );
+        assert_eq!(
+            with_asset_prefix("/vendor/ui/ui.css?id=abc", "/p/abc"),
+            "/p/abc/vendor/ui/ui.css?id=abc"
+        );
+        assert_eq!(
+            with_asset_prefix("/vendor/ui/ui.js?id=1", "https://cdn.example.com"),
+            "https://cdn.example.com/vendor/ui/ui.js?id=1"
+        );
     }
 }

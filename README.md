@@ -64,6 +64,10 @@ tests/          feature tests per preset
 deploy/         systemd, Caddy, backups, deploy guide
 ```
 
+CSS and JS are embedded and served at `/vendor/ui/…`. Templates use `ui_asset()` so the
+URL is root-relative (`/vendor/ui/ui.css?id=…`). If a reverse proxy mounts the site under a
+path prefix, set `ASSET_URL` to that prefix (no trailing slash), for example `/p/abc`.
+
 ## Deploy
 
 See [`deploy/README.md`](deploy/README.md): binary + systemd (or Incus), Caddy for TLS,

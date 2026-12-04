@@ -14,6 +14,10 @@ internet ── Caddy :443 ── site 127.0.0.1:8000 ── /var/lib/site
 
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<your domain>`. In production the
   app answers **only** the host in `APP_URL` (other hosts get 400).
+- Styles and scripts are linked as root-relative `/vendor/ui/…` URLs. You do not need
+  `ASSET_URL` when the site is served at the domain root (the usual Caddy setup). Set
+  `ASSET_URL` only if a proxy mounts the app under a path prefix (for example `/p/abc`,
+  no trailing slash); the proxy must forward that prefixed path to the app's `/vendor/…`.
 - The site listens on loopback; only Caddy is public. `/healthz` returns 200 when the app is up.
 - No secrets in git. The real env file is `/etc/site/site.env` (mode 0640).
 - Change the first admin's password; manage accounts with `site admin:user`.
