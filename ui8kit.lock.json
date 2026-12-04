@@ -1,0 +1,3968 @@
+{
+  "lockVersion": 2,
+  "cli": "3.6.1",
+  "items": {
+    "registry.buildy.tw|minijinja|about-company": {
+      "name": "about-company",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/about-company.html": "90ca4a3db1f36944e0d0906cbd16a47ccdd0b076fce9f8c94c52fe95cec53212"
+      }
+    },
+    "registry.buildy.tw|minijinja|about-me": {
+      "name": "about-me",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/about-me.html": "70a10096471dfb79e3d02425400781e556a5165ff47ac578c67f5d78626bdcfc"
+      }
+    },
+    "registry.buildy.tw|minijinja|action-group": {
+      "name": "action-group",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/action-group.html": "ac839e3b68a4813f826fbb016bcf0189fdfbc5604fdc566ed411c87bfc4e3dbf"
+      }
+    },
+    "registry.buildy.tw|minijinja|activity-feed": {
+      "name": "activity-feed",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/activity-feed.html": "5b6fdb3f311d8aefd5c703e2c182feb08976efe308f5e54bc1dcee43cb8dac47"
+      }
+    },
+    "registry.buildy.tw|minijinja|add-icon": {
+      "name": "add-icon",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/add-icon.html": "fe25bd29c2417d9c0c099aa5dc7c19cb6fa05205e7cad80cbbf9f75a255ebd78"
+      }
+    },
+    "registry.buildy.tw|minijinja|add-qty": {
+      "name": "add-qty",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/add-qty.html": "2a30aad37f4c27c35112432c0fd6f5935cc98b964e40b8ea9ac5aa1208437e17"
+      }
+    },
+    "registry.buildy.tw|minijinja|alert": {
+      "name": "alert",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/alert.html": "1fa9ea677b1903750e77a4e114c24f77de787e43d3e6fcaaca5c0f9dbff63e10"
+      }
+    },
+    "registry.buildy.tw|minijinja|amenities-simple": {
+      "name": "amenities-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/amenities-simple.html": "b018fbb2e1be64f443e9f90e9a0d0b753644ed8830de8641a977547912f98c8c"
+      }
+    },
+    "registry.buildy.tw|minijinja|announcement-bar": {
+      "name": "announcement-bar",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/announcement-bar.html": "a9950bfbcb125a53cf4374cc45b0c3130a7887a2135e9a4eedf8ff1324c701f7"
+      }
+    },
+    "registry.buildy.tw|minijinja|app-main": {
+      "name": "app-main",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/app-main.html": "84be443eaaa2494ba4e040fa09ed139930aeb0457608c31b3a55ee32cb64185d"
+      }
+    },
+    "registry.buildy.tw|minijinja|app-shell": {
+      "name": "app-shell",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/app-shell.html": "13ac589c2b0472579f92c86fe31a7a6f1ff358be4926623b98048222926ad0df"
+      }
+    },
+    "registry.buildy.tw|minijinja|article-block": {
+      "name": "article-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/article-block.html": "718d771d95f767ea36ce0ee719b117f0b97ecb120e3f92b741769f5a20d5ec94"
+      }
+    },
+    "registry.buildy.tw|minijinja|article-body": {
+      "name": "article-body",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/article-body.html": "a7b77e1fe4805066744ff353d52d87346a3dd9705abdd0965c08704b621c27e3"
+      }
+    },
+    "registry.buildy.tw|minijinja|article-lead": {
+      "name": "article-lead",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/article-lead.html": "1e0ff9f4558e21fedc3e7a6f4c54eecb72c1a01db83550ec5b605a447f92e726"
+      }
+    },
+    "registry.buildy.tw|minijinja|article-simple": {
+      "name": "article-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/article-simple.html": "c8d7a12a4768993cb3493965ec6e5e7b20722f0f122f3dafde51a2e723b4eac4"
+      }
+    },
+    "registry.buildy.tw|minijinja|auth-card": {
+      "name": "auth-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/auth-card.html": "4e79f53e3cf35bd02017c2d07819c9c1d464d4e88784ebfe52c904d31b47c029"
+      }
+    },
+    "registry.buildy.tw|minijinja|auth-form": {
+      "name": "auth-form",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/auth-form.html": "0f21b92afe86dea6ce675f61cf962e7e8893fa5083a150b4a3e84defd972d553"
+      }
+    },
+    "registry.buildy.tw|minijinja|auth-layout": {
+      "name": "auth-layout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/auth-layout.html": "4f83cc83962a5629133d3e7716ceef7826d60db9eb319f685eb56e7b326e380a"
+      }
+    },
+    "registry.buildy.tw|minijinja|avatar": {
+      "name": "avatar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/avatar.html": "55958f5fc40e739d527f11e01915fd919a0d2824cd3063d0e385ba31134564c6"
+      }
+    },
+    "registry.buildy.tw|minijinja|backdrop": {
+      "name": "backdrop",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/backdrop.html": "3c0a1dcf1d86aad06afc56a14101f2f40622aec95024c343d1697c9b6cbcca3a"
+      }
+    },
+    "registry.buildy.tw|minijinja|badge": {
+      "name": "badge",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/badge.html": "5ff3d740b869776f9f421182ab7161bb450b558c8500b6ba16a0339636a7c2fe"
+      }
+    },
+    "registry.buildy.tw|minijinja|badge-square": {
+      "name": "badge-square",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/badge-square.html": "de8ee1637b8495755144597dd75f573859e91eddee4396cff050eab3add9ac48"
+      }
+    },
+    "registry.buildy.tw|minijinja|bar-chart": {
+      "name": "bar-chart",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/bar-chart.html": "627436d93d9190cf2306697e13fd232a5be43906af751fbf364a6abfe5339bb1"
+      }
+    },
+    "registry.buildy.tw|minijinja|before-after": {
+      "name": "before-after",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/before-after.html": "502772921f020af37da48796cc482dff8e2b31530119cd743166a860b2bfa5f8"
+      }
+    },
+    "registry.buildy.tw|minijinja|bento-grid": {
+      "name": "bento-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/bento-grid.html": "beeb759659fbe681fb6f859666016521745259491d62002dfcf32501f0d29f8f"
+      }
+    },
+    "registry.buildy.tw|minijinja|block": {
+      "name": "block",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/block.html": "6635ce87c82d76e8917497f8713182e2629dcc000c45bc088a9d5f5413985e1d"
+      }
+    },
+    "registry.buildy.tw|minijinja|bottom-nav": {
+      "name": "bottom-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/bottom-nav.html": "e621093f52ab8e51489b66da331f2034faedbdf1b8fd24b0199a577c9978d4d7"
+      }
+    },
+    "registry.buildy.tw|minijinja|box": {
+      "name": "box",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/box.html": "c37dfa5bd382e84ebab400052dad79b54955c73538a14bd92065f6d8f5e77718"
+      }
+    },
+    "registry.buildy.tw|minijinja|breadcrumb": {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/breadcrumb.html": "fb90aa69204ddd8d92b2ffd7338abccac5dc3303cbf0d93a275cdd989d7c30e5"
+      }
+    },
+    "registry.buildy.tw|minijinja|bulk-bar": {
+      "name": "bulk-bar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/bulk-bar.html": "cc17eb2d46135762a83808dc2af0c2e9ead23d384011178bb498e58ec6fdac98"
+      }
+    },
+    "registry.buildy.tw|minijinja|button": {
+      "name": "button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/button.html": "e0357dbc723db161547680e8e08a4bdcdfa1a9d8116cbba12073039b976a4c1b"
+      }
+    },
+    "registry.buildy.tw|minijinja|button-plain": {
+      "name": "button-plain",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/button-plain.html": "3116c8757e60f9097cc1d70ede291f4a77f0c8eb50384fe504bfb19a420bb4b4"
+      }
+    },
+    "registry.buildy.tw|minijinja|card": {
+      "name": "card",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card.html": "f44869459f97bffd27c4583c5c2f86bffd0f0a74aa408cf0bad8c3a714e2a86f"
+      }
+    },
+    "registry.buildy.tw|minijinja|card-content": {
+      "name": "card-content",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card-content.html": "ab6d39bdfed55e10943d2b8b8fd40ca036252b6b673d6379a9c14c12790d536e"
+      }
+    },
+    "registry.buildy.tw|minijinja|card-description": {
+      "name": "card-description",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card-description.html": "5b48323660234f5da2d03b636f4ceb7b225078e1f44a1e289b31b84eea600a52"
+      }
+    },
+    "registry.buildy.tw|minijinja|card-footer": {
+      "name": "card-footer",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card-footer.html": "dd41b38802b8232cb2a8e2caf62e4d9429695bd2799ec823276373e04684e149"
+      }
+    },
+    "registry.buildy.tw|minijinja|card-header": {
+      "name": "card-header",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card-header.html": "2552e6a2a2d7bfc712c32844369003a0323c2370511f0a1dc409fd5c4ea598cd"
+      }
+    },
+    "registry.buildy.tw|minijinja|card-title": {
+      "name": "card-title",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/card-title.html": "3c2e5f8b152ecc4acff2b850ca5d5a9abe904912fd592147d30075c1f8621a5f"
+      }
+    },
+    "registry.buildy.tw|minijinja|cart-count": {
+      "name": "cart-count",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cart-count.html": "4f5006b2f5d4ff79ac5687376ea011e63bb697e8625c6b7e2313fcad60849c26"
+      }
+    },
+    "registry.buildy.tw|minijinja|cart-drawer": {
+      "name": "cart-drawer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cart-drawer.html": "e301ecf303dd9bacc509de24105765ee4056daf93107bf8f1ede45e4a45a2f23"
+      }
+    },
+    "registry.buildy.tw|minijinja|cart-list": {
+      "name": "cart-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cart-list.html": "232aa5d12f1390e98ed718c8bcefa2ecaabcda1a0733fbb641d9c23dedd94581"
+      }
+    },
+    "registry.buildy.tw|minijinja|cart-summary-card": {
+      "name": "cart-summary-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cart-summary-card.html": "a17953616ab34c7e4b4c3590fa1adbedc4d1e7200266db28b85fa290ae2568ca"
+      }
+    },
+    "registry.buildy.tw|minijinja|cart-table": {
+      "name": "cart-table",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cart-table.html": "13b05626360d545e9fe68244dae908aebf09cf5168029e03bd50237019a64535"
+      }
+    },
+    "registry.buildy.tw|minijinja|cases-simple": {
+      "name": "cases-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cases-simple.html": "5280710a46038470a4e5e058cdc18e97fcdaeef12352ccdb8ab0506ced4b7831"
+      }
+    },
+    "registry.buildy.tw|minijinja|category-nav": {
+      "name": "category-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/category-nav.html": "64a74b097f668fcb9cc236dbbf6ab19d794e14778acce60b597e79175c832707"
+      }
+    },
+    "registry.buildy.tw|minijinja|chapters-simple": {
+      "name": "chapters-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/chapters-simple.html": "c4201f84b3410130b2c7154a8b24f5b63c781e73a7c35fd5a1a930198f230c89"
+      }
+    },
+    "registry.buildy.tw|minijinja|chart-panel": {
+      "name": "chart-panel",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/chart-panel.html": "134504742d05126b6f9867f49e3aface26b139c3088711c9fca670bfde715e14"
+      }
+    },
+    "registry.buildy.tw|minijinja|checkbox": {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/checkbox.html": "9d34c070d7fa20e1b0d90b3f979168dbc5a0b16e1fc13f9ea3752375ef4bcfa5"
+      }
+    },
+    "registry.buildy.tw|minijinja|checklist": {
+      "name": "checklist",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/checklist.html": "77c854b47de3fe7b9311477464b305df6df02ac4d430d5b18c49acdecd6a8f8b"
+      }
+    },
+    "registry.buildy.tw|minijinja|checkout-form": {
+      "name": "checkout-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/checkout-form.html": "fb33229272eec332f4c4e995c5bb64a7e1eb751e984911658e958c619e295187"
+      }
+    },
+    "registry.buildy.tw|minijinja|checkout-step": {
+      "name": "checkout-step",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/checkout-step.html": "dedd35c848dc48eaffa3d946923f6a7a0e220d40927e1dde81968cc20a6346ce"
+      }
+    },
+    "registry.buildy.tw|minijinja|checkout-submit": {
+      "name": "checkout-submit",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/checkout-submit.html": "98d6508652dadd8740bfbe09f8725dec2526769297191c472eca9b78bb788439"
+      }
+    },
+    "registry.buildy.tw|minijinja|choice-links": {
+      "name": "choice-links",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/choice-links.html": "139afd5d7ca7a7a80fca492ac7daa39c4586b45c5d37d6f9d4d87e908d858478"
+      }
+    },
+    "registry.buildy.tw|minijinja|code-window": {
+      "name": "code-window",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/code-window.html": "4f9715c2d9d0b8284f2b354400f7cacf36c859a3c2f8ff620ee8282e4f75e697"
+      }
+    },
+    "registry.buildy.tw|minijinja|collections-simple": {
+      "name": "collections-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/collections-simple.html": "f0897ade9a8568b5cd78e8d3e0fc71c97afe08c1c38e771d085f3431893621e8"
+      }
+    },
+    "registry.buildy.tw|minijinja|combo-builder": {
+      "name": "combo-builder",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/combo-builder.html": "feea64b5911242b9090bdc004d8d95b21adff6f42646ff367d67d8fd3473db02"
+      }
+    },
+    "registry.buildy.tw|minijinja|compare-mark": {
+      "name": "compare-mark",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/compare-mark.html": "1f566f98195f2de9834625492e978cf68cb11077c369e21cdccaf27b925c8842"
+      }
+    },
+    "registry.buildy.tw|minijinja|compare-simple": {
+      "name": "compare-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/compare-simple.html": "52f01cf2d00e0840f6b4992abd2757ca442b0dd671b84774a7cd8f51928bb692"
+      }
+    },
+    "registry.buildy.tw|minijinja|comparison-table": {
+      "name": "comparison-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/comparison-table.html": "4968477e4de180fb84a10d7b3f29f3f4818c3273e6a9b633859acb974a1fb299"
+      }
+    },
+    "registry.buildy.tw|minijinja|contact-form": {
+      "name": "contact-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/contact-form.html": "eb19192290300a43adb5e6f0d84b4c9fdfdc2e3b18126b08a54da2bf74a11403"
+      }
+    },
+    "registry.buildy.tw|minijinja|contacts-simple": {
+      "name": "contacts-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/contacts-simple.html": "75e5908c581f051bf644904815f0f73f4c1a4289e02712caa385cf4141f10bb5"
+      }
+    },
+    "registry.buildy.tw|minijinja|container": {
+      "name": "container",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/container.html": "e95d592cf836f87775566981bc14884a646f69ec2ddc47e9e41d631fd953a041"
+      }
+    },
+    "registry.buildy.tw|minijinja|cookie-banner": {
+      "name": "cookie-banner",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cookie-banner.html": "6905adf9555a2bdb54dbc43d63f1fede168ec1ca065d28890fd93cfec6619660"
+      }
+    },
+    "registry.buildy.tw|minijinja|course-outline": {
+      "name": "course-outline",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/course-outline.html": "22b404271503693b7a915982c0037cf51fdd4cf4df480c1a14f126352ca48930"
+      }
+    },
+    "registry.buildy.tw|minijinja|credit-packs": {
+      "name": "credit-packs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/credit-packs.html": "7232e8fac383952ab69de04f9a4c2856f5e07a79f951544950a6c2573a05fa2f"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-actions": {
+      "name": "cta-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-actions.html": "aaa081bec6bd1ee995b19ec3d5567cd716a525be148ea4fd46e1c1e1761f8720"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-band": {
+      "name": "cta-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-band.html": "ca8f1d91f72b53afac4c5809f2ff3b78d7e0f3ef41930cbc91a4aff10bbb2588"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-banner": {
+      "name": "cta-banner",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-banner.html": "e3a44e898f2fc84d35327bd75846e633de9354889fe337171ed7981b3027aa22"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-proof": {
+      "name": "cta-proof",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-proof.html": "22696f0f5d5bf314ab90968c58e793c6658959ff9daed1f610c8d17e8545d609"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-proof-items": {
+      "name": "cta-proof-items",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-proof-items.html": "d661d755cf71131ad1b56c14f4ff395b84ca8057a4370f6e83cc6ede6e089958"
+      }
+    },
+    "registry.buildy.tw|minijinja|cta-simple": {
+      "name": "cta-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cta-simple.html": "ba8cee13bcf5c463ab554664b88d58097a1bfb17cba6056cf7cdee4008fa3f9a"
+      }
+    },
+    "registry.buildy.tw|minijinja|cut-cards": {
+      "name": "cut-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/cut-cards.html": "f67a9685104e1cdbcf5f15d28e36415b702f6573181b99b4b336546d534c9ef9"
+      }
+    },
+    "registry.buildy.tw|minijinja|dashboard-overview": {
+      "name": "dashboard-overview",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dashboard-overview.html": "573d8b736d04d75cdc261ccd035e32c48f6ac0a76f20d1d76fa306791539c70c"
+      }
+    },
+    "registry.buildy.tw|minijinja|dashboard-shell": {
+      "name": "dashboard-shell",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dashboard-shell.html": "b5b936af5a4a877ebcc5387bb38309e2a22bd069b34dd9f6b6e611ab69114e73"
+      }
+    },
+    "registry.buildy.tw|minijinja|delivery-info": {
+      "name": "delivery-info",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/delivery-info.html": "8c823b9956f6cf5ba3ca7effd94330c97a5f2382e95c44bb13893739a40f7432"
+      }
+    },
+    "registry.buildy.tw|minijinja|delivery-simple": {
+      "name": "delivery-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/delivery-simple.html": "4502c00a203cbeb73bb984a78892411884cb06e291afd1edf3bc2746616f087a"
+      }
+    },
+    "registry.buildy.tw|minijinja|dialog": {
+      "name": "dialog",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/dialog.html": "203456f44583058ef646534cf9674b21791dc95fcfb450b0aab3e39d1735eca3"
+      }
+    },
+    "registry.buildy.tw|minijinja|digital-simple": {
+      "name": "digital-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/digital-simple.html": "c34c1b321117393be2d5b3f147efa671ff50c439802e7a07f1ac3a3d83ec47ac"
+      }
+    },
+    "registry.buildy.tw|minijinja|disclosure": {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/disclosure.html": "72d700b63bc0e1a664445e635485d3ec56eb228bdd89edbc6b9ee0e65fd81dc2"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-bento": {
+      "name": "dish-bento",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-bento.html": "acac0e46b8758a1422d9aae4e791e4e785b05b4acab7c2281b0fde39b0f45e92"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-card": {
+      "name": "dish-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-card.html": "9deb15c1a9701bd64b584b60955a23f48aed50dcf11d70a8e24f02050ca9a4bd"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-cart-grid": {
+      "name": "dish-cart-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-cart-grid.html": "835288872eb15d4a4445b4add13e5b84caa8493dc45a54dd3439c81e65ee5e40"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-compare": {
+      "name": "dish-compare",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-compare.html": "b1c0c07a783fc01cc23427a1010b7c657c623310cc9d95426202dd504f877330"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-showcase": {
+      "name": "dish-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-showcase.html": "6c1d1b33da5c5ed6ba1a431d7a901a339325c90f0d2b8122f58deecc344d1741"
+      }
+    },
+    "registry.buildy.tw|minijinja|dish-strip": {
+      "name": "dish-strip",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dish-strip.html": "a7db949eca3b970e3d63829021c09088990651c5d3daa0218b9ee8f85ec41eef"
+      }
+    },
+    "registry.buildy.tw|minijinja|drawer-lines": {
+      "name": "drawer-lines",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/drawer-lines.html": "708ec86208a48691fcb5cb0f9139f96a3b723bfd7839412816826bd366ada286"
+      }
+    },
+    "registry.buildy.tw|minijinja|dropdown-item": {
+      "name": "dropdown-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/dropdown-item.html": "438255901151b05d5fdee3cd99b44b83375669938e4b429ced1b79041d60350d"
+      }
+    },
+    "registry.buildy.tw|minijinja|editor-tab": {
+      "name": "editor-tab",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/editor-tab.html": "0126e873f3aa2af2831bbdb70b6bf8746265a58c1f06d5a12b472550b09d3065"
+      }
+    },
+    "registry.buildy.tw|minijinja|empty-panel": {
+      "name": "empty-panel",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/empty-panel.html": "b3a8bcd2d5dfdbe7c372a0246553fe28f2a68a7077a88e8a7d99a01cc2d7c7ae"
+      }
+    },
+    "registry.buildy.tw|minijinja|empty-state": {
+      "name": "empty-state",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/empty-state.html": "88ccdf2b043717bd16cf1d4d93c29fa64f239996fe9be3ac1d5976b0fdebb963"
+      }
+    },
+    "registry.buildy.tw|minijinja|error-page": {
+      "name": "error-page",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/error-page.html": "53a56722dc65be40129435e1fb7efe09cfab6d84bcc2810ef7efb3845d618bdf"
+      }
+    },
+    "registry.buildy.tw|minijinja|error-simple": {
+      "name": "error-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/error-simple.html": "7113cc02180b86f36c2cc5a3f3793931dfc61ce634927a79b7af37022e6dedd0"
+      }
+    },
+    "registry.buildy.tw|minijinja|event-intro": {
+      "name": "event-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/event-intro.html": "6d6c4c414713b4710e2fcd57d389b16a9bde120a4fd6dda1a0613b72b70db7e0"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-cards": {
+      "name": "faq-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-cards.html": "8b5122f87ea9e82712f623e79060c0da04e1ec8d484f82c482fb013c51b295c0"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-disclosures": {
+      "name": "faq-disclosures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-disclosures.html": "7e7d53223d46af62a54b2040b9643892df063f32f41879ff30f5b3828fddca64"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-finder": {
+      "name": "faq-finder",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-finder.html": "24285342197df070d6b510ca79ad421f40de981250b736ffc4aae8bbb111483e"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-help": {
+      "name": "faq-help",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-help.html": "427eec27f1dffef211e9ba987140292dc1e2ab57bb3e41e719d9d61d08b3a384"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-list": {
+      "name": "faq-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-list.html": "e670e2029c8bc37091ab04f715ff85d9cf58dd1d04b04d7170351648489dc941"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-simple": {
+      "name": "faq-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-simple.html": "20c0c4fd00560576ecea95e00967414962cf9ca82f9b27140a3b73349d3f9e91"
+      }
+    },
+    "registry.buildy.tw|minijinja|faq-split": {
+      "name": "faq-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/faq-split.html": "3ebfd57654dfb30e4068f48684a81b5804103d25a820ef745c6b511b6c4d4f36"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-accordion": {
+      "name": "feature-accordion",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-accordion.html": "861d3f3bcee1bf0b897b718585086893c85bf6d3df2768084c4051a156809dca"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-cards": {
+      "name": "feature-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-cards.html": "59a027b8da7b10d98761dd7ff5dec17eb4d773d391f514aaf1503d438c917b2f"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-grid": {
+      "name": "feature-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-grid.html": "02305ac6022048f0659ef95e9aea2a94b6f56b22411220bcd14a23aa9eb0006d"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-metric-cards": {
+      "name": "feature-metric-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-metric-cards.html": "bfbf31eb867883c89f92f6a4db41a5f7304b03f720c9dd75972c0e94c2878399"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-pairs": {
+      "name": "feature-pairs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-pairs.html": "01e0861b476ee98e28be85c1107cbe3438e80481f240483e42c60b3abc436046"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-rows": {
+      "name": "feature-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-rows.html": "024929d1b79efd3faf87437acf564b39ff9a8249e0155b9872c5d4573f007545"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-showcase": {
+      "name": "feature-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-showcase.html": "244980bec6acd302bf70680e991632e9f82354b57f0d68b9095f2f053b3203e2"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-showcase-simple": {
+      "name": "feature-showcase-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-showcase-simple.html": "5591411a31d4bdd069ffa50c149060e9b58b9b7c493424840ee4cc6d5afa305d"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-split": {
+      "name": "feature-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-split.html": "2db05699da17efee9cd048876f81abf2299489c7332d2f3fb8e08b22b1e6946f"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-stat-rows": {
+      "name": "feature-stat-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-stat-rows.html": "4cfbfba3bbfd106b41db6c6a943b3fc076713d4ce23c8ae1ee01a4bddaa0e8f2"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-sticky": {
+      "name": "feature-sticky",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-sticky.html": "48183ed9b760e3116f5fbbce38febe4cc1e8e0100ff81f292530de1423fe311a"
+      }
+    },
+    "registry.buildy.tw|minijinja|feature-tabs": {
+      "name": "feature-tabs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/feature-tabs.html": "7b255e322b33af7a3b94a7bfe2d8bfff5280533169d3499951959d09b267ac5b"
+      }
+    },
+    "registry.buildy.tw|minijinja|features-simple": {
+      "name": "features-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/features-simple.html": "ee220f05d7b4371b9ee2f8847b19ed3ea1247930ab6478d58979a329d99ae806"
+      }
+    },
+    "registry.buildy.tw|minijinja|field": {
+      "name": "field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/field.html": "b44bc067894f9d7177832b70e386cc53b51fba1f625fc8e7dc750a8ce9c9da66"
+      }
+    },
+    "registry.buildy.tw|minijinja|fieldset": {
+      "name": "fieldset",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/fieldset.html": "d6cbb54372b2ad5c32af404954a6e092396ce7f187cd67915f94711ab2528651"
+      }
+    },
+    "registry.buildy.tw|minijinja|figure-block": {
+      "name": "figure-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/figure-block.html": "35a5b0763adad6fcd5a79262a92c028ca07182e9c31e49867ea38bcb8fc86a05"
+      }
+    },
+    "registry.buildy.tw|minijinja|figure-simple": {
+      "name": "figure-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/figure-simple.html": "50cd0ddc7ca6977ae3dcaebcfece83cd6847613b9caa286e2928e1066b534cc5"
+      }
+    },
+    "registry.buildy.tw|minijinja|file-tree": {
+      "name": "file-tree",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/file-tree.html": "f63934ed2dfcab1e29f6d21a3eb3e8b1c4cda81f75b78f3d6fdd6e678a18bc95"
+      }
+    },
+    "registry.buildy.tw|minijinja|file-tree-item": {
+      "name": "file-tree-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/file-tree-item.html": "8fb4c283a92f11a47078f7a9898b0fc50e54e27a18273ebed3ea2a5fa1c3448e"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-brand": {
+      "name": "footer-brand",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-brand.html": "e0a719151cc234f908b77a54748bab890cf759053cc852b37c905584ac675b6e"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-card": {
+      "name": "footer-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-card.html": "281a99feb567a921b243761e9f0654741128c15a47e134c4467623e0ff47f51e"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-channels": {
+      "name": "footer-channels",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-channels.html": "1d9724f99baccfc402ac4a2dca193caa8e1c865d2fa377eb7a5588b345169b8a"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-columns": {
+      "name": "footer-columns",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-columns.html": "82040d22fbca8d15e36e51e6af53a35fd4527d7783f163eeb9c3d7ee8fac7b6f"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-contacts": {
+      "name": "footer-contacts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-contacts.html": "237acff836debc4bfee28b9ababeae7a3347f3bb7ad86955a39b7fc00a79c61a"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-figures": {
+      "name": "footer-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-figures.html": "0998531453c7ef2b9e904b79474e0ffcb28e6f7c1b097d9f1e4bbd51f06dca56"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-group-cards": {
+      "name": "footer-group-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-group-cards.html": "beee4b1ed0752e9da30bcf72c0d501fa841a578085ad892902499f828f2c4b2f"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-link-columns": {
+      "name": "footer-link-columns",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-link-columns.html": "829083c26dc687948a4439e7cf8851f25735819de22804b886ec75650186aea1"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-points": {
+      "name": "footer-points",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-points.html": "33f8ff3184db48bfd4c9732f35f15cb930e0a6e5b6f52edadc0aae37d4317110"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-signup-card": {
+      "name": "footer-signup-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-signup-card.html": "ad59487a488face6b116ba92140e3f3f2960dfc18d22f4766dece09d1eb25c5f"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-simple": {
+      "name": "footer-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-simple.html": "556db56151d9ecaef95ff7e20ddc9b088278fbd1d3f75cffccb881de0bb1c020"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-sitemap": {
+      "name": "footer-sitemap",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-sitemap.html": "2144c221fd97617330e47f266943727e939a66434e47120a5e6875b2f12ba73f"
+      }
+    },
+    "registry.buildy.tw|minijinja|footer-split": {
+      "name": "footer-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/footer-split.html": "a935881ce86469a8b6b3afec67cc93a757fa6062422bde0af32f1f9a87bf799f"
+      }
+    },
+    "registry.buildy.tw|minijinja|form": {
+      "name": "form",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/form.html": "78ada4e5344a8876d169d01f2a4f1a658e2fcfcf95090e8ba6bf7dbebba36148"
+      }
+    },
+    "registry.buildy.tw|minijinja|form-description": {
+      "name": "form-description",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/form-description.html": "03bc457b9f6d47146c5d48d3ef9bba154b0fb6b67a68082290c3a37f8bd1468d"
+      }
+    },
+    "registry.buildy.tw|minijinja|form-item": {
+      "name": "form-item",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/form-item.html": "6a8f3d031ebc85de6589e88c5203fc9c842d4138c8e06925757ff7e51f51cbb4"
+      }
+    },
+    "registry.buildy.tw|minijinja|form-message": {
+      "name": "form-message",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/form-message.html": "9d6a998f41e75ce95524a50299d4b90a112398e7623e59b0b043addb0af29de8"
+      }
+    },
+    "registry.buildy.tw|minijinja|gallery-hero": {
+      "name": "gallery-hero",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/gallery-hero.html": "0c5f4c4cec7839a7ab8744911d89628e18c6a477c8a09f3245f2935f9540e37e"
+      }
+    },
+    "registry.buildy.tw|minijinja|grid": {
+      "name": "grid",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/grid.html": "5557f4427c79f587aee06d695bf8916df536ff2bc4ce888eee15819a8db0b3da"
+      }
+    },
+    "registry.buildy.tw|minijinja|grid-col": {
+      "name": "grid-col",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/grid-col.html": "66fd47143080d045348b31d9b04b13732d1814d4da5b8630d334f1cfd08d9e5d"
+      }
+    },
+    "registry.buildy.tw|minijinja|grill-builder": {
+      "name": "grill-builder",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/grill-builder.html": "e55d5d0e3182bc8ff5ed193cd2f088248110a7474257f259bc1dcd7d9c635a0d"
+      }
+    },
+    "registry.buildy.tw|minijinja|grocery-list": {
+      "name": "grocery-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/grocery-list.html": "fb179b3a7fcdcf9705a16df441804a661e64511cb666b83b174fde7e7a72cc70"
+      }
+    },
+    "registry.buildy.tw|minijinja|group": {
+      "name": "group",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/group.html": "81f0989abd8ef22a83cb1c6558c9ab910c0f952f5ff13da927ec0d5e9644d4da"
+      }
+    },
+    "registry.buildy.tw|minijinja|guarantees-simple": {
+      "name": "guarantees-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/guarantees-simple.html": "12eb0398f952887e7a2bc8cca7224ac54fdbb0266f4cceb90c748774e0ad9d47"
+      }
+    },
+    "registry.buildy.tw|minijinja|header-simple": {
+      "name": "header-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/header-simple.html": "59f2380a071917935354db82dba27051672a5be66d0badd250e9df2c1aaa5bad"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-badge": {
+      "name": "hero-badge",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-badge.html": "bf51302f9effddc9faa56f8e1a310e5d9731795238d7385dfbc6094c455a47a7"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-classic": {
+      "name": "hero-classic",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-classic.html": "3c7b91f67858acaa17066347be5700daa8a38c1c90c19f0706fabb033bc66820"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-head": {
+      "name": "hero-head",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-head.html": "f9e22537c80203d4d1883d678ba8f4c5e76e4f1c12a8ce70de88ca81d085184d"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-prompt": {
+      "name": "hero-prompt",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-prompt.html": "3bf556714deabe17c8d557c4cbb44cd2301c920ca9d7550c978a91133a991b10"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-simple": {
+      "name": "hero-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-simple.html": "2fedfdb54e2fac5d1739dae197f995510079faf493c29a234f9eb9937e166111"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-split": {
+      "name": "hero-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-split.html": "272fa35b0df94581c26f915b9e208000113ee9e82e56ba324f312e2a044eb7ee"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-split-extras": {
+      "name": "hero-split-extras",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-split-extras.html": "2a90cead0de9e85117effd76b4adb2e7acf140545568cc0e177410be1c0dcbeb"
+      }
+    },
+    "registry.buildy.tw|minijinja|hero-split-media": {
+      "name": "hero-split-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hero-split-media.html": "eb9a858d2701ac8a3dde68dbdfe17568273e409853ffd647233e14e6f93bbb2f"
+      }
+    },
+    "registry.buildy.tw|minijinja|hours-simple": {
+      "name": "hours-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/hours-simple.html": "40d45f66d61b150f6b4f236a30451002c27879e7db74cd38a61b6b657ad70afd"
+      }
+    },
+    "registry.buildy.tw|minijinja|icon": {
+      "name": "icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/icon.html": "9a39e59dcb2db611d4cdf2773b5e75c7fc93de98a849d458b801fc194501366f"
+      }
+    },
+    "registry.buildy.tw|minijinja|icon-badge": {
+      "name": "icon-badge",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/icon-badge.html": "4aa3d9ab25f8fb1c74c6ea4748f01cd5614e7ca482d15339e14bf10f60c914af"
+      }
+    },
+    "registry.buildy.tw|minijinja|icon-tab": {
+      "name": "icon-tab",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/icon-tab.html": "28e8b27fa86c458baf86f9552b9ff399a8b400d687875e46bf0fedc23a2f3400"
+      }
+    },
+    "registry.buildy.tw|minijinja|icon-tabs": {
+      "name": "icon-tabs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/icon-tabs.html": "a721c1775e096f93d1bc72a5b3f0f49818e30794aa7a852bc3092ebac5d75a5d"
+      }
+    },
+    "registry.buildy.tw|minijinja|icon-wall": {
+      "name": "icon-wall",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/icon-wall.html": "11f990c4270b91c7952528e22544d90dbdbde070451cd2389ea9784bb3d54b74"
+      }
+    },
+    "registry.buildy.tw|minijinja|image": {
+      "name": "image",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/image.html": "e223827d0f275df0f7c5427b53256fd67bf53efe4ff794e22208edfde94f121b"
+      }
+    },
+    "registry.buildy.tw|minijinja|inline": {
+      "name": "inline",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/inline.html": "ef786453966264ab8f665e8e95cddab9696e35c6dc300caed3303ab6cc41c6e5"
+      }
+    },
+    "registry.buildy.tw|minijinja|input": {
+      "name": "input",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/input.html": "d2bd17a062a118d77f794a0c3fab706296e39b6a9ae441510789e5309704ffac"
+      }
+    },
+    "registry.buildy.tw|minijinja|intro-simple": {
+      "name": "intro-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/intro-simple.html": "6e8f07d02e61d420782b94a5466ee2e8c3d87089cb11e5c385f4146377d30712"
+      }
+    },
+    "registry.buildy.tw|minijinja|job-board": {
+      "name": "job-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/job-board.html": "9ed0f996b8f817e78d19efac1d174b53907d15235cf96ad787a0a331631cf644"
+      }
+    },
+    "registry.buildy.tw|minijinja|job-cards": {
+      "name": "job-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/job-cards.html": "9b3a6a2f3517f4b18e2de1871c0941b471f716c0d1768129a61c760c721b97da"
+      }
+    },
+    "registry.buildy.tw|minijinja|kanban-board": {
+      "name": "kanban-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/kanban-board.html": "49ae0ab276ac4b1ba3bada0b0cf62f144568265dbace5a9ed7b7c245b398e4bb"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-box": {
+      "name": "kit-box",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/box/box.html": "58e20058b2bb781a267f355bf7fb0a5a6ff1dc1268e269d8c7dbb2138a036844"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-button": {
+      "name": "kit-button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/button/button.html": "5d21d10e51b48ffdc7ddb145412130c642bf796b9dd3a218cab6aa47e07a5bcc"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-checkbox": {
+      "name": "kit-checkbox",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/checkbox/checkbox.html": "1138d916fa54b5ac0691bd36df59295026517d022f310650a4ebb18af9cd9161"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-dialog": {
+      "name": "kit-dialog",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/dialog/dialog.html": "c9305a2b9c1b5a772f497129f89a189cf6023f2aed9000fcd28b43df2a62eab6"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-disclosure": {
+      "name": "kit-disclosure",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/disclosure/disclosure.html": "494e507dfcf8a1c757e7b9d1389241fddccff7c086b33642237f4581f2dfe093",
+        "crates/ui8kit/ui/disclosure/summary.html": "3b967ef5781e2cec5391744b7694179df97c99a4042493d429d24dd962af53a0"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-form": {
+      "name": "kit-form",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/form/form.html": "8d5bc9e7249e9c74f5a5089326e62260b2768e549ca0dae2b01da57100a9bb17"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-icon": {
+      "name": "kit-icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/icon/icon.html": "a55b5c967de0bb11ac4029acdeff3a6ce836826773cb47769b7d10a67d76292c",
+        "crates/ui8kit/ui/icon/icon.variants.json": "3411086ff914c3d68ed81fa575f1ae22b6b5202198d505de4c1abf1509d8904a"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-image": {
+      "name": "kit-image",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/image/image.html": "44065e683b2bb2739fa27c6fbe80b7e700996793c7d5a9fe1a6104ee0b1b3650",
+        "crates/ui8kit/ui/image/picture.html": "4f02155ce789a75e61e3d1fabc777fb3a8af6b01a497a6f21f2a8f8334a36893",
+        "crates/ui8kit/ui/image/source.html": "5ad27cce5ddb628d63905afee1139745216dbd79019c0a8b07a5b59996bd96c6"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-input": {
+      "name": "kit-input",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/input/input.html": "28d3635dd352056a61be48cb6e6ea9eb3f9333ae57dde1d3d72673d074c24eae"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-label": {
+      "name": "kit-label",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/label/label.html": "4729a522654658bf2e8ea871f98cbbde5667b0f6d26320a33f075e3fa81e4360"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-link": {
+      "name": "kit-link",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/link/link.html": "eb0929e2830b5b41a21e10b09b1748b04ea371e6337c4fc968f4daa9f96a8154"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-meter": {
+      "name": "kit-meter",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/meter/meter.html": "10f66e5b7f2d3f51e0796be18862cfb4e43237850f7a58d8b161d2ff9d6ba54b"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-progress": {
+      "name": "kit-progress",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/progress/progress.html": "565af58f7ab8f6a4b96ef01e86ef1c335f6ee1989b2d42398ab6da8ee631be22"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-radio": {
+      "name": "kit-radio",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/radio/radio.html": "f7e0f99a6aec67549c50fa85e5cbf2342cca7a3a3108c448fc23591c91a819b6"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-select": {
+      "name": "kit-select",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/select/select-opt-group.html": "886042f80d15dc6c27d27609a0a00cfc77cbaabb60c861b296eac3ffbaf2086b",
+        "crates/ui8kit/ui/select/select-option.html": "ae7adbda000cc435574de5b43f59e8df924deea53afaa25f9989bfce76574df7",
+        "crates/ui8kit/ui/select/select.html": "a030d13a47af85c56e37b82208f6da831f5e57e9323026399e54f1575c690d5c"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-separator": {
+      "name": "kit-separator",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/separator/separator.html": "2e987f25a39ad8f54ad911fd5ebda4a70b158ec53ee689f3bb4c814db2d3b651"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-switch": {
+      "name": "kit-switch",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/switch/switch.html": "35eb564871c0d19bd2f1d6f78d03fb89c9755a1a1058479335bf48f8d0e831a0"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-text": {
+      "name": "kit-text",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/text/text.html": "ff84e34bf968421702c02ebbed4da42cad1629d3dc35e988b0af4862323879a0"
+      }
+    },
+    "registry.buildy.tw|minijinja|kit-textarea": {
+      "name": "kit-textarea",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/ui/textarea/textarea.html": "01cb64eab79425eb7022defdfd09c96b1da0356ed81cc5271a5049e903acaf12"
+      }
+    },
+    "registry.buildy.tw|minijinja|label": {
+      "name": "label",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/label.html": "e86aa78299212e4a5462c636714956ef813bef93cdf70c4d020760887474f212"
+      }
+    },
+    "registry.buildy.tw|minijinja|legend": {
+      "name": "legend",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/legend.html": "fa9c44d4532266fe43b657e954b2f238eed06a7f85e65ada222b32bcd129098d"
+      }
+    },
+    "registry.buildy.tw|minijinja|lightbox-gallery": {
+      "name": "lightbox-gallery",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/lightbox-gallery.html": "2e39055d77a0e3f43d09f365d817ff6592f68d16b4fe37b5db92597953cef5d2"
+      }
+    },
+    "registry.buildy.tw|minijinja|lightbox-stage": {
+      "name": "lightbox-stage",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/lightbox-stage.html": "7a5cc9e26f3ba991c21f997dde457cc4c4dfed22c2f46bc3a60cb12c6e4fa434"
+      }
+    },
+    "registry.buildy.tw|minijinja|link": {
+      "name": "link",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/link.html": "9b0a480293ff1bf5816fc7d6ba8c5e0a76d57da7d79f803124b9531e4028461a"
+      }
+    },
+    "registry.buildy.tw|minijinja|link-button": {
+      "name": "link-button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/link-button.html": "c4acee6967fe7556f25a9b9ab0bc55b4ee0f48358ae0449ce9f7fe010c16d920"
+      }
+    },
+    "registry.buildy.tw|minijinja|link-plain": {
+      "name": "link-plain",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/link-plain.html": "26459085a18daa24abd9f090df77860210041d8504c7983a65e053666e2b3acf"
+      }
+    },
+    "registry.buildy.tw|minijinja|list": {
+      "name": "list",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/list.html": "9efe8600cda60381913d15dce242e54f12c0acb8c406b33fd539d2346557f862"
+      }
+    },
+    "registry.buildy.tw|minijinja|list-item": {
+      "name": "list-item",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/list-item.html": "9ed7d0e58e604f4aefc58fe69384d2636241bcd33c1f367c5db95243851f0b39"
+      }
+    },
+    "registry.buildy.tw|minijinja|locations-simple": {
+      "name": "locations-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/locations-simple.html": "b2bca9f90258e2864bfb908f535dec299a3e72fe52f13e8574905c728187148b"
+      }
+    },
+    "registry.buildy.tw|minijinja|logo-cloud": {
+      "name": "logo-cloud",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/logo-cloud.html": "d712ed7280611c018ef52db927c894a9172509b56f7eb42850bd360c167b92a9"
+      }
+    },
+    "registry.buildy.tw|minijinja|logo-ribbon": {
+      "name": "logo-ribbon",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/logo-ribbon.html": "343270d3e29c7680d1e8b6a3ca5240a20a11263c9f9f9cec508d650a3ff2fccd"
+      }
+    },
+    "registry.buildy.tw|minijinja|logo-sidebar": {
+      "name": "logo-sidebar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/logo-sidebar.html": "bd31567a3fa8243d9564f35a3371ca983b8ef073a1b95aaf8a7fd61bcebd17b7"
+      }
+    },
+    "registry.buildy.tw|minijinja|logo-slot": {
+      "name": "logo-slot",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/logo-slot.html": "9788bdac3a9b88969a13782ae857d646fa594fa2f84159a34365a875ea5f4dd5"
+      }
+    },
+    "registry.buildy.tw|minijinja|logos-simple": {
+      "name": "logos-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/logos-simple.html": "22a8285d62f26f97c2a0ca17ba561538ae979439761b706a1cbe2be479c2a14d"
+      }
+    },
+    "registry.buildy.tw|minijinja|lucide-icon": {
+      "name": "lucide-icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/lucide-icon.html": "178b41dffc01c6881e7e2dc517f07cfa75cf99f21cc0bcf161c178612d52f743",
+        "crates/ui8kit/icons/lucide-icon.html": "b2b87d23e2a6b692170ea2d65411643b73880e47109de9cf9d0ee9cfb76cfe37",
+        "crates/ui8kit/icons/lucide-icons.json": "264c3634b530a91495e633fbf54c679b5508ea474d705c998927edd458e989fd"
+      }
+    },
+    "registry.buildy.tw|minijinja|meat-cards": {
+      "name": "meat-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/meat-cards.html": "0394663ec5bdd97092e21187af1b8812416873af3214a6b5c3df794a0642450c"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-contacts": {
+      "name": "media-contacts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-contacts.html": "2fec15270e0016420fb82d5b9272a7d1c3eaf9778f49b7e67c03d4c21a473662"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-figures": {
+      "name": "media-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-figures.html": "e7ab8593946e45153aac7a400f02f1e3d1076a28401629d596ebef59113a8a3c"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-frame": {
+      "name": "media-frame",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-frame.html": "985695cd3652e389de7d4b5a1bbd09bde2542565142a2e6293c2eeb6615cbbc8"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-list": {
+      "name": "media-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-list.html": "7fe81110c48d5c8e2ddf21ddc170c4e5451bfd2620ff21cc0a10f6e50a2427b9"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-posts": {
+      "name": "media-posts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-posts.html": "41a7af0d984cc8cd3c192cd15b41a1a2a0c9c16ebff05dd3b5976064f175d659"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-review": {
+      "name": "media-review",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-review.html": "1fb8a4a6280a7860589e58a29137d7bdd83ed9dc91b51a4a474b775accd74a4a"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-steps": {
+      "name": "media-steps",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-steps.html": "708eec9a75052808f89eaac49572ec9680f492f3916182928481aee0009457fe"
+      }
+    },
+    "registry.buildy.tw|minijinja|media-topics": {
+      "name": "media-topics",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/media-topics.html": "4be9e289de337d3eb9aa52a4de3547819d7ba662fe4329a9fb1348d4cb012c96"
+      }
+    },
+    "registry.buildy.tw|minijinja|mega-menu": {
+      "name": "mega-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/mega-menu.html": "4a449e25b6131d9f17e835505f463320312bcc2fc13e3d3a6f6f56d9168b0a08"
+      }
+    },
+    "registry.buildy.tw|minijinja|member-row": {
+      "name": "member-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/member-row.html": "1d4b0f48217aa7cc814f0779c510bdfca41b1e86df693a73494882fb5ef0cbfd"
+      }
+    },
+    "registry.buildy.tw|minijinja|menu-board": {
+      "name": "menu-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/menu-board.html": "60be28267d939d96c287ca87284d6b43f98bbf926cd7b3540c62c089f03681cc"
+      }
+    },
+    "registry.buildy.tw|minijinja|menu-entry": {
+      "name": "menu-entry",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/menu-entry.html": "1293af6a68440abbcc25b1e1c5659944d99048e11fce8d2ed3c5c10d5b7d5c77"
+      }
+    },
+    "registry.buildy.tw|minijinja|menu-row": {
+      "name": "menu-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/menu-row.html": "1e288635eec20dd8a27dc5f6975d7a0b24f6bbdd46a24fa418bdd1d30df1796d"
+      }
+    },
+    "registry.buildy.tw|minijinja|menu-section-nav": {
+      "name": "menu-section-nav",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/menu-section-nav.html": "87f9057aad0a85d55db48532b228b85ddbb42a6e99def6b11de2dd918767268a"
+      }
+    },
+    "registry.buildy.tw|minijinja|menu-simple": {
+      "name": "menu-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/menu-simple.html": "c111a19d310f764d6b3033fcd31861a4abc424c285a56f273308b271b52c95fe"
+      }
+    },
+    "registry.buildy.tw|minijinja|meter": {
+      "name": "meter",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/meter.html": "0de702f58969837a7b118505e534e771d06c9cb5f5d7f62451b1860c00dbd1cb"
+      }
+    },
+    "registry.buildy.tw|minijinja|meter-row": {
+      "name": "meter-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/meter-row.html": "d6feb20811012dd10f4293117cac6ab280dd1696569e7285011973ee71a826f9"
+      }
+    },
+    "registry.buildy.tw|minijinja|metric-row": {
+      "name": "metric-row",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/metric-row.html": "b773fe966d4c2456cabd2c4f3b49dd3687ce78c15a32ed7bb85793d6efbbd72f"
+      }
+    },
+    "registry.buildy.tw|minijinja|milestone-timeline": {
+      "name": "milestone-timeline",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/milestone-timeline.html": "d37d1f3ed1ab7a6bb1ef4a52a87b21d36b1c7e7fd4c3379f9debb85cd61eb0e6"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-actions": {
+      "name": "nav-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-actions.html": "91ccfee14c2e6fc743f543f57054bbae41382c82e16286af747726fb951cee07"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-bar": {
+      "name": "nav-bar",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-bar.html": "635149fd1e93c4bad946943df14d87b246f3d49d49239e8bea0116ae819057e0"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-bar-menu": {
+      "name": "nav-bar-menu",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-bar-menu.html": "b2298b26d4f30390171022bdec567477912b4bf88d5cb77bc09b0366a27a36e6"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-block": {
+      "name": "nav-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-block.html": "6a57a19ab6d85d29da80d57977599a1626a28e5ff1e32ebb9ccda19fd2c21320"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-item": {
+      "name": "nav-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-item.html": "806cb50e68594a5d940b85d7a7262a918ebf2422d88743f9bf574b3372b657f2"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-item-row": {
+      "name": "nav-item-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-item-row.html": "fe605e7177573106f7efa7a9701b66427c79956c66c57af960d79102c703a578"
+      }
+    },
+    "registry.buildy.tw|minijinja|nav-links": {
+      "name": "nav-links",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/nav-links.html": "3123465ec7ae5e3c5090745298f3a3d89978009792d521b3cd5d3220efabc78e"
+      }
+    },
+    "registry.buildy.tw|minijinja|newsletter-form": {
+      "name": "newsletter-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/newsletter-form.html": "bd051a83c06cf7855a4f4c9bb4bc4e93b2a6f7a2a05b81100d06fd9433b7990c"
+      }
+    },
+    "registry.buildy.tw|minijinja|notice": {
+      "name": "notice",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/notice.html": "6803469f3c366c3d74dd9d4a0da4f34981d12f5e033f5b6fe85441095a6999b7"
+      }
+    },
+    "registry.buildy.tw|minijinja|number-field": {
+      "name": "number-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/number-field.html": "f776d6daccadb14b9648728e3959e98df6268c1150ce8122838758ccc6507e23"
+      }
+    },
+    "registry.buildy.tw|minijinja|offer-media": {
+      "name": "offer-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/offer-media.html": "b3e98bc040017fb68bf696645f405bc2586b23ce067c32ce4ad506972c9a9334"
+      }
+    },
+    "registry.buildy.tw|minijinja|offers-simple": {
+      "name": "offers-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/offers-simple.html": "37c6dafaf5732684df51c244ec2d6f2eee0afe50bd01d0bc42b70541d3243324"
+      }
+    },
+    "registry.buildy.tw|minijinja|option-chips": {
+      "name": "option-chips",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/option-chips.html": "ad674f286271a312befdef01155ed2f407accc8c10f3b960f23c8906378a8d7e"
+      }
+    },
+    "registry.buildy.tw|minijinja|order-rows": {
+      "name": "order-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/order-rows.html": "a53357e760518c9a97658faa2fa238b95353571b0bf4b1fc4fc9fb7a65f781d0"
+      }
+    },
+    "registry.buildy.tw|minijinja|order-summary": {
+      "name": "order-summary",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/order-summary.html": "acb2bb740b38cfd79427dcbe1a3081dd2299ccbebdfa557ef11937a4da1294a3"
+      }
+    },
+    "registry.buildy.tw|minijinja|order-table": {
+      "name": "order-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/order-table.html": "d002faf8518e248c64bfd26a05182b395285d63000527081a55e56ddf335c507"
+      }
+    },
+    "registry.buildy.tw|minijinja|over-media": {
+      "name": "over-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/over-media.html": "b59de5ec2e4bff474a3c45b0453f5f26abfae90abed473443b33d27a3df5bae6"
+      }
+    },
+    "registry.buildy.tw|minijinja|page-aside": {
+      "name": "page-aside",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/page-aside.html": "60e5413f7af3188b296a6beda7c160d3465544da9c7b73297b2335427d0c5482"
+      }
+    },
+    "registry.buildy.tw|minijinja|page-crumbs": {
+      "name": "page-crumbs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/page-crumbs.html": "c88b6085313a1cb052115f53a2fa81b24c9df17d4011d808380e1982fadb69e4"
+      }
+    },
+    "registry.buildy.tw|minijinja|page-header": {
+      "name": "page-header",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/page-header.html": "88efc8e186e036e2c2a9bc246292931105d1c1ade5b3bb2bf55e7e81917a5bc2"
+      }
+    },
+    "registry.buildy.tw|minijinja|page-intro": {
+      "name": "page-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/page-intro.html": "17f74c96efe89f3f5f296f7cfa890480f84b370dc4b85f5be80c4e1c4c504119"
+      }
+    },
+    "registry.buildy.tw|minijinja|page-trail": {
+      "name": "page-trail",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/page-trail.html": "9af58c4f83cb4c09c43822f2625a0bd7eb948431902d843300f20f8c890ee47f"
+      }
+    },
+    "registry.buildy.tw|minijinja|pager": {
+      "name": "pager",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pager.html": "c4470a4cb2921c09420e22daa47afc2e845d4e135c756182d6b00bc2118af876"
+      }
+    },
+    "registry.buildy.tw|minijinja|panel": {
+      "name": "panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/panel.html": "7acb7daab0ba957acd47b43702da7876a4971ce74f8b418ab8cc44778a707c32"
+      }
+    },
+    "registry.buildy.tw|minijinja|payment-options": {
+      "name": "payment-options",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/payment-options.html": "05a312810012cbf4b6875c9c9e4b8ccd6c35f96f62e4bd5e97d227906fe5cdb8"
+      }
+    },
+    "registry.buildy.tw|minijinja|photo-gallery": {
+      "name": "photo-gallery",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/photo-gallery.html": "efb66d14ebc5831a9df649d05ef00ee6398371e5849fb2dd3a0caa2a74a5836e"
+      }
+    },
+    "registry.buildy.tw|minijinja|photos-simple": {
+      "name": "photos-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/photos-simple.html": "aea0d8a7369670fb8226ce01c7ba5ab20f2fd795eb2e75b9bddcc9acbdfae04b"
+      }
+    },
+    "registry.buildy.tw|minijinja|pill": {
+      "name": "pill",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pill.html": "4b06bdd9236165035aa7c315161355781cb4acca89880ee8d2f9c670cd115d6f"
+      }
+    },
+    "registry.buildy.tw|minijinja|pizza-picker": {
+      "name": "pizza-picker",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pizza-picker.html": "675ab35408efcf8cbd91bad5fb02d44ccd0b1399493c3ebd92f21ffd1752cda1"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-actions": {
+      "name": "post-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-actions.html": "f5c5437374b6800b8db3d6c390343aea25a46e018a2655ba0da84d7b0d7a6348"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-author": {
+      "name": "post-author",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-author.html": "2f602bc99a83eb6928a93b09dc362631e148e411ec72dba5a1aa5a26e8094437"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-card": {
+      "name": "post-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-card.html": "569e72162615a4f234362729331ad78498c7537b2d49f906f4d7e4de36d7232a"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-feature": {
+      "name": "post-feature",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-feature.html": "59d8870a54f860deeb33b25dc985947f5b750d53a2ab26c70a4fad3aeb86eaaf"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-grid": {
+      "name": "post-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-grid.html": "5d8ada4e8eb5bcae02bab0829336c6e45b94d2292653500f1a569a1a2c810780"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-header": {
+      "name": "post-header",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-header.html": "56bc6615d5e2bc5e1b5ead40cc68f21b2f825f2f7dfb1092183c8a21dd33b8ef"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-mini-card": {
+      "name": "post-mini-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-mini-card.html": "6b6eed2bd5db4ee9121e6f88c98167cafe96fbbdf3190ef71013fe53abcce6a6"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-outline": {
+      "name": "post-outline",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-outline.html": "0e0fd9d52bed1f933140031632026f2a36e962b0af82bfe13ba84214d7ca35b3"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-overlay-card": {
+      "name": "post-overlay-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-overlay-card.html": "b625af6c0763405e7c3a885a09361e39d316f232908466c5b060dd8688258b2f"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-showcase": {
+      "name": "post-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-showcase.html": "6df689635467a91a78a809566b61388e5eed2bb564faf4550a7d23b9594faecc"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-split": {
+      "name": "post-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-split.html": "ddf0fb9e893cf70845818d740e0c16387c7b51078ed65c9390654e11b61295d1"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-stats": {
+      "name": "post-stats",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-stats.html": "c41ac946eabbf1b92b7765dee4cef539e72ba317b9d87aca79da3f153419e731"
+      }
+    },
+    "registry.buildy.tw|minijinja|post-tags": {
+      "name": "post-tags",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/post-tags.html": "bc166018d9fb467b918997cb84ece355470d96894e8eed84fbfc1325fd36564f"
+      }
+    },
+    "registry.buildy.tw|minijinja|presets": {
+      "name": "presets",
+      "type": "registry:lib",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/presets/defaults.json": "eb1fbc364e4219e4adde7908a859e1e2153665d01a9acb7de5b116b703a4df9f",
+        "crates/ui8kit/blocks/recipes/avatar.variants.json": "9590951af31740cda35d23d3b7af1cff0920a8e177766c49fcfa85602b0e8d2e",
+        "crates/ui8kit/blocks/recipes/badge-square.variants.json": "d9eaa4b55c6710affcd1101199321c9920940bab02dea5c6d78b4a2b43da5bab",
+        "crates/ui8kit/blocks/recipes/file-tree-item.variants.json": "1f554cf622646e0cba5188535de6beaa0a24cbf06469b8ed67cb6c54ac21684d",
+        "crates/ui8kit/blocks/recipes/icon-tab.variants.json": "084415b96337485086cc0d175c68361638a3b5361129bab471641d7f9b662005",
+        "crates/ui8kit/blocks/recipes/logo-sidebar.variants.json": "76d46d56dcf5012a1a814faf9c978896c6ebec477de58edd18a4c462c10c4831",
+        "crates/ui8kit/blocks/recipes/media-frame.variants.json": "66e806756d1c685e9dddf21f559884ede9d0824dc9e9258bc35434adba22a7f7",
+        "crates/ui8kit/blocks/recipes/nav-item-content.variants.json": "7918ca7821cd00827d2191f8863b3689cb97759620e62651070f220b0afd0d7f",
+        "crates/ui8kit/blocks/recipes/nav-item.variants.json": "4cd0ca1c66fd3d7095c1fc77f0ddde08509dc4ca01b05763f3033e647e53e956",
+        "crates/ui8kit/blocks/recipes/section-column.variants.json": "fa6e3feda495df5ec7ad0ad34fac9b9adec8e19fe6a0f8b356f68fbcbe3bb50b",
+        "crates/ui8kit/blocks/recipes/section-frame.variants.json": "a1d839c9637be8deb1aa264c6231e1b2322fdef2003efecb09459d5a5dbcf569",
+        "crates/ui8kit/blocks/recipes/section-head.variants.json": "c5ab7e927ea7a95d6067591e0e8c2abf2d5103e766b7cf3371cec68f868ad2d8",
+        "crates/ui8kit/blocks/recipes/sidebar-panel.variants.json": "cd7b7497c9b0559c667a97682ff90e22d5cfebe69a888ce99ece133907e01a48",
+        "crates/ui8kit/blocks/recipes/switcher-item.variants.json": "6d07b0f5aad4e0bef04b2787d9572bf3e6fcf916193642df9a05194f8b5831da",
+        "crates/ui8kit/blocks/recipes/switcher.variants.json": "379e3b44e3e4dcb9dc7078122f48d340f79209e626ccc2703d17fd863f48922d"
+      }
+    },
+    "registry.buildy.tw|minijinja|pricing-card": {
+      "name": "pricing-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pricing-card.html": "12b362d37759028208a75dcd90e9cc3ea4a484231c564c21301de876babac916"
+      }
+    },
+    "registry.buildy.tw|minijinja|pricing-simple": {
+      "name": "pricing-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pricing-simple.html": "f723d717e5d28295c3e4814a0d12215a4816851afebaa3d98380282de5bf0f22"
+      }
+    },
+    "registry.buildy.tw|minijinja|pricing-tiers": {
+      "name": "pricing-tiers",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pricing-tiers.html": "4a57442f4e5cfe8227b4012c6a47e4a9dbc67a4266e1fd85c46b11e61abc252c"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-card": {
+      "name": "product-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-card.html": "9eabb6c673fce5ca58e41816d94ec725d61d802ab6f3745f522205dc1119258e"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-detail": {
+      "name": "product-detail",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-detail.html": "c56872783ad01b7516fa24a23641ce520da1ab76e473aede888d9be5be25ff8c"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-gallery": {
+      "name": "product-gallery",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-gallery.html": "f79f0d85880206b4a04cb0fb7275bf7af6782761c238571fed671a57782851bf"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-grid": {
+      "name": "product-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-grid.html": "71376e71de88bfd1e4698be2021ce5685e9e36872c6bbe2179e0cff7baae6621"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-info": {
+      "name": "product-info",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-info.html": "d5d956b7b0807bb387e409e9f012618c3c3755cd385e67ca9c11953dfc644f60"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-price": {
+      "name": "product-price",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-price.html": "bad9105359479d07d1d2728e34e3550da0e098d7f07f534c36e4a7d94d98be17"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-reviews": {
+      "name": "product-reviews",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-reviews.html": "2dbca75fd75f1ade2313dd0826fdfcf226395ac7745b370da5d93e0ee33862e6"
+      }
+    },
+    "registry.buildy.tw|minijinja|product-simple": {
+      "name": "product-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/product-simple.html": "824f2e5be372b3864203ed2595ce4f61237a921a406a4d8c3be1d9ed37e637b6"
+      }
+    },
+    "registry.buildy.tw|minijinja|products-simple": {
+      "name": "products-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/products-simple.html": "32123febc93f30591c74e58b1998bd2415c36569d75f990528b5e49a4380b402"
+      }
+    },
+    "registry.buildy.tw|minijinja|profile-form": {
+      "name": "profile-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/profile-form.html": "61cee3b18554c90b2e071e1dac97f4f80bb352898c6392c091628ff1210e88f5"
+      }
+    },
+    "registry.buildy.tw|minijinja|profile-intro": {
+      "name": "profile-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/profile-intro.html": "c6559de6ddc143ad45d80999b5bff21221d3b6ed5c9670c3d9644df3b64e1406"
+      }
+    },
+    "registry.buildy.tw|minijinja|progress": {
+      "name": "progress",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/progress.html": "908fad3ada18fc35123b996dba282565dc2e3c1ff9528141261616f527bcf44f"
+      }
+    },
+    "registry.buildy.tw|minijinja|project-grid": {
+      "name": "project-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/project-grid.html": "af1544f2f355ce6cfc089ea669dcd72d9696548190514d943d7bbb0821e01dbb"
+      }
+    },
+    "registry.buildy.tw|minijinja|project-tiles": {
+      "name": "project-tiles",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/project-tiles.html": "cf58fb66d84c2ba5ec4e5c981299dfeb9f706e7f262cc0f4958643846dbeeebc"
+      }
+    },
+    "registry.buildy.tw|minijinja|promo-simple": {
+      "name": "promo-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/promo-simple.html": "68fba33db6297f90120c2d17cb187dc554f3b08a44e5e7010cad2cbf90111708"
+      }
+    },
+    "registry.buildy.tw|minijinja|prompt-composer": {
+      "name": "prompt-composer",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/prompt-composer.html": "5cf49f582d6883924d8675c4f725bcb809b2732d403a417d885fd0a392409fcf"
+      }
+    },
+    "registry.buildy.tw|minijinja|proof-band": {
+      "name": "proof-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/proof-band.html": "f76f59aba2c7fe36e6fd0edfd570d37a78f551f1cb0cb95cad98622f20d96008"
+      }
+    },
+    "registry.buildy.tw|minijinja|prose": {
+      "name": "prose",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/prose.html": "c1caedd216bef3b0e5a2d52c07fcc6b1e2d4dace5a60c82b0ea3cfb76a7f9151"
+      }
+    },
+    "registry.buildy.tw|minijinja|pull-quote-simple": {
+      "name": "pull-quote-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/pull-quote-simple.html": "39034eafb508f0449d395f2afafa16cedd65bbee9d637a6bf7dfe753791f6401"
+      }
+    },
+    "registry.buildy.tw|minijinja|purchase-simple": {
+      "name": "purchase-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/purchase-simple.html": "14b11604c9e500db750c96bf47610d538ebc41b4591ee9a6961b50cbe2138ff0"
+      }
+    },
+    "registry.buildy.tw|minijinja|quick-order": {
+      "name": "quick-order",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quick-order.html": "730e146c1263f5c86401633f15e1f3b539cdabb75e0e24e6e55df294835d99ac"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-card": {
+      "name": "quote-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-card.html": "98faae5ccd562fd57ce367c2c540d2290cee1967ebbd8cb9b94164ccb5c5fffe"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-figures": {
+      "name": "quote-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-figures.html": "8c8d939056b541ad177924c73d6bd1b3940bca13e19de9c51c599a4c33adf591"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-logo-tiles": {
+      "name": "quote-logo-tiles",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-logo-tiles.html": "ca97a60361c3b49d358ee203e013ed7619b5f2d4388bffac721217fac3b516cc"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-proof": {
+      "name": "quote-proof",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-proof.html": "143765c46103d2d60f1de45095edf4a0d8a3150b808bfb249b9626956f97dd49"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-rating-panel": {
+      "name": "quote-rating-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-rating-panel.html": "b543b9d8d0beae8a6c726c7d7d6bfb21d3b800438bf4ba31df1a22b8f9262652"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-slot": {
+      "name": "quote-slot",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-slot.html": "538602cb6c819daad28927ad56bd5cf56f0dc5318e654866b7754bdb54d8feba"
+      }
+    },
+    "registry.buildy.tw|minijinja|quote-split": {
+      "name": "quote-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/quote-split.html": "7f6c0914d7fb7ffceae72e454dd696ad86924c8de8434c4416f246f3e11c17cf"
+      }
+    },
+    "registry.buildy.tw|minijinja|radio": {
+      "name": "radio",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/radio.html": "deccf9f32399e2dcdb65d48c5cbc4deea752cc22ddaca08a84993e4d0c871430"
+      }
+    },
+    "registry.buildy.tw|minijinja|range": {
+      "name": "range",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/range.html": "a4fb5c19c1cda927bda0fa7a72b39666e1639734afec738a0676a1adc85d0ec1"
+      }
+    },
+    "registry.buildy.tw|minijinja|range-field": {
+      "name": "range-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/range-field.html": "92228a0456cb5c8710728fdc0395f0473546b3607a1416e585c18405e4f24c98"
+      }
+    },
+    "registry.buildy.tw|minijinja|rating": {
+      "name": "rating",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/rating.html": "6fb784a783bf89f6f36472bc76e879ae7c0f7ff517ec78a2434e987086336b46"
+      }
+    },
+    "registry.buildy.tw|minijinja|rating-simple": {
+      "name": "rating-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/rating-simple.html": "c933a144432847a5e75bc1eb88f76c89bbb4f29d3abd1477cd7d99a0a6a4b04a"
+      }
+    },
+    "registry.buildy.tw|minijinja|recipe-kits": {
+      "name": "recipe-kits",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/recipe-kits.html": "ff691956d3cab7956f647c875322a093dc7839105f937851ba91589a7b9c7da5"
+      }
+    },
+    "registry.buildy.tw|minijinja|recipes": {
+      "name": "recipes",
+      "type": "registry:lib",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/compose.json": "0b2da150013e08566bcac895c9e44686d3c2c80ca65e7b4dc5234c53b74dda2d"
+      }
+    },
+    "registry.buildy.tw|minijinja|region": {
+      "name": "region",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/region.html": "f53aed834076e1f0fb6499c81ee0ed6616fa7318397a4f8409a464f828f7836f"
+      }
+    },
+    "registry.buildy.tw|minijinja|reservation-form": {
+      "name": "reservation-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/reservation-form.html": "8c8b444dd089ef749422046718d574e73f040ce88e2056f5d4cc76ee62d8f5d8"
+      }
+    },
+    "registry.buildy.tw|minijinja|restaurant-menu": {
+      "name": "restaurant-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/restaurant-menu.html": "2d89726236093168eaed447867f8bbb58edc32bd83ddbf005ae19a1cecb0fc87"
+      }
+    },
+    "registry.buildy.tw|minijinja|review-list": {
+      "name": "review-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/review-list.html": "25b12093f02beaef705a2adc81b0a7c09f8934700fce2e4147d257c59357f906"
+      }
+    },
+    "registry.buildy.tw|minijinja|rooms-simple": {
+      "name": "rooms-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/rooms-simple.html": "8065c530cbfcb7b7e58a87f375adcf69171f76306fc0c80b48226f022d85bd05"
+      }
+    },
+    "registry.buildy.tw|minijinja|search-field": {
+      "name": "search-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/search-field.html": "72267973fab071c500b1d0dd2d789aa6a5703d5338eb92b16e9677326024a6d8"
+      }
+    },
+    "registry.buildy.tw|minijinja|search-palette": {
+      "name": "search-palette",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/search-palette.html": "02d7a12de7869e7342d343430059d7cf4cf33eb5913a10250edda29ca034d651"
+      }
+    },
+    "registry.buildy.tw|minijinja|section-box": {
+      "name": "section-box",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/section-box.html": "71c880dd4ea7ed514afdf47f29a93e1d1c221bb9a3adacb1a9abdb8813f33657"
+      }
+    },
+    "registry.buildy.tw|minijinja|section-column": {
+      "name": "section-column",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/section-column.html": "c39fc7089d23952a8562fc1f4e1a639dc2929425c59024bf85ed05b33cd8d42f"
+      }
+    },
+    "registry.buildy.tw|minijinja|section-frame": {
+      "name": "section-frame",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/section-frame.html": "cfad19177f045df3165750111e0d79660332fcb1762f66679b5553be2cc804cc"
+      }
+    },
+    "registry.buildy.tw|minijinja|section-head": {
+      "name": "section-head",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/section-head.html": "259342c58eb7d7c0317169e619bf4a914ebeb44743d555bc48fe9bd243e05cec"
+      }
+    },
+    "registry.buildy.tw|minijinja|section-header": {
+      "name": "section-header",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/section-header.html": "f01dfe4c7b7fa6725ef83473dec5d340b3c5709706f48ef65f9af97f4ed2515e"
+      }
+    },
+    "registry.buildy.tw|minijinja|select": {
+      "name": "select",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/select.html": "40807915c97571e8bf27efd4a8f801547efcaae6428fa51332b2d11dd8c9189f"
+      }
+    },
+    "registry.buildy.tw|minijinja|separator": {
+      "name": "separator",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/separator.html": "a759eb42427fbb98c93ea8f1642f4a88a8810d4afbb3ff03eb18ac84eba16c4c"
+      }
+    },
+    "registry.buildy.tw|minijinja|services-simple": {
+      "name": "services-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/services-simple.html": "1ce31f75d1c6176a907bfc95a44128a8078e46c358a2cf15f754fbbe4e7dfb1d"
+      }
+    },
+    "registry.buildy.tw|minijinja|sheet": {
+      "name": "sheet",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/sheet.html": "4f5e4ad0646ab3beb2ee37a1884671fb5fafa818f714a1bdfab905b7a24254ea"
+      }
+    },
+    "registry.buildy.tw|minijinja|sheet-close": {
+      "name": "sheet-close",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/sheet-close.html": "31a54fe9659ac16bee220d9bac76ed867f4f78d00ec168bc0d9007065260c350"
+      }
+    },
+    "registry.buildy.tw|minijinja|sheet-trigger": {
+      "name": "sheet-trigger",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/sheet-trigger.html": "549515bb1fd1f724815faf137dc6efde9aaf0478f252b0d65b6ec51fa82fe58f"
+      }
+    },
+    "registry.buildy.tw|minijinja|shell-content": {
+      "name": "shell-content",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/shell-content.html": "704477bc0f83d1fd572e9cf8ed2d3785f6637ff80f9974b23d8c1a3ba23dff1f"
+      }
+    },
+    "registry.buildy.tw|minijinja|shell-footer": {
+      "name": "shell-footer",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/shell-footer.html": "29700e16d80d47f344821de4d6897bc5427a5f7a974f0e2ac7637718dde4998d"
+      }
+    },
+    "registry.buildy.tw|minijinja|shell-sidebar": {
+      "name": "shell-sidebar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/shell-sidebar.html": "4f8b7299b37a1f85b13a3a5ea188c095ff37f03fc6b89197f935cc8d72ac3cd4"
+      }
+    },
+    "registry.buildy.tw|minijinja|shell-topbar": {
+      "name": "shell-topbar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/shell-topbar.html": "648ec04b15beb63315591a3ef95fc4a4d3d0f627f937e2ceff9deb204924f653"
+      }
+    },
+    "registry.buildy.tw|minijinja|shopping-cart": {
+      "name": "shopping-cart",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/shopping-cart.html": "af10b4dfe576f1d220f6d0b0331d9774bbb085bd265034c8e28fa02bc316c46a"
+      }
+    },
+    "registry.buildy.tw|minijinja|side-checks": {
+      "name": "side-checks",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/side-checks.html": "e2655fee411311490d06a558504a5a412c18666d63225519b14c90b2e9e8172b"
+      }
+    },
+    "registry.buildy.tw|minijinja|sidebar-nav": {
+      "name": "sidebar-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/sidebar-nav.html": "96306ddb613f0b6e8069373070674ad59a7bf91a685438a666131e7b89aa5542"
+      }
+    },
+    "registry.buildy.tw|minijinja|sidebar-panel": {
+      "name": "sidebar-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/sidebar-panel.html": "e354ffd676b2ef3f485c4b90ae77fb455dfe17839807571756f1321c37aac736"
+      }
+    },
+    "registry.buildy.tw|minijinja|signup-wizard": {
+      "name": "signup-wizard",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/signup-wizard.html": "416343e115845b5b47701172d68bb9a7c2dbcd8b31911d354adc23cd81edacd9"
+      }
+    },
+    "registry.buildy.tw|minijinja|site-footer": {
+      "name": "site-footer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/site-footer.html": "041516214d20888bf8295aabe8e5be3698c114c1212909e29daa452ddbc999a1"
+      }
+    },
+    "registry.buildy.tw|minijinja|site-header": {
+      "name": "site-header",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/site-header.html": "c0ea76566d1903f8a2a953fc968332f93c54a252f6f6825efc5a22a5a92257ea"
+      }
+    },
+    "registry.buildy.tw|minijinja|sitemap-footer": {
+      "name": "sitemap-footer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/sitemap-footer.html": "2104c6ecca539ce56d0c8ce2fddfb6460cef21a1fd16ca95cffe4ced43dfe430"
+      }
+    },
+    "registry.buildy.tw|minijinja|skeleton": {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/skeleton.html": "207503872a663f23c2cc9c4fc5e06c85c0a5e8fbcad5e563677b8a01ed02a11b"
+      }
+    },
+    "registry.buildy.tw|minijinja|skeleton-layout": {
+      "name": "skeleton-layout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/skeleton-layout.html": "8c54cf23a2fb0ac1402e8a49ced8f24ebc3a75f8b936e4fe45ccd5d75b1f9db3"
+      }
+    },
+    "registry.buildy.tw|minijinja|slot-board": {
+      "name": "slot-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/slot-board.html": "1ecf51a650a7054e290c8eb4ba6abd0def0b996dc66413a8aae0a5ba938eb747"
+      }
+    },
+    "registry.buildy.tw|minijinja|slot-grid": {
+      "name": "slot-grid",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/slot-grid.html": "68a45dc05216f96bc4c54534951321098764f5eb25b9dd297fd2ddf7d9f46534"
+      }
+    },
+    "registry.buildy.tw|minijinja|specs-simple": {
+      "name": "specs-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/specs-simple.html": "9b0ff81fc05971be8cfc95953b1e011d59650970df23994057c477ca8c07e4fa"
+      }
+    },
+    "registry.buildy.tw|minijinja|split-simple": {
+      "name": "split-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/split-simple.html": "c643fba27e360151545d5ec722ae111c3adb40d97b8d5b86111b06783672a555"
+      }
+    },
+    "registry.buildy.tw|minijinja|stack": {
+      "name": "stack",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/stack.html": "348522867b0e15f490b0de749ed1be23bdd0e7b2e1e42672cf36b52c8fb6d201"
+      }
+    },
+    "registry.buildy.tw|minijinja|stat-figure": {
+      "name": "stat-figure",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stat-figure.html": "42c9b1b63c52b268a601bdff44083aa26edeb1d79538d3606873e7ddddc38ef9"
+      }
+    },
+    "registry.buildy.tw|minijinja|stat-tile": {
+      "name": "stat-tile",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stat-tile.html": "94ee3a33347ea385cada95d4b8b09822d4a729a5b4f6df52ec8ac6f8e81efccf"
+      }
+    },
+    "registry.buildy.tw|minijinja|stats-band": {
+      "name": "stats-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stats-band.html": "c040cd890f5cf44f179e2b68b5bfe299a075e393327faa56f0b6a4d7caaea623"
+      }
+    },
+    "registry.buildy.tw|minijinja|stats-simple": {
+      "name": "stats-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stats-simple.html": "e17a49ebf37edd7230fdbb2288af6f931d06510401ec87da034c544f2a5fdb67"
+      }
+    },
+    "registry.buildy.tw|minijinja|stepper": {
+      "name": "stepper",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stepper.html": "c596d6165f6f163e995f81c3b191e0fdaa0dc4aadb65440628483eff4482580f"
+      }
+    },
+    "registry.buildy.tw|minijinja|steps-list": {
+      "name": "steps-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/steps-list.html": "5bb48cd5d687d9a935e265d9a0ca96368f5c67226ea75ec2ea51c107a7a2874d"
+      }
+    },
+    "registry.buildy.tw|minijinja|steps-simple": {
+      "name": "steps-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/steps-simple.html": "014606e08f2580b639a12df7c8b7fee386cd6e4dd05b5e4efe72be7e8fc7450c"
+      }
+    },
+    "registry.buildy.tw|minijinja|store-hero": {
+      "name": "store-hero",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/store-hero.html": "61f7fe8b5661380b4218ee84808e611594d14fef3c476102280a85094fa9ea22"
+      }
+    },
+    "registry.buildy.tw|minijinja|store-locations": {
+      "name": "store-locations",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/store-locations.html": "cbb6bed5205cfa677e360f35de4916984b216eb161b0d3bea1828e6b4f1c00f1"
+      }
+    },
+    "registry.buildy.tw|minijinja|store-policies": {
+      "name": "store-policies",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/store-policies.html": "aefbd086e91237f19e11c3dfec1b2ebf538e293e2155bd44cd1da715f379f4ca"
+      }
+    },
+    "registry.buildy.tw|minijinja|stories-simple": {
+      "name": "stories-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/stories-simple.html": "09dfd8c9c38a928a0684ec1574850452cc6b024527b322203c07b2eb97d4d9bb"
+      }
+    },
+    "registry.buildy.tw|minijinja|story-dots": {
+      "name": "story-dots",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/story-dots.html": "f46dd9a614852b108805450ef8aa6c4ee0f1ff7b246a55aee9fc85c02aa0c65a"
+      }
+    },
+    "registry.buildy.tw|minijinja|story-panel": {
+      "name": "story-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/story-panel.html": "3f63284cca701f4b26881d93d5dfbf0ad90338f410f20defe57b422d722a9e26"
+      }
+    },
+    "registry.buildy.tw|minijinja|story-tabs": {
+      "name": "story-tabs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/story-tabs.html": "cb6d91e522dc48be99721c1fdd301a757a8247861c0fa061cf12e85b49438827"
+      }
+    },
+    "registry.buildy.tw|minijinja|summary": {
+      "name": "summary",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/summary.html": "952ddedd2270290fd928b6d8e003062f66a19123af1d89f0532611491a3970ad"
+      }
+    },
+    "registry.buildy.tw|minijinja|support-channels": {
+      "name": "support-channels",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/support-channels.html": "644222db4b24f013be0762efc11dc0eb2a53c01c5ac248515ba93634be41c538"
+      }
+    },
+    "registry.buildy.tw|minijinja|sushi-sets": {
+      "name": "sushi-sets",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/sushi-sets.html": "ddfee7b48b04066e69eb474497f7ba1ff3877dddd1c5916f595da2b24361f4fb"
+      }
+    },
+    "registry.buildy.tw|minijinja|switch": {
+      "name": "switch",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/switch.html": "6eee1365c8e697eb437b9393d12888e42c988ecaf84f321ef05a127221e1c449"
+      }
+    },
+    "registry.buildy.tw|minijinja|switcher": {
+      "name": "switcher",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/switcher.html": "38db600ea9a19906317b24afd2cdc1bf7c37bdb51f490ae6fd7a5342f2900763"
+      }
+    },
+    "registry.buildy.tw|minijinja|switcher-item": {
+      "name": "switcher-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/switcher-item.html": "e8fc71cd6bdcdeef70582c73091eba1644738972c76bacebaec72cb4707c9793"
+      }
+    },
+    "registry.buildy.tw|minijinja|table": {
+      "name": "table",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table.html": "5feeec5aedec7a8bf14742302908e0ce6643aa1993c0144f4dcd4adc9c20afcc"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-body": {
+      "name": "table-body",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-body.html": "b73a4e6f011d95000ef7741e002f0887513ed952efde3f29b52f9184854dbbc9"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-caption": {
+      "name": "table-caption",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-caption.html": "754c177815edfc66d51f45a391a2dd2075636695179eab8b474bc54dee098a84"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-cell": {
+      "name": "table-cell",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-cell.html": "24d6c0ce308ba227130a8db1d5d9ac83dcaace05acd8dcc0de377564f86dd4d7"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-col": {
+      "name": "table-col",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-col.html": "aee6f7addfa8f66e6c77ae787ca40b1917542843245e9095d100f27cdc9e2a53"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-col-group": {
+      "name": "table-col-group",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-col-group.html": "5215c52886af4f081d2fc492b975715d551dca366d6d0b95814dcae1e3f206b8"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-foot": {
+      "name": "table-foot",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-foot.html": "d6631991404d93fc92b6acd431f06a0bdcaa39cbf98c3801e6ed89369814a9d3"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-head": {
+      "name": "table-head",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-head.html": "10b3d729a4fcee7513fd1607297c38184c6cd5a6a32798f12b7c206aae164b03"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-head-cell": {
+      "name": "table-head-cell",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-head-cell.html": "1365dedfeb6e584bcc7f8efeab42d6e46f888e01b75534eb58d84fe68349baa2"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-row": {
+      "name": "table-row",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/table-row.html": "3a59a81435209295e45b6483e9a9cfb3b52bd19e1364361040d3e1032ae1b35f"
+      }
+    },
+    "registry.buildy.tw|minijinja|table-toolbar": {
+      "name": "table-toolbar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/table-toolbar.html": "557d96f583493240686d8918e5ef68a5898156d06aa6425918c4b924429aa80a"
+      }
+    },
+    "registry.buildy.tw|minijinja|team-grid": {
+      "name": "team-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/team-grid.html": "6886041e3c77382531601ef73656063a19be56b3c02649f79a5ba698b2a9554b"
+      }
+    },
+    "registry.buildy.tw|minijinja|team-simple": {
+      "name": "team-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/team-simple.html": "be0c5be1cd07b2407ad7e5e568286026fe14e7b9a5b32629ec8290f232c622f0"
+      }
+    },
+    "registry.buildy.tw|minijinja|template-grid": {
+      "name": "template-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/template-grid.html": "6ca5d83155b290e52ba94c708e61a0b1d5b4a8b148e7c7d345faa11ffc9703e1"
+      }
+    },
+    "registry.buildy.tw|minijinja|testimonial-grid": {
+      "name": "testimonial-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/testimonial-grid.html": "d0e6c65ba0ebdb690b3f7b12955bc0b0fe1b1f22fe866e71a332fdf4bdb61805"
+      }
+    },
+    "registry.buildy.tw|minijinja|testimonials-simple": {
+      "name": "testimonials-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/testimonials-simple.html": "3182a8e75e71c41f38a33bc83f1c7b765cfe281c7eb42fc2c087bd295317e301"
+      }
+    },
+    "registry.buildy.tw|minijinja|text": {
+      "name": "text",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/text.html": "a4bf048f0fcf156bb3f5b2b40d953093ea129579ebb1ae73c65a9f444b5b554d"
+      }
+    },
+    "registry.buildy.tw|minijinja|textarea": {
+      "name": "textarea",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/textarea.html": "249b5bce7c1ee5eb13bebf81b5fa84ea551abdcb2ed1322a30b8932c3953440d"
+      }
+    },
+    "registry.buildy.tw|minijinja|theme-toggle": {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/theme-toggle.html": "ae6c457a2f64b79a99dabd15f785fce6eb4a8033585c2e843a3caeb37cf3caea"
+      }
+    },
+    "registry.buildy.tw|minijinja|timeline": {
+      "name": "timeline",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/timeline.html": "422fde1a485fed6ecba78c138da2fa746d9a64d89fe337a16ba7f44883f6c669"
+      }
+    },
+    "registry.buildy.tw|minijinja|timeline-simple": {
+      "name": "timeline-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/timeline-simple.html": "cf9e022d10034febec43d2c7b020ac4431b27e404e408214cf789d5140f9c5a5"
+      }
+    },
+    "registry.buildy.tw|minijinja|title": {
+      "name": "title",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/compose/title.html": "079bd33e9a059745a534829f237861ef42486f72e7f20c2f4ee00a3f5deaff9c"
+      }
+    },
+    "registry.buildy.tw|minijinja|topic-chips": {
+      "name": "topic-chips",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/topic-chips.html": "7af8dc25ca6beeaa8b3b6ddc895aa44d9725c9f6b37b4312e6e9d659b864d4e4"
+      }
+    },
+    "registry.buildy.tw|minijinja|topics-simple": {
+      "name": "topics-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/topics-simple.html": "fcd07f97af63f1b1dc22e8785116323c52e23e4fbd005d57c8ce3e73b59ecef8"
+      }
+    },
+    "registry.buildy.tw|minijinja|tour-callout": {
+      "name": "tour-callout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/tour-callout.html": "c0629db6d132335c1461021072b424d646fa32f03567912c412bedd5dd22fb7b"
+      }
+    },
+    "registry.buildy.tw|minijinja|usage-calculator": {
+      "name": "usage-calculator",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/usage-calculator.html": "540f173291ef90f0642f84286339c24f3175d76f682c4ba55df054d7680d4c56"
+      }
+    },
+    "registry.buildy.tw|minijinja|usp-strip": {
+      "name": "usp-strip",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/usp-strip.html": "719d73afe8d3210cd365aa808802623954c4b549b1107cf876df34da17719baf"
+      }
+    },
+    "registry.buildy.tw|minijinja|utils": {
+      "name": "utils",
+      "type": "registry:utils",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/Cargo.toml": "208228302cb0c0271c963d328feec7b53cecf2f9402a9c7e4a8f93e88bd07fab",
+        "crates/ui8kit/build.rs": "c04bc9275b28a6835e98d2f73455f7748d26ab02462d1b51c35cc739907cd0a1",
+        "crates/ui8kit/src/classes.rs": "c5e3d75fbd56f5ff58fd49e5ee711878fa5c16ac7f66c8b3f57212f32524290a",
+        "crates/ui8kit/src/cn_merge.rs": "fee8c61447de58653960ae6527b2b56a8a76fe030a60c7b537d89eb8cdddb1d3",
+        "crates/ui8kit/src/ext/compose/mod.rs": "b2bf9dc45c8fdd544be465c83e6bb50ae31adcfe26f6c222dcee92c5a0d70a3c",
+        "crates/ui8kit/src/ext/organisms/mod.rs": "60eb894f412be40cdfeac0ad2f323c04c84c9cfe877883e1fbef86285004da8a",
+        "crates/ui8kit/src/ext/organisms/runtime.rs": "408e8a5c5fad8358264dc166967d245cecf89d6102f5855aa6008e9697583c3d",
+        "crates/ui8kit/src/lib.rs": "88c680603a79be0769a3c638d9760027eac77651883adc355a5c35146df6d120",
+        "crates/ui8kit/src/recipes.rs": "633856910625150656df8e2b19a594d55224031a563caf9b13ffb53c828b90e4",
+        "crates/ui8kit/src/runtime.rs": "44cc0f81d01c8cdafae739cd46927d253a49398db12a6000e1f5380bd87a355b",
+        "crates/ui8kit/ui8kit.html": "05146a783839410aacb03ce41894c3de3cc0a139eb78685611e840af21075387"
+      }
+    },
+    "registry.buildy.tw|minijinja|veggie-box": {
+      "name": "veggie-box",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/veggie-box.html": "9e31d1fad115f76b90d75221f6e20381f2cdf750ec50bc72fdf51e6dc84429c4"
+      }
+    },
+    "registry.buildy.tw|minijinja|video-grid": {
+      "name": "video-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/video-grid.html": "a15b124e2a6ca3ab024a31b838be6600ba960580fcd7dc4ae44886994815d7ea"
+      }
+    },
+    "registry.buildy.tw|minijinja|video-modal": {
+      "name": "video-modal",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/video-modal.html": "d4ca66df3f9c0d67e3fc12f470fdd52d192d38cf3ffecdb41e853e1bfacd3e01"
+      }
+    },
+    "registry.buildy.tw|minijinja|week-menu": {
+      "name": "week-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/week-menu.html": "aac50bba623fd4e67d3f1d70666b1b4d5f7cfd10120c127dcbb40e870801c114"
+      }
+    },
+    "registry.buildy.tw|minijinja|weighted-title": {
+      "name": "weighted-title",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/weighted-title.html": "5c0a8ea3fdab1f94c847e06453da321eaf8d14a1e19603bb8de25691a240ec53"
+      }
+    },
+    "registry.buildy.tw|minijinja|zone-rows": {
+      "name": "zone-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/zone-rows.html": "f5f5ca5758deb17fa649b27bc7518d8a6b0b1751c936e9c5b541b7b859999924"
+      }
+    },
+    "registry.buildy.tw|minijinja|zone-table": {
+      "name": "zone-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/minijinja",
+      "version": "0.1.0",
+      "runtime": "minijinja",
+      "files": {
+        "crates/ui8kit/blocks/zone-table.html": "4c15d81653d1e02649e9ae868cf42759ba29fa8f9d476573d0902f35222696a6"
+      }
+    }
+  }
+}
