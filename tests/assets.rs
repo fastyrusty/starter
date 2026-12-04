@@ -3,14 +3,12 @@
 
 use laravel::testing::prelude::*;
 
-#[cfg(feature = "corporate")]
-fn corporate() -> Application {
-    app::testing::preset("corporate").create()
+fn app() -> Application {
+    app::testing::configure().create()
 }
 
-#[cfg(feature = "corporate")]
-fn corporate_prefixed() -> Application {
-    app::testing::preset("corporate")
+fn app_prefixed() -> Application {
+    app::testing::configure()
         .with_env("ASSET_URL", "/p/abc")
         .create()
 }
@@ -34,8 +32,7 @@ fn assert_no_absolute_asset_urls(html: &str) {
     }
 }
 
-#[cfg(feature = "corporate")]
-#[laravel::test(app = corporate)]
+#[laravel::test(app = app)]
 async fn pages_link_root_relative_ui_assets(app: Application) {
     let page = app.get("/").await;
     page.assert_ok();
@@ -51,8 +48,7 @@ async fn pages_link_root_relative_ui_assets(app: Application) {
     assert_no_absolute_asset_urls(&html);
 }
 
-#[cfg(feature = "corporate")]
-#[laravel::test(app = corporate)]
+#[laravel::test(app = app)]
 async fn ui_stylesheet_is_served(app: Application) {
     let page = app.get("/").await.assert_ok().text();
     let href = page
@@ -70,8 +66,7 @@ async fn ui_stylesheet_is_served(app: Application) {
         .assert_header_contains("content-type", "text/css");
 }
 
-#[cfg(feature = "corporate")]
-#[laravel::test(app = corporate_prefixed)]
+#[laravel::test(app = app_prefixed)]
 async fn asset_url_prefixes_stylesheet_and_script(app: Application) {
     let page = app.get("/").await;
     page.assert_ok();
