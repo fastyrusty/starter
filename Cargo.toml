@@ -64,6 +64,8 @@ ulid.workspace = true
 [dev-dependencies]
 # Property tests for business invariants (checkout, board moves); no fork/timeout extras.
 proptest = { version = "1", default-features = false, features = ["std"] }
+# HTML snapshots of key pages (tests/snapshots.rs); `filters` redacts tokens, ids and dates.
+insta = { version = "1", default-features = false, features = ["filters"] }
 
 [features]
 default = ["crm", "kanban", "blog", "corporate", "shop"]

@@ -1,0 +1,40 @@
+---
+source: tests/snapshots.rs
+expression: html
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="[TOKEN]">
+  <title>Sign in · Fasty Site</title>
+  
+  <link rel="stylesheet" href="/vendor/ui/ui.css?id=[HASH]">
+  <meta name="robots" content="noindex">
+  <script src="/vendor/ui/ui.js?id=[HASH]" defer></script>
+</head>
+<body>
+
+<main class="auth-screen">
+  <section class="ui-card w-full max-w-sm">
+    <div class="ui-card__body stack-6">
+      <div class="stack-2">
+        <h1 class="text-2xl">Fasty Site</h1>
+        <p class="text-sm text-muted">Sign in to the admin panel.</p>
+      </div>
+      
+      <form method="POST" action="/admin/login" class="stack-4" novalidate>
+        <input type="hidden" name="_token" value="[TOKEN]" autocomplete="off">
+        <input type="hidden" name="next" value="">
+        <div><label class="ui-label" for="email">Email</label><input id="email" name="email" type="email" value="" required class="ui-input" autocomplete="username"></div>
+        <div><label class="ui-label" for="password">Password</label><input id="password" name="password" type="password" value="" required class="ui-input" autocomplete="current-password"></div>
+        <button type="submit" class="ui-btn w-full">Sign in</button>
+      </form>
+      
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

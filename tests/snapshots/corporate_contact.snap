@@ -1,0 +1,74 @@
+---
+source: tests/snapshots.rs
+expression: html
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="[TOKEN]">
+  <title>Contact · Fasty Studio</title>
+  <meta name="description" content="We design and build fast, reliable websites.">
+  <link rel="stylesheet" href="/vendor/ui/ui.css?id=[HASH]">
+  
+  <script src="/vendor/ui/ui.js?id=[HASH]" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="site-brand" href="/"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><span>Fasty Studio</span></a>
+    <nav class="site-nav" aria-label="Main">
+      
+        <a href="/">Home</a>
+      
+        <a href="/services">Services</a>
+      
+        <a href="/cases">Cases</a>
+      
+        <a href="/team">Team</a>
+      
+        <a href="/contact" aria-current="page">Contact</a>
+      
+    </nav>
+    <div class="flex items-center gap-2 ml-auto">
+      <button class="ui-btn ui-btn--ghost ui-btn--icon" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button>
+      <a class="ui-btn ui-btn--outline ui-btn--sm" href="/admin">Admin</a>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  
+  
+<section class="site-section container max-w-2xl stack-6">
+  <header class="stack-2">
+    <h1 class="text-3xl font-bold">Contact us</h1>
+    <p class="text-muted">Tell us about your project. We store your message only to answer you.</p>
+  </header>
+  <form class="ui-card" method="post" action="/contact" novalidate>
+    <input type="hidden" name="_token" value="[TOKEN]" autocomplete="off">
+    <div class="ui-card__body stack-4">
+      <div class="grid-2">
+        <div class="stack-2"><label class="ui-label" for="name">Name <span class="text-destructive" aria-hidden="true">*</span></label><input id="name" name="name" type="text" value="" required class="ui-input" autocomplete="name"></div>
+        <div class="stack-2"><label class="ui-label" for="email">Email <span class="text-destructive" aria-hidden="true">*</span></label><input id="email" name="email" type="email" value="" required class="ui-input" autocomplete="email"></div>
+        <div class="stack-2"><label class="ui-label" for="phone">Phone</label><input id="phone" name="phone" type="tel" value="" class="ui-input"></div>
+        <div class="stack-2"><label class="ui-label" for="company">Company</label><input id="company" name="company" type="text" value="" class="ui-input"></div>
+      </div>
+      <div class="stack-2"><label class="ui-label" for="message">Message <span class="text-destructive" aria-hidden="true">*</span></label><textarea id="message" name="message" rows="6" required class="ui-textarea "></textarea></div>
+    </div>
+    <div class="ui-card__footer"><button type="submit" class="ui-btn  "><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Send message</button></div>
+  </form>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="container flex flex-wrap items-center justify-between gap-4">
+    <span class="text-sm text-muted">© 2026 Fasty Studio</span>
+    <span class="text-sm text-muted">Built with FastyRusty · Laravel Rust</span>
+  </div>
+</footer>
+
+</body>
+</html>

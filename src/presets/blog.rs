@@ -287,6 +287,7 @@ pub async fn show(Params(slug): Params<String>, session: Session) -> laravel::Re
     } else {
         db::table("tags")
             .filter(col("id").is_in(tag_ids))
+            .order_by(col("name").asc())
             .get()
             .await?
     };

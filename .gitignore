@@ -3,3 +3,4 @@
 /storage/app/*
 !/storage/app/.gitkeep
 /dist-zip
+*.snap.new
