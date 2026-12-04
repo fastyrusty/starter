@@ -32,6 +32,9 @@ the *Status in 0.2.0* column records how each one was checked.
 | `console.password()` needs a terminal; there is no "read a secret from stdin" for scripts | `admin:user` prompts when interactive, otherwise reads the first stdin line; passwords are never arguments | still present |
 | The test app's `refresh_database()` refuses to run unless `APP_ENV=testing` | Production-only behaviour (default password refused, seeding rules) is unit-tested as pure functions (`admin::auth::default_password_refused`, `strong_enough`) instead of feature tests | still present |
 | `db::table` has no row locking (`SELECT … FOR UPDATE`) | Checkout runs in `db::transaction` and decrements with `stock = stock - n WHERE stock >= n` (`decrement` + filter), checking the affected-row count | still present |
+| The route table lists middleware as type-name strings (`RouteInfo.middleware`), not values | `tests/route_guard.rs` matches name suffixes (`::RequireAdmin`, `::PreventRequestForgery`, `::Throttle`); a rename in the framework fails that test loudly rather than silently passing | found in the December 2026 checklist |
+| The framework registers `/_workflow/resume` (GET/POST) with no web middleware | Allow-listed in `tests/route_guard.rs` as a framework route (signed workflow URLs; the starter defines no workflows) | found in the December 2026 checklist |
+| `std::env::set_var` is `unsafe` in edition 2024 | The only `unsafe` in the starter, in `boot.rs` before any thread starts, `#[expect(unsafe_code)]`; workspace `unsafe_code = "deny"`, the crates `forbid` | language rule, not the framework |
 
 ## Not a gap anymore, but changed in 0.2.0
 
