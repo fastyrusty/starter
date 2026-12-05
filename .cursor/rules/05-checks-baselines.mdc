@@ -1,0 +1,60 @@
+---
+description: Zones, rule checks on by default, zero baseline for new code, baselines only shrink, every step ends green
+globs: **/package.json,rules/**,.ui8px/**,.github/workflows/**
+alwaysApply: false
+---
+
+# Rule 05. Checks, zones and baselines
+
+Source: `codegen-x/ui8kit:packages/tooling/rules` (`rules.ts`, `src/rules/zones.ts`, `src/rules/index.ts`,
+`src/style-zones.ts`), `rules/zones.json`, `rules/baselines`, `rules/style-baselines`, root `package.json`.
+
+## Zones
+
+Each package declares its zones in the `ui8kit` field of its `package.json`:
+
+```json
+"ui8kit": { "runtime": "svelte", "kit": ["src/lib"], "composition": ["src/blocks", "src/parts"], "blockRoot": ["src/blocks"] }
+```
+
+`runtime`: `svelte`, `react`, `vue`, `solid`, `templ`, `twig`, `jinja2`, `latte`. MiniJinja templates (`.html`) are
+derived 1:1 from the Jinja2 ones (codegen-x `packages/kit-compose/src/minijinja.ts`), so the `jinja2` zone covers them;
+ui8px 0.4+ lints their class attributes (Jinja expressions read). Go html/template (`htmltemplate`): the compositions
+and blocks are Go functions over `ui.<Part>` (codegen-x `packages/kit-compose/htmltemplate`), app views are `.html` /
+`.gohtml` / `.tmpl` parsed with `blocks.Funcs()`; `ui-gates source` reads `.go` (markup only in string literals, rule
+`trusted-conversion`: no `template.HTML(` outside `orgutils/`), ui8px 0.5+ lints `.gohtml` / `.tmpl` class attributes
+(Go template actions read). The kit zone is never scanned;
+the composition zone gets detectors `block-root`, `raw-html`, `dynamic-tag`, `raw-native-tag`, `reactive-aria`,
+`literal-text`. The catalog `rules/zones.json` is assembled from these fields and must not be stale.
+
+**Target policy:** checks are on by default for every component directory; opting a directory out is explicit, with
+a written reason. **Current state:** opt-in (a package without a `ui8kit` field is not scanned).
+
+## Zones by layer
+
+Target per layer (rule 00, three layers; decision `codegen-x/ui8kit:.project/adr/0001-three-layers-prototypes-layouts-apps.md` (commit `8fa0643`)):
+
+| Layer | Structural detectors (rules gate) | Style groups | 8+4 |
+| --- | --- | --- | --- |
+| Prototypes | every detector on the composition zone | `corners`, `shadows`, `hardcode` (recipe tests) | ui8px gate, `max: 0` |
+| Layouts | every detector, zero baseline | `corners`, `shadows`, `hardcode`, `spacing`, zero baseline | yes (ui8px through an extract, or the `spacing` group) |
+| Apps | every detector over the **whole** app source (`raw-native-tag` everywhere, screens included); only the kit list is excluded | `corners`, `shadows`, `hardcode`; **no `spacing`** | no |
+
+**Current state** (`codegen-x/ui8kit` at `8fa0643`): the style groups are one list for all four groups
+(`STYLE_PACKAGES` = `apps/magazine`, `apps/stock` in `packages/tooling/rules/src/style-zones.ts`), so `spacing` still
+scans the apps; app zones list directories (`apps/magazine/src/theme` is in no zone); no layouts package exists.
+
+## Baselines
+
+1. New code has a **zero baseline**. A new file has no recorded count, so any finding fails the gate.
+2. Baselines (`rules/baselines/<package>.json`, `rules/style-baselines/<package>.json`) exist only for legacy
+   code. A count above the recorded one fails; a count below asks to re-record (`rules:baseline`), so the list
+   only shrinks.
+3. Never run `rules:baseline` to absorb a new finding: fix the code. Re-record only after a count went down, or for
+   a new zone whose files are clean.
+4. The `ui8px` ratchet (`.ui8px/gate.json` `max`) is 0 for new projects and only goes down.
+
+## Done means green
+
+Every step ends with the project's verify / check, `codex:validate` (fixtures against `@ui8kit/contract`) and the
+tests green. Setup: skill `ui8kit-rule-checks`.

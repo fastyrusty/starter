@@ -8,7 +8,8 @@ description: Work on a FastyRusty site (Laravel Rust single binary with SQLite, 
 1. Read `AGENTS.md` in the repository root first. It lists the presets, the layout, the hard
    rules and the commands.
 2. Pick the matching recipe in `.cursor/skills/`: `add-resource`, `add-page`, `upgrade-laravel-rust`,
-   `add-content-type`, `add-field-type`, `add-component`, `build-test-lint`.
+   `add-content-type`, `add-field-type`, `add-component`, `build-test-lint`; for UI8Kit blocks and
+   checks the vendored contract skills `ui8kit-new-block`, `ui8kit-rule-checks`, `ui8kit-spacing-ui8px`.
 3. Per-preset details are in `docs/presets/<preset>.md`; storage contracts in
    `docs/contracts.md`; admin API in `docs/admin.md`.
 4. Before you finish run `make verify` (or `scripts/verify.sh`) and fix everything it reports.

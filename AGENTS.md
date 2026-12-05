@@ -2,6 +2,9 @@
 
 Read this whole file before you change anything. It is self-contained: every rule and command
 you need is here. `.cursor/rules/` and `.cursor/skills/` repeat parts of it in more detail.
+They also carry the UI8Kit contract v0.6.0 rules `00-ui8kit-core`…`05-checks-baselines` and the
+`ui8kit-*` skills, vendored unchanged (provenance in `.cursor/UI8KIT-CONTRACT.md`; starter
+deviations in `docs/ui8kit.md`).
 
 ## What this is
 
