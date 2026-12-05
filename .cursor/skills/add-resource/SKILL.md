@@ -7,28 +7,31 @@ description: Add an admin resource (a table with form, list, filters and actions
 
 Example: an `events` resource in the `corporate` preset.
 
-1. **Schema.** Create `database/sql/events.sql`:
-   ```sql
-   -- Preset: corporate. Events.
-   CREATE TABLE events (
-       id TEXT PRIMARY KEY,
-       title TEXT NOT NULL,
-       slug TEXT NOT NULL UNIQUE,
-       starts_on TEXT,
-       price_cents BIGINT,
-       status TEXT NOT NULL DEFAULT 'draft',
-       created_at TEXT NOT NULL,
-       updated_at TEXT NOT NULL
-   );
-   ```
-   and `database/migrations/2026_12_10_120000_create_events_table.rs` (timestamp later than existing files):
+1. **Schema.** Create `database/migrations/2026_12_10_120000_create_events_table.rs` (timestamp later
+   than existing files) with the schema builder, never raw SQL:
    ```rust
+   use admin::migrate::{id, timestamps};
    use laravel::db::AnyTransaction;
 
+   // Preset: corporate. Events.
    pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
-       admin::migrate::run_sql(tx, include_str!("../sql/events.sql")).await
+       tx.schema()
+           .create("events", |table| {
+               id(table);
+               table.text("title");
+               table.text("slug").unique();
+               table.text("starts_on").nullable();
+               table.big_integer("price_cents").nullable();
+               table.text("status").default("draft");
+               timestamps(table);
+           })
+           .await
    }
    ```
+   Keep the column conventions of `docs/contracts.md` (text ULID keys and ISO timestamps, `big_integer`
+   counters): not `ulid()`, `timestamps()`, `string()`. A foreign key is `table.text("x_id")` plus
+   `table.foreign(["x_id"]).references("t", ["id"]).cascade_on_delete()`. Add the table to the
+   expectations in `tests/schema.rs` (foreign keys, uniques) and run it on SQLite and PostgreSQL.
 2. **Typed input** in `src/presets/corporate.rs`:
    ```rust
    #[laravel::input]

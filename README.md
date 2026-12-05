@@ -60,7 +60,7 @@ cargo deny check  # advisories, licenses, sources (CI runs it; Dependabot is con
 Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
 More: [`docs/admin.md`](docs/admin.md), [`docs/contracts.md`](docs/contracts.md),
 [`docs/auth.md`](docs/auth.md), [`docs/presets/`](docs/presets/),
-[`docs/laravel-rust-gaps.md`](docs/laravel-rust-gaps.md).
+[`docs/laravel-rust-gaps.md`](docs/laravel-rust-gaps.md), [`docs/parity.md`](docs/parity.md) (the Go twin).
 
 ## Repository
 
@@ -69,7 +69,7 @@ src/            app: boot, routes, presets (one module each), shared site helper
 crates/ui/      UI kit on UI8Kit: MiniJinja components, Lucide icons, Tailwind v4 CSS, vanilla JS
 crates/ui8kit/  generated UI8Kit primitives (ui8kit_minijinja 3.6.1), never edited by hand
 crates/admin/   admin panel crate: resources, fields, tables, policies, content types, media
-database/       portable SQL schema, migrations, seeders
+database/       schema-builder migrations, seeders
 resources/views public templates per preset
 tests/          feature tests per preset
 deploy/         systemd, Caddy, backups, deploy guide

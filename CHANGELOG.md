@@ -10,6 +10,8 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- `tests/schema.rs`: pins column types, foreign-key delete actions and unique indexes produced by
+  the migrations; `docs/parity.md` (features the Rust and Go starters keep in common).
 - CHANGELOG, SECURITY, CONTRIBUTING, CODEOWNERS, `.editorconfig`, `.gitattributes`, `docs/RELEASING.md`.
 - Development-status notice in the README.
 - UI8Kit layer: generated `crates/ui8kit` (ui8kit_minijinja 3.6.1), Tailwind v4 CSS built from
@@ -22,6 +24,15 @@ any release may contain breaking changes.
 - Dark mode follows the system until toggled; the toggle sets `aria-pressed`.
 
 ### Changed
+- **Breaking:** all migrations (`database/migrations/*.rs` and `fasty-admin`'s) are rewritten on the
+  Laravel Rust schema builder (`tx.schema().create(..)`); `database/sql/*.sql`,
+  `crates/admin/database/sql/` and `admin::migrate::run_sql` / `statements` are removed (the
+  module now has the `id` and `timestamps` column helpers). The resulting schema is the same on
+  SQLite and PostgreSQL (same tables, columns, defaults, uniques, indexes and foreign keys);
+  only the names of the auto-generated unique indexes change (`*_key` / `sqlite_autoindex_*` →
+  `{table}_{column}_unique`) and SQLite now declares counters as `integer` instead of `bigint`.
+  Migration file names are unchanged, so an existing database keeps working. New migrations must
+  use the builder (`docs/contracts.md`, `AGENTS.md`).
 - Issues, wiki, discussions and projects are disabled; only private vulnerability reports are open.
 - The 17 `ui.*` macros are rebuilt on UI8Kit primitives with the same names and positional
   arguments; site and admin layouts and screens use token classes. Buttons and inputs are 40px

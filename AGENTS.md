@@ -65,8 +65,8 @@ src/presets/shop/checkout.rs  the shop's order rules (cart items, stock check, t
 src/presets/board.rs   shared drag-and-drop board types (crm, kanban)
 src/site.rs            render() with layout data, /c/{type} content pages
 src/data.rs            JSON row helpers: insert, find_by, text, int, move_to (+ pure reorder)
-database/sql/*.sql     portable schema (SQLite + PostgreSQL), one file per preset
-database/migrations/   one .rs per SQL file (run_sql); add new files, never edit shipped ones
+database/migrations/   schema builder migrations (one .rs per preset + site); add new files, never edit shipped ones
+crates/admin/src/migrate.rs   `id(table)` / `timestamps(table)` column conventions for migrations
 database/seeders/      db:seed: first admin + preset demo data (idempotent)
 resources/views/       site templates (`site::<dir>.<name>`), MiniJinja
 crates/ui/             UI kit on UI8Kit: views/components.html (ui.* macros), icons.html (Lucide),
@@ -91,15 +91,20 @@ deploy/                systemd unit, Caddyfile, env example, deploy README
 
 1. **Verify.** Run `make verify` and make it pass before you say you are done. Nothing runs it
    for you. If you changed pages or forms, also run `make smoke PRESET=<preset>`.
-2. **Schema changes** only through a new pair: `database/sql/<name>.sql` + a migration file
-   `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` calling `admin::migrate::run_sql`.
-   Never edit a shipped migration (the migrations directory is mounted once with
+2. **Schema changes** only through a new migration file
+   `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` written with the Laravel Rust schema builder
+   (`tx.schema().create("t", |table| { admin::migrate::id(table); ...; admin::migrate::timestamps(table); })`
+   or `.alter("t", ..)`); no raw SQL, no `.sql` files. Never edit a shipped migration (the
+   migrations directory is mounted once with
    `laravel::db::migrations!(fn migrations = "database/migrations");` at module level in
-   `src/app.rs`; the 0.1 expression form `migrations!("dir")` no longer compiles). SQL must be portable (SQLite + PostgreSQL): `TEXT` ids
-   (ULID, generated in Rust), `TEXT` ISO-8601 UTC timestamps (`2026-12-04T10:30:00Z`),
-   `BIGINT` integers, money as `BIGINT` minor units (`*_cents`), booleans as `BIGINT` 0/1,
-   JSON as `TEXT`. No `AUTOINCREMENT`, no SQLite-only functions, statements end with `;\n`.
-   Every table has `id TEXT PRIMARY KEY`, `created_at`, `updated_at`.
+   `src/app.rs`; the 0.1 expression form `migrations!("dir")` no longer compiles). The schema must
+   stay identical on SQLite and PostgreSQL: `text("id").primary()` ULID keys, `text` ISO-8601 UTC
+   timestamps (`2026-12-04T10:30:00Z`), `big_integer` integers, money as minor units (`*_cents`),
+   booleans as `big_integer` 0/1, JSON as `text`. Do not use `ulid()`, `timestamps()`, `id()`,
+   `string()` or `foreign_ulid()`: they change the column types the queries rely on. Foreign keys:
+   `text("x_id")` then `table.foreign(["x_id"]).references("t", ["id"]).cascade_on_delete()` (or
+   `.null_on_delete()`). Every table has `id`, `created_at`, `updated_at`. Keep the Go twin
+   `fastygo/laravel-starter` in step (`docs/parity.md`).
 3. **Saves go through typed input.** Every admin resource that users edit has a
    `#[laravel::input] #[validate(anyone)] #[derive(Serialize)]` struct registered with
    `.input::<T>()`; public forms call `request.validate::<T>().await?`. Field names in the
@@ -174,7 +179,7 @@ Answer each for every change before you finish; say in the commit message what y
 
 ## Recipes (details in `.cursor/skills/`)
 
-- **Add an admin resource:** table SQL + migration, typed input struct, then in the preset's
+- **Add an admin resource:** schema-builder migration, typed input struct, then in the preset's
   `panel()`: `Resource::table("name").icon(..).group(..).input::<T>().form(Form::new().fields([...])).columns(Table::new().column(...))`.
   Field kinds: text, email, url, textarea, markdown, number, money, select, relation,
   relation_many, boolean, date, datetime, image, file, slug, json, color.

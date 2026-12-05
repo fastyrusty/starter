@@ -181,3 +181,16 @@ jobs:
             psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS site_$p" -c "CREATE DATABASE site_$p"
             DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_$p" scripts/smoke.sh "$p"
           done
+      - name: SQLite and PostgreSQL schemas built by the migrations are equivalent
+        env:
+          DB_CONNECTION: postgres
+          PGHOST: 127.0.0.1
+          PGUSER: site
+          PGPASSWORD: site
+        run: |
+          psql -d postgres -c "DROP DATABASE IF EXISTS site_parity" -c "CREATE DATABASE site_parity"
+          data="$(mktemp -d)"
+          # SQLite: the same binary, default connection
+          DB_CONNECTION=sqlite target/debug/site migrate --force --data-dir "$data"
+          DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_parity" target/debug/site migrate --force --data-dir "$data"
+          python3 scripts/schema-parity.py "$data/database.sqlite" site_parity

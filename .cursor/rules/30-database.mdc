@@ -1,11 +1,12 @@
 ---
-description: Portable SQL migrations, ULIDs and ISO-8601 dates
+description: Schema-builder migrations, ULIDs and ISO-8601 dates
 globs: database/**,crates/admin/database/**,src/data.rs
 alwaysApply: false
 ---
 
-- New schema = new `database/sql/<name>.sql` + `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` with `admin::migrate::run_sql(tx, include_str!("../sql/<name>.sql")).await`. Never edit a shipped migration. Migrations are mounted once at module level: `laravel::db::migrations!(fn migrations = "database/migrations");` (`src/app.rs`, `crates/admin/src/panel.rs`); do not use the 0.1 form `migrations!("dir")` inside a function.
-- Portable SQL (SQLite and PostgreSQL): `id TEXT PRIMARY KEY` (ULID from `admin::util::new_id()`), `created_at TEXT NOT NULL`, `updated_at TEXT NOT NULL` (ISO-8601 UTC from `admin::util::now()`), `BIGINT` for integers, money and booleans, JSON as `TEXT`. No AUTOINCREMENT, no SQLite-only functions or types. One statement per `;` + newline; `--` comments on their own line.
+- New schema = a new `database/migrations/YYYY_MM_DD_HHMMSS_<name>.rs` written with the Laravel Rust schema builder: `tx.schema().create("t", |table| { admin::migrate::id(table); ...; admin::migrate::timestamps(table); }).await` or `.alter("t", |table| ..)`. No `.sql` files and no raw DDL (a genuine builder gap is a documented exception in `docs/contracts.md`). Never edit a shipped migration. Migrations are mounted once at module level: `laravel::db::migrations!(fn migrations = "database/migrations");` (`src/app.rs`, `crates/admin/src/panel.rs`); do not use the 0.1 form `migrations!("dir")` inside a function.
+- The schema must be identical on SQLite and PostgreSQL: `text("id").primary()` (ULID from `admin::util::new_id()`), `text("created_at")` / `text("updated_at")` (ISO-8601 UTC from `admin::util::now()`) via `admin::migrate::{id, timestamps}`, `big_integer` for integers, money and booleans, JSON as `text(..).default("[]")`. Never `ulid()`, `foreign_ulid()`, `timestamp()`, `timestamps()`, `id()` or `string()`: they change the column types the queries bind. Foreign keys: `table.text("x_id")` then `table.foreign(["x_id"]).references("t", ["id"]).cascade_on_delete()` / `.null_on_delete()`. No SQLite-only functions or types in queries.
+- After a schema change run `cargo nextest run -E 'binary(schema)'` (update the expectations in `tests/schema.rs`) and the PostgreSQL smoke (`docs/contracts.md`). The Go twin `fastygo/laravel-starter` uses the same builder idea: keep both starters' schemas in step (`docs/parity.md`).
 - Queries use the builder: `let rows: Vec<Row> = db::table("posts").filter(col("status").eq("published")).order_by(col("published_at").desc()).get().await?;`; rows decode to JSON with `admin::Row`. Use `crate::data::insert(table, json!({..}))` to insert with id and timestamps.
 - Seeders (`src/presets/<p>.rs::seed`) must be idempotent: return early when the preset's main table has rows.
 - The SQLite file lives in `$APP_DATA_DIR/database.sqlite` (WAL). Back it up with `sqlite3 db ".backup file"`.

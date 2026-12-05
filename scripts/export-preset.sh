@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Export a single-preset project (what BuildY hands to a user): copies the tracked files,
-# removes the other presets' code, views, SQL, migrations and docs, and makes the chosen
+# removes the other presets' code, views, migrations and docs, and makes the chosen
 # preset the default. Optionally zips the result.
 #
 #   scripts/export-preset.sh blog /tmp/my-blog          # directory
@@ -24,7 +24,7 @@ rm -f "$DEST/.cursor/hooks.json" "$DEST/.cursor/sandbox.json" "$DEST/.cursor/mcp
 
 for other in "${ALL[@]}"; do
   [[ "$other" == "$PRESET" ]] && continue
-  rm -rf "$DEST/src/presets/$other.rs" "$DEST/src/presets/$other" "$DEST/database/sql/$other.sql" "$DEST/docs/presets/$other.md"
+  rm -rf "$DEST/src/presets/$other.rs" "$DEST/src/presets/$other" "$DEST/docs/presets/$other.md"
   rm -f "$DEST"/database/migrations/*_create_"$other"_tables.rs "$DEST"/tests/snapshots/"$other"_*.snap
   case "$other" in
     corporate|blog|shop) rm -rf "$DEST/resources/views/$other" ;;

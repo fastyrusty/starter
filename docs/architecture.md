@@ -23,7 +23,7 @@ Production with systemd runs migrations as a separate `ExecStartPre` step and se
 
 | Piece | What | Where |
 |---|---|---|
-| Migrations | `laravel::db::migrations!` over `database/migrations/*.rs`, each runs one portable `.sql` | `database/` |
+| Migrations | `laravel::db::migrations!` over `database/migrations/*.rs`, each creates tables with the schema builder (no raw SQL) | `database/` |
 | Providers | `ui::UiServiceProvider` (views `ui::`, `markdown`/`money` filters, `/vendor/ui/` assets); `admin::AdminPanel` (panel built by `presets::panel`) | `crates/ui`, `crates/admin` |
 | Views | namespace `site` → `resources/views/` (embedded) | `resources/views/` |
 | Middleware | trusted proxies from `TRUSTED_PROXIES`; Laravel's web stack: cookies, session, CSRF (`PreventRequestForgery`) | framework |
@@ -53,7 +53,7 @@ Admin requests go the same way through `crates/admin/src/http.rs` (`/admin/...`,
 | I want to… | Touch | Check with |
 |---|---|---|
 | a public page | handler + route in `src/presets/<p>.rs`, template in `resources/views/<p>/` | `tests/presets.rs`, `make snapshots` |
-| an admin resource | SQL + migration pair, input struct, `panel()` in the preset | `tests/presets.rs` |
+| an admin resource | builder migration, input struct, `panel()` in the preset | `tests/presets.rs` |
 | who may do what | policies in `crates/admin/src/auth.rs` | `tests/permissions.rs` (matrix), `tests/route_guard.rs` |
 | order rules | `src/presets/shop/checkout.rs` only | property tests in that file |
 | a UI component | macro in `crates/ui/views/components.html` on UI8Kit primitives, token classes, `make css` | `crates/ui/src/render_tests.rs`, snapshots, `make ui8px` |

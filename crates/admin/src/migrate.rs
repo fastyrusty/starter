@@ -1,40 +1,19 @@
-//! Run a plain `.sql` file (statements separated by `;` at line ends) inside a migration.
-//! Keeps schema in portable SQL that works on SQLite and PostgreSQL alike.
+//! Column conventions for migrations written with the Laravel Rust schema builder.
+//!
+//! Every table keeps the portable layout the admin panel and the presets read: a ULID `TEXT`
+//! primary key and ISO-8601 UTC `TEXT` timestamps (see `docs/contracts.md`). The builder turns
+//! these into the right DDL on SQLite and PostgreSQL, so migrations contain no raw SQL.
 
-use laravel::db::AnyTransaction;
-use laravel::db::sqlx::AssertSqlSafe;
+use laravel::db::schema::Blueprint;
 
-/// Run every statement of `sql` in the migration's transaction.
-pub async fn run_sql(tx: &mut AnyTransaction<'_>, sql: &str) -> laravel::Result<()> {
-    for statement in statements(sql) {
-        // The SQL comes from migration files compiled into the binary, never from input.
-        tx.query(AssertSqlSafe(statement)).statement().await?;
-    }
-    Ok(())
+/// The `id` column: a ULID as `TEXT PRIMARY KEY` (generate values with [`crate::util::new_id`]).
+pub fn id(table: &mut Blueprint) {
+    table.text("id").primary();
 }
 
-/// Split SQL into statements on `;` at line ends, dropping `--` comment lines.
-pub fn statements(sql: &str) -> Vec<String> {
-    let without_comments: String = sql
-        .lines()
-        .filter(|line| !line.trim_start().starts_with("--"))
-        .collect::<Vec<_>>()
-        .join("\n");
-    without_comments
-        .split(";\n")
-        .map(|s| s.trim().trim_end_matches(';').trim().to_owned())
-        .filter(|s| !s.is_empty())
-        .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn splits_statements() {
-        let s = super::statements("-- c\nCREATE TABLE a (id TEXT);\nCREATE INDEX i ON a (id);\n");
-        assert_eq!(
-            s,
-            vec!["CREATE TABLE a (id TEXT)", "CREATE INDEX i ON a (id)"]
-        );
-    }
+/// The `created_at` and `updated_at` columns: `TEXT NOT NULL`, ISO-8601 UTC from
+/// [`crate::util::now`].
+pub fn timestamps(table: &mut Blueprint) {
+    table.text("created_at");
+    table.text("updated_at");
 }
