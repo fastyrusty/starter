@@ -45,8 +45,14 @@
       if (!tpl || !list) return;
       var index = list.children.length;
       while (list.querySelector('[data-index="' + index + '"]')) index++;
-      var html = tpl.innerHTML.replace(/__INDEX__/g, String(index));
-      list.insertAdjacentHTML("beforeend", html);
+      // Clone the server-rendered row (no HTML strings) and put the index into its attributes.
+      var row = tpl.content.cloneNode(true);
+      row.querySelectorAll("*").forEach(function (el) {
+        Array.prototype.forEach.call(el.attributes, function (attr) {
+          if (attr.value.indexOf("__INDEX__") !== -1) el.setAttribute(attr.name, attr.value.replace(/__INDEX__/g, String(index)));
+        });
+      });
+      list.appendChild(row);
       return;
     }
     var remove = e.target.closest && e.target.closest("[data-repeat-remove]");
