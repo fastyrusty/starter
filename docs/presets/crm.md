@@ -3,7 +3,7 @@
 Companies, contacts and deals with a drag-and-drop pipeline.
 
 Run: `make dev PRESET=crm` · code: `src/presets/crm.rs` (+ `board.rs`) · views:
-`resources/views/app/` · schema: `database/sql/crm.sql`.
+`resources/views/app/` · schema: `database/migrations/2026_12_04_000002_create_crm_tables.rs`.
 
 ## Pages
 

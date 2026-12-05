@@ -3,7 +3,7 @@
 A task manager: boards, columns and tasks, with drag and drop between columns.
 
 Run: `make dev PRESET=kanban` · code: `src/presets/kanban.rs` (+ `board.rs`) · views:
-`resources/views/app/` · schema: `database/sql/kanban.sql`.
+`resources/views/app/` · schema: `database/migrations/2026_12_04_000003_create_kanban_tables.rs`.
 
 ## Pages
 

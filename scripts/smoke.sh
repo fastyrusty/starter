@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke-test one preset end to end with curl: start the binary on a fresh data dir, wait for
-# /healthz, fetch the public pages, sign in to /admin, create a record, and use a public form.
+# /healthz, fetch the public pages and /ui8kit, sign in to /admin, create a record, and use a public form.
 #
 #   scripts/smoke.sh corporate            # uses target/debug/site
 #   BIN=target/release/site scripts/smoke.sh shop 18805
@@ -50,6 +50,7 @@ post() { # post <path> <expected-redirect-substring> key=value...
 }
 
 check 200 /healthz
+check 200 /ui8kit 'data-ui8kit="theme-toggle"'
 case "$PRESET" in
   corporate) PAGES=(/ /services /services/web-design /cases /cases/northwind-relaunch /team /contact /p/about) ;;
   blog) PAGES=(/ /posts/one-binary /categories /categories/engineering /tags/rust) ;;

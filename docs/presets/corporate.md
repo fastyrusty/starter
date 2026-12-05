@@ -4,7 +4,7 @@ A studio or company site: services, case studies, team, free-form pages and a co
 whose messages land in the admin as leads.
 
 Run: `make dev PRESET=corporate` · code: `src/presets/corporate.rs` · views:
-`resources/views/corporate/` · schema: `database/sql/corporate.sql`.
+`resources/views/corporate/` · schema: `database/migrations/2026_12_04_000005_create_corporate_tables.rs`.
 
 ## Public pages
 

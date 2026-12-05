@@ -4,7 +4,7 @@ A small catalog with a session cart and a checkout that creates an order. There 
 payment step: orders arrive with status `new` and the shop owner follows up.
 
 Run: `make dev PRESET=shop` · code: `src/presets/shop.rs` · views: `resources/views/shop/` ·
-schema: `database/sql/shop.sql`.
+schema: `database/migrations/2026_12_04_000006_create_shop_tables.rs`.
 
 ## Public pages
 

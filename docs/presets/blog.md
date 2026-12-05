@@ -3,7 +3,7 @@
 Posts in Markdown with categories, tags and moderated comments.
 
 Run: `make dev PRESET=blog` · code: `src/presets/blog.rs` · views: `resources/views/blog/` ·
-schema: `database/sql/blog.sql`.
+schema: `database/migrations/2026_12_04_000004_create_blog_tables.rs`.
 
 ## Public pages
 

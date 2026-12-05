@@ -119,7 +119,7 @@ jobs:
           for _ in $(seq 1 150); do curl -fsS http://localhost:18700/healthz >/dev/null 2>&1 && break; sleep 0.2; done
           code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:18700$1"; }
           fail=0
-          for want in "200 /healthz" "200 /" "200 /services" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
+          for want in "200 /healthz" "200 /" "200 /services" "200 /ui8kit" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
             got="$(code "${want#* }")"
             if [[ "$got" == "${want%% *}" ]]; then echo "ok   $want"; else echo "FAIL $want -> $got"; fail=1; fi
           done
