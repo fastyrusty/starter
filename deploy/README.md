@@ -25,7 +25,32 @@ internet ── Caddy :443 ── site 127.0.0.1:8000 ── /var/lib/site
   one, production creates the admin with a random password in
   `$APP_DATA_DIR/initial-admin-password` (mode 0600, never logged). The default `password`
   never signs in when `APP_ENV=production`. Manage accounts with `site admin:user`.
-- Back up the data directory off the host (section 5). Test a restore.
+- Back up the data directory off the host (section 5), and the PostgreSQL database if you use
+  one. Test a restore.
+
+## Database: SQLite (default) or PostgreSQL
+
+SQLite needs nothing: the file lives in the data directory. PostgreSQL is opt-in: build the
+binary with the postgres features, create a database and a user, then set two variables in
+`/etc/site/site.env`:
+
+```sh
+cargo build --locked --release --features laravel-rust/database-postgres,fasty-admin/postgres
+sudo -u postgres createuser site --pwprompt
+sudo -u postgres createdb site --owner site
+```
+
+```ini
+DB_CONNECTION=postgres
+DATABASE_URL=postgres://site:PASSWORD@127.0.0.1:5432/site?sslmode=disable
+```
+
+The default build has no PostgreSQL driver (Cargo features `database-postgres`,
+`fasty-admin/postgres`). Percent-encode odd characters in the password (`p@ss` becomes
+`p%40ss`); use `?sslmode=require` for a remote server. Migrations and seeds run on start exactly
+as on SQLite. Uploads, `app.key` and `initial-admin-password` still live in the data directory.
+Moving an existing site from SQLite to PostgreSQL is not automated: start the new database empty
+and re-enter the content.
 
 ## 1. Build
 
@@ -94,6 +119,8 @@ make verify && make release
 # Online copy of the live database (WAL mode): never `cp` the file while the site runs.
 sudo -u site sqlite3 /var/lib/site/database.sqlite ".backup '/var/lib/site/database.pre-deploy.sqlite'"
 # or, same result: sudo -u site sqlite3 /var/lib/site/database.sqlite "VACUUM INTO '/var/lib/site/database.pre-deploy.sqlite'"
+# PostgreSQL instead (DATABASE_URL from /etc/site/site.env):
+#   pg_dump --format=custom --file /var/lib/site/database.pre-deploy.dump "$DATABASE_URL"
 sudo install -m 0755 target/release/site /usr/local/bin/site
 sudo systemctl restart site          # migrations run on start
 curl -fsS https://example.com/healthz
@@ -114,9 +141,19 @@ restic -r s3:https://s3.example.com/site backup /var/backups/site
 restic -r s3:https://s3.example.com/site forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
 ```
 
+PostgreSQL: the same script dumps the database with `pg_dump --format=custom` when
+`DATABASE_URL` is a `postgres://` URL in its environment (it needs the PostgreSQL client tools,
+not `sqlite3`):
+
+```sh
+sudo -u site env DATABASE_URL='postgres://site:PASSWORD@127.0.0.1:5432/site' deploy/backup.sh /var/lib/site /var/backups/site
+# restore into an empty database, with the service stopped:
+pg_restore --no-owner --dbname "postgres://site:PASSWORD@127.0.0.1:5432/site" /var/backups/site/database-<stamp>.dump
+```
+
 Back up `app.key` too: it encrypts session cookies; losing it signs everybody out (no data loss).
 Schedule the backup with a systemd timer or cron. Restore = stop the service, put
-`database.sqlite` and `media/` back, start the service.
+`database.sqlite` (or restore the dump) and `media/` back, start the service.
 
 ## 6. Incus container
 
