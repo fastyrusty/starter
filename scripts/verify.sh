@@ -8,4 +8,5 @@ cargo fmt "${OURS[@]}" -- --check
 cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps -- -D warnings
 cargo test --locked --workspace --exclude ui8kit_minijinja
 cargo build --locked
+scripts/css.sh --check
 echo "verify: OK"

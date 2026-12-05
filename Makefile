@@ -6,10 +6,10 @@ JOBS   ?=
 SMOKE_PORT ?= 18700
 J      := $(if $(JOBS),-j $(JOBS),)
 
-.PHONY: help dev run build release check test test-preset snapshots coverage lint fmt fmt-check clippy verify smoke smoke-all export clean-data css ui8px
+.PHONY: help dev build release check test test-preset snapshots coverage lint fmt fmt-check clippy verify smoke smoke-all export clean-data css css-check ui8px
 
 help: ## Show targets
-	@awk -F':.*## ' '/^[a-z-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-z0-9-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 dev: ## Dev server on 127.0.0.1:$(PORT) for $(PRESET) (/healthz answers when ready)
 	$(CARGO) run $(J) --locked -- dev --preset $(PRESET) --port $(PORT)
@@ -50,12 +50,15 @@ clippy:
 css: ## Rebuild crates/ui/assets/ui8kit.css (standalone Tailwind v4, pinned) after class changes
 	scripts/css.sh
 
+css-check: ## Fail if the committed CSS is stale (what CI checks)
+	scripts/css.sh --check
+
 ui8px: ## 8+4 gate (ui8px 0.4, max 0) on the kit macros, /ui8kit and crates/ui8kit
 	scripts/ui8px.sh
 
 lint: fmt-check clippy ## fmt --check + clippy -D warnings
 
-verify: fmt-check clippy test build ## fmt + clippy + test + build: must pass before you finish
+verify: fmt-check clippy test build css-check ## fmt + clippy + test + build + CSS fresh: must pass before you finish
 	@echo "verify: OK"
 
 smoke: build ## curl end-to-end check of one preset: make smoke PRESET=shop
