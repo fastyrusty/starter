@@ -14,7 +14,7 @@
     <p class="sr-only" aria-live="polite" data-kanban-status></p>
     {% for column in columns %}
       <section class="kanban__col" aria-label="{{ column.name }}">
-        <header class="kanban__head"><h2 class="font-semibold">{{ column.name }}</h2><span class="{{ ui.badge_class('outline') }}" data-kanban-count>{{ column.cards|length }}</span></header>
+        <header class="kanban__head"><h2 class="font-semibold">{{ column.name }}</h2>{% set variant = 'outline' %}<span class="{{ ui.badge_class(variant) }}" data-kanban-count>{{ column.cards|length }}</span></header>
         <div class="kanban__list" data-kanban-list data-column="{{ column.id }}" data-column-name="{{ column.name }}">
           {% for card in column.cards %}
             <article class="kanban__card" draggable="true" data-kanban-card data-id="{{ card.id }}">

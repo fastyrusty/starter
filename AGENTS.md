@@ -34,7 +34,7 @@ make test                      # cargo test --locked --workspace (minus the gene
 make smoke PRESET=shop         # curl end-to-end check (starts the binary on a temp data dir)
 make release                   # target/release/site, single binary
 make css                       # rebuild crates/ui/assets/ui8kit.css after class changes (CI checks it)
-make ui8px                     # ui8px 0.4 lint of the kit layer, must be 0 violations (needs node)
+make ui8px                     # ui8px 0.5.0 lint of the kit layer and every view, must be 0 violations (needs node)
 scripts/verify.sh              # same as make verify, without make
 ```
 

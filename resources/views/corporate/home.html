@@ -16,7 +16,7 @@
 <section class="py-16 mx-auto w-full max-w-6xl px-4 md:px-8 space-y-6">
   <header class="flex items-end justify-between gap-4">
     <h2 class="text-2xl font-bold">Services</h2>
-    <a class="{{ ui.button_class('link') }}" href="/services">All services</a>
+    {% set variant = 'link' %}<a class="{{ ui.button_class(variant) }}" href="/services">All services</a>
   </header>
   <div class="grid gap-6 grid-cols-2 md:grid-cols-4">
     {% for service in services %}

@@ -53,7 +53,7 @@ css: ## Rebuild crates/ui/assets/ui8kit.css (standalone Tailwind v4, pinned) aft
 css-check: ## Fail if the committed CSS is stale (what CI checks)
 	scripts/css.sh --check
 
-ui8px: ## 8+4 gate (ui8px 0.4, max 0) on the kit macros, /ui8kit and crates/ui8kit
+ui8px: ## 8+4 gate (ui8px 0.5.0 @ 7e5eb9a, max 0) on the kit layer and every view
 	scripts/ui8px.sh
 
 lint: fmt-check clippy ## fmt --check + clippy -D warnings

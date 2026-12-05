@@ -48,7 +48,7 @@ jobs:
       - run: npx -y ui8kit@3.6.1 check
       # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
       - run: scripts/css.sh --check
-      # ui8px 0.4.0 built from its git tag; max 0 on the block layer.
+      # ui8px 0.5.0 built from commit 7e5eb9a (tag v0.5.0, checked); max 0 on the kit layer and every view.
       - run: scripts/ui8px.sh
 
   deny:

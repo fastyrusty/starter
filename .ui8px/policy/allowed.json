@@ -1,6 +1,6 @@
 {
   "extends": "ui8kit",
-  "why": "FastyRusty starter deltas: status color tokens (brand.css), hairline borders, a monospace code field",
+  "why": "FastyRusty starter deltas at the application level (allowed by the owner): status color tokens (brand.css), hairline borders, a monospace code field, scrollable tables (app-table in app.css), the kanban board classes (app.css), the admin sidebar grid, body text smoothing, uppercase eyebrows and the checkbox accent",
   "utilities": [
     "bg-success/15",
     "text-success-foreground",
@@ -13,6 +13,18 @@
     "border-t",
     "resize-y",
     "font-mono",
-    "cursor-pointer"
+    "cursor-pointer",
+    "overflow-x-auto",
+    "app-table",
+    "kanban",
+    "kanban__col",
+    "kanban__head",
+    "kanban__list",
+    "kanban__card",
+    "kanban__move",
+    "grid-cols-[256px_1fr]",
+    "antialiased",
+    "uppercase",
+    "accent-primary"
   ]
 }

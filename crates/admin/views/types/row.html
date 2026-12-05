@@ -10,6 +10,6 @@
   <div>{{ ui.label("Relation target", "fields-" ~ i ~ "-relation") }}<input class="{{ ui.input_class() }} font-mono" id="fields-{{ i }}-relation" name="fields[{{ i }}][relation]" value="{{ row.relation }}" placeholder="companies.name or type:authors.title">{{ ui.field_error("fields." ~ i ~ ".relation") }}</div>
   <div class="flex items-end justify-between gap-2">
     <label class="inline-flex items-center gap-2 text-sm"><input class="size-4 accent-primary" type="checkbox" name="fields[{{ i }}][required]" value="1"{% if row.required %} checked{% endif %}><span>Required</span></label>
-    <button class="{{ ui.button_class('ghost', 'sm') }}" type="button" data-repeat-remove>{{ icon("trash") }}Remove</button>
+    {% set variant = 'ghost' %}{% set size = 'sm' %}<button class="{{ ui.button_class(variant, size) }}" type="button" data-repeat-remove>{{ icon("trash") }}Remove</button>
   </div>
 </div>

@@ -7,9 +7,9 @@
     <p class="text-muted-foreground">{{ site.tagline }}</p>
   </header>
   <nav class="flex flex-wrap gap-2" aria-label="Categories">
-    <a class="{{ ui.button_class('outline' if selected else 'primary', 'sm') }}" href="/">All</a>
+    {% set size = 'sm' %}{% set variant = 'outline' if selected else 'primary' %}<a class="{{ ui.button_class(variant, size) }}" href="/">All</a>
     {% for category in categories %}
-      <a class="{{ ui.button_class('primary' if selected == category.slug else 'outline', 'sm') }}" href="/?category={{ category.slug }}">{{ category.name }}</a>
+      {% set variant = 'primary' if selected == category.slug else 'outline' %}<a class="{{ ui.button_class(variant, size) }}" href="/?category={{ category.slug }}">{{ category.name }}</a>
     {% endfor %}
   </nav>
   <div class="grid gap-6 grid-cols-2 md:grid-cols-4">

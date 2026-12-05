@@ -16,7 +16,7 @@
             <form method="post" action="/cart/update" class="flex gap-2 items-center">
               {{ csrf_field() }}<input type="hidden" name="product_id" value="{{ item.product.id }}">
               <label class="sr-only" for="q-{{ item.product.id }}">Quantity</label>
-              <input class="{{ ui.input_class('sm') }} w-20" id="q-{{ item.product.id }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99">
+              {% set size = 'sm' %}<input class="{{ ui.input_class(size) }} w-20" id="q-{{ item.product.id }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="99">
               {{ ui.button("Update", type="submit", variant="outline", size="sm") }}
             </form>
           </td>

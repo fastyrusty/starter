@@ -15,7 +15,7 @@ for MiniJinja. Three layers, as in the contract:
 npx ui8kit@3.6.1 check   # 393 items, 425 files; CI runs this
 npx ui8kit@3.6.1 add ... # regenerate crates/ui8kit (see ui8kit.config.json / ui8kit.lock.json)
 make css                 # crates/ui/styles/*.css -> crates/ui/assets/ui8kit.css (Tailwind 4.3.5 standalone)
-make ui8px               # ui8px 0.4.0 (built from github.com/ui8kit/ui8px-cli) on the kit layer, max 0
+make ui8px               # ui8px 0.5.0 (built from github.com/ui8kit/ui8px-cli @ 7e5eb9a) on the kit and app views, max 0
 ```
 
 `crates/ui8kit` is a workspace member through the path dependency, so `fmt`, `clippy` and the
@@ -40,16 +40,18 @@ is committed and embedded; CI fails when it is stale (`scripts/css.sh --check`).
 
 ## ui8px
 
-`.ui8px/policy` is `ui8px init --preset ui8kit` plus a few allowed tokens (tinted status
-colours, `border-b`/`border-t`, `resize-y`, `font-mono`, `cursor-pointer`).
-`scripts/ui8px-extract.py` lifts class literals out of the macros (`{'Class': '...'}`, which
-ui8px 0.4 does not read) into `.ui8px/extract/`; `scripts/ui8px.sh` lints that and
-`crates/ui8kit`. Result: 0 violations.
+`.ui8px/policy` is `ui8px init --preset ui8kit` plus the app-level deltas in `allowed.json`
+(tinted status colours, `border-b`/`border-t`, `resize-y`, `font-mono`, `cursor-pointer`,
+`app-table`, `kanban*`, `overflow-x-auto`, `uppercase`, `accent-primary`, `antialiased`, the
+admin grid `grid-cols-[256px_1fr]`; the owner allows custom deviations at the application level).
+`scripts/ui8px-extract.py` lifts class literals out of the macros (`{'Class': '...'}`) into
+`.ui8px/extract/`; `scripts/ui8px.sh` builds ui8px 0.5.0 from the pinned commit `7e5eb9a` (it
+refuses another tree) and lints that, `crates/ui8kit`, and every view (`resources/views`,
+`crates/admin/views`, `crates/ui/views`). Result: 0 violations.
 
-App screens are not gated. Their report-only `UI8PX002` findings are allowed deviations:
-`app-table`, `kanban*`, `overflow-x-auto`, `uppercase`, `accent-primary`, `antialiased`,
-`lg:grid-cols-[256px_1fr]` (admin grid), plus variant names (`outline`, `sm`, ...) that the
-scanner reads from macro arguments.
+ui8px lints the string literals inside a class value (`{{ ui.button_class('outline') }}` would
+report `outline`), so a variant name is set first and passed as a variable:
+`{% set variant = 'outline' %}<a class="{{ ui.button_class(variant) }}">`.
 
 ## Raw HTML that stays
 
