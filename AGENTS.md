@@ -24,6 +24,15 @@ Every preset also has: `/admin` (panel), `/admin/types` (runtime content types),
 `/admin/media` (uploads), `/c/{type}` + `/c/{type}/{id}` (published content-type records),
 `/media/{file}`, `/healthz`.
 
+## Rust is the reference
+
+This starter is the reference for its Go twin [fastygo/laravel-starter](https://github.com/fastygo/laravel-starter).
+Every change lands here first and is mirrored in the Go starter in the same session, with the same
+names (paths, scripts, Makefile targets, env vars, docs, CI job names, snapshot pages, commit
+messages). `docs/parity.md` is identical in both repositories and is updated in the same commit
+as the change. A difference is allowed only when the language or the framework forces it, and
+then it gets a row with the reason in `docs/parity.md`. Never develop a feature in one starter alone.
+
 ## Commands
 
 ```sh

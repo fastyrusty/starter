@@ -10,6 +10,16 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- Rust is the reference for the Go twin: rule in `AGENTS.md`; `docs/parity.md` rewritten as one
+  file shared by both repositories (what is the same, and every difference with its reason).
+- `deploy/README.md` section "Database: SQLite (default) or PostgreSQL", `pg_dump` backups in
+  `deploy/backup.sh`, database lines in `deploy/site.env.example` (from the Go starter).
+- `public/favicon.ico`.
+- `scripts/css.sh` checks the pinned Tailwind 4.3.5 binary against its official SHA256
+  (`TAILWIND_SHA256` to override); `make css-check`, and `make verify` / `scripts/verify.sh` run it.
+- `theme.js` honours `?theme=dark|light` (links, headless screenshots).
+- UI8Kit contract v0.6.0 rules (`00-ui8kit-core`…`05-checks-baselines`) and `ui8kit-*` skills
+  vendored unchanged into `.cursor/` (`.cursor/UI8KIT-CONTRACT.md`).
 - `tests/schema.rs`: pins column types, foreign-key delete actions and unique indexes produced by
   the migrations; `docs/parity.md` (features the Rust and Go starters keep in common).
 - CHANGELOG, SECURITY, CONTRIBUTING, CODEOWNERS, `.editorconfig`, `.gitattributes`, `docs/RELEASING.md`.
@@ -24,6 +34,12 @@ any release may contain breaking changes.
 - Dark mode follows the system until toggled; the toggle sets `aria-pressed`.
 
 ### Changed
+- ui8px 0.5.0 built from commit `7e5eb9a` (SHA checked); the gate covers the kit layer and every
+  view (`resources/views`, `crates/admin/views`, `crates/ui/views`) at 0 violations; variant names
+  move into `{% set %}` before the class value; app-level policy deltas listed in `docs/ui8kit.md`.
+- Smoke test and the Windows CI job open `/ui8kit`; `scripts/css.sh --check` removes its temp file.
+- The content-type field repeater clones its `<template>` row instead of inserting HTML strings.
+- `docs/presets/*.md` point at the builder migrations instead of the removed `database/sql` files.
 - **Breaking:** all migrations (`database/migrations/*.rs` and `fasty-admin`'s) are rewritten on the
   Laravel Rust schema builder (`tx.schema().create(..)`); `database/sql/*.sql`,
   `crates/admin/database/sql/` and `admin::migrate::run_sql` / `statements` are removed (the
