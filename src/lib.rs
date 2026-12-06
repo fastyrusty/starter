@@ -17,4 +17,4 @@ pub mod site;
 pub mod testing;
 pub mod ui8kit;
 
-pub use app::{configure, create};
+pub use app::{configure, create, managed_site};

@@ -10,6 +10,12 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- BuildY managed-mode add-on `crates/managed` (`docs/managed.md`): on a PostgreSQL project with
+  `BUILDY_MANAGED=1` the site serves the read-only contract API under `/api/v1` (Codex v0.4.0:
+  manifest, entries, terms, taxonomies, comments, menus, settings, dictionary, openapi) and API
+  tokens (`managed:token-create|list|revoke`, SHA-256 hashes only; `entries:read` shows drafts).
+  Without the flag, or on SQLite, nothing is registered. `scripts/managed-smoke.sh` checks it in
+  the CI `postgres` job.
 - Rust is the reference for the Go twin: rule in `AGENTS.md`; `docs/parity.md` rewritten as one
   file shared by both repositories (what is the same, and every difference with its reason).
 - `deploy/README.md` section "Database: SQLite (default) or PostgreSQL", `pg_dump` backups in

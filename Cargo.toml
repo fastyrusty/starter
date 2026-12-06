@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/admin", "crates/ui"]
+members = [".", "crates/admin", "crates/managed", "crates/ui"]
 resolver = "3"
 
 [workspace.package]
@@ -53,6 +53,7 @@ path = "src/main.rs"
 [dependencies]
 laravel-rust = { workspace = true, features = ["minijinja", "database-sqlite"] }
 fasty-admin = { path = "crates/admin" }
+fasty-managed = { path = "crates/managed" }
 fasty-ui = { path = "crates/ui" }
 mimalloc = "0.1"
 getrandom = "0.3"

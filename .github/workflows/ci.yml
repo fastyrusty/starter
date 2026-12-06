@@ -27,7 +27,7 @@ jobs:
           tool: cargo-nextest
       # crates/ui8kit is generated (npx ui8kit add) and never edited: our fmt, lint and test
       # policy covers our three crates only (it is a workspace member as a path dependency).
-      - run: cargo fmt -p fastyrusty-starter -p fasty-admin -p fasty-ui -- --check
+      - run: cargo fmt -p fastyrusty-starter -p fasty-admin -p fasty-managed -p fasty-ui -- --check
       - run: cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps -- -D warnings
       # nextest runs each test in its own process, in parallel; doctests need cargo test.
       - run: cargo nextest run --locked --workspace --exclude ui8kit_minijinja
@@ -180,6 +180,14 @@ jobs:
           for p in crm kanban blog corporate shop; do
             psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS site_$p" -c "CREATE DATABASE site_$p"
             DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_$p" scripts/smoke.sh "$p"
+          done
+      - name: Managed-mode add-on (contract API and tokens) on PostgreSQL
+        env:
+          PGPASSWORD: site
+        run: |
+          for p in blog corporate; do
+            psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS managed_$p" -c "CREATE DATABASE managed_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/managed_$p" scripts/managed-smoke.sh "$p"
           done
       - name: SQLite and PostgreSQL schemas built by the migrations are equivalent
         env:

@@ -1,0 +1,23 @@
+[package]
+name = "fasty-managed"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "BuildY managed-mode add-on: the read-only contract API under /api/v1 and API tokens, on PostgreSQL only."
+
+[lints]
+workspace = true
+
+[lib]
+name = "managed"
+
+[dependencies]
+fasty-admin = { path = "../admin", default-features = false }
+laravel-rust = { workspace = true, features = ["database"] }
+serde.workspace = true
+serde_json.workspace = true
+getrandom = "0.3"
+sha2 = "0.11"

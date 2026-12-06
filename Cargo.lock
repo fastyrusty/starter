@@ -874,6 +874,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fasty-managed"
+version = "0.2.0"
+dependencies = [
+ "fasty-admin",
+ "getrandom 0.3.4",
+ "laravel-rust",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "fasty-ui"
 version = "0.2.0"
 dependencies = [
@@ -888,6 +900,7 @@ name = "fastyrusty-starter"
 version = "0.2.0"
 dependencies = [
  "fasty-admin",
+ "fasty-managed",
  "fasty-ui",
  "getrandom 0.3.4",
  "insta",

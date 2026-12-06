@@ -89,6 +89,8 @@ resources/ui8kit/      /ui8kit showcase page (registry blocks as JSON, src/ui8ki
 .ui8px/policy/         ui8px class policy (preset ui8kit + a few allowed tokens); `make ui8px`
 crates/admin/          admin panel: schema.rs (Field/Column/Table), resource.rs, http.rs, views/
                        (POST /admin/markdown/preview renders the editor's Preview tab)
+crates/managed/        BuildY managed-mode add-on: /api/v1 contract API + API tokens, registered only
+                       with BUILDY_MANAGED=1 on PostgreSQL (docs/managed.md, scripts/managed-smoke.sh)
 tests/presets.rs       feature tests per preset (#[laravel::test])
 tests/route_guard.rs   walks the route table: RequireAdmin, CSRF (419), Throttle on public writes
 tests/permissions.rs   role × action matrix over HTTP (the spec of the policies)
