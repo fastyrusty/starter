@@ -131,6 +131,29 @@ with urllib.request.urlopen(base + m["url"]) as res:
     expect("the upload is served at /media/<file>", res.status == 200 and res.read(4) == b"\x89PNG")
 c, g = call("GET", "/graph")
 expect("GET /graph has the entry and a route", c == 200 and any(n["id"] == eid for n in g["nodes"]) and any(n["id"] == "route:/" for n in g["nodes"]) and g["stats"]["nodes"] == len(g["nodes"]))
+def rpc(body, auth=True):
+    h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+    if auth:
+        h["Authorization"] = "Bearer " + tok
+    r = urllib.request.Request(base + "/mcp", data=json.dumps(body).encode(), method="POST", headers=h)
+    try:
+        with urllib.request.urlopen(r) as res:
+            return res.status, json.loads(res.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, None
+c, _ = rpc({"jsonrpc": "2.0", "id": 1, "method": "ping"}, auth=False)
+expect("anonymous /mcp is 401", c == 401)
+c, r = rpc({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+names = [t["name"] for t in r["result"]["tools"]] if c == 200 else []
+expect("/mcp tools/list follows the token scopes", "create_entry" in names and "get_graph" in names and "update_menu" not in names)
+c, r = rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "create_entry", "arguments": {"entry": {"kind": kind, "title": "Smoke MCP"}}}})
+sc = r["result"]["structuredContent"] if c == 200 else {}
+expect("/mcp create_entry", c == 200 and "isError" not in r["result"] and sc.get("status") == "draft" and sc.get("version") == 1)
+mid = sc.get("id", "")
+c, r = rpc({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_revisions", "arguments": {"entry_id": mid}}})
+expect("/mcp list_revisions via mcp", c == 200 and r["result"]["structuredContent"]["data"][0]["reason"] == "created via mcp")
+c, _ = call("DELETE", "/entries/" + mid)
+expect("DELETE the MCP entry 204", c == 204)
 c, _ = call("DELETE", "/entries/" + eid)
 expect("DELETE /entries/{id} 204", c == 204)
 c, r = call("GET", "/revisions?entry_id=" + eid)

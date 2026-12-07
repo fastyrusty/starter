@@ -712,3 +712,232 @@ async fn the_graph_links_routes_types_entries_terms_and_links(app: Application) 
         }
     }
 }
+
+// /mcp.
+
+#[cfg(feature = "blog")]
+async fn rpc(
+    app: &Application,
+    tok: Option<&str>,
+    body: serde_json::Value,
+) -> (u16, serde_json::Value) {
+    let mut req = app.post("/mcp").json(body);
+    if let Some(t) = tok {
+        req = req.token(t);
+    }
+    let res = req.await;
+    let status = res.status();
+    let text = res.text();
+    (
+        status.as_u16(),
+        serde_json::from_str(&text).unwrap_or(serde_json::Value::Null),
+    )
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn mcp_speaks_json_rpc_with_the_same_scopes_as_the_api(app: Application) {
+    use serde_json::json;
+    presets::seed(Preset::Blog).await.expect("seed");
+    // No token: 401; GET and DELETE: 405.
+    let (code, _) = rpc(
+        &app,
+        None,
+        json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+    )
+    .await;
+    assert_eq!(code, 401);
+    app.get("/mcp").await.assert_status(405);
+    app.delete("/mcp").await.assert_status(405);
+    let (code, _) = rpc(
+        &app,
+        Some("bty_nope"),
+        json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+    )
+    .await;
+    assert_eq!(code, 401);
+
+    let reader = token(&["entries:read"]).await;
+    let (_, init) = rpc(
+        &app,
+        Some(&reader),
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}}),
+    )
+    .await;
+    assert_eq!(init["result"]["protocolVersion"], "2025-03-26");
+    assert_eq!(init["result"]["serverInfo"]["name"], "buildy-site");
+    // Unknown versions get the newest.
+    let (_, init) = rpc(
+        &app,
+        Some(&reader),
+        json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "1999"}}),
+    )
+    .await;
+    assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
+
+    // tools/list shows only what the token's scopes allow.
+    let (_, list) = rpc(
+        &app,
+        Some(&reader),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+    )
+    .await;
+    let names: Vec<&str> = list["result"]["tools"]
+        .as_array()
+        .expect("tools")
+        .iter()
+        .map(|t| t["name"].as_str().expect("name"))
+        .collect();
+    assert!(names.contains(&"list_entries") && names.contains(&"list_media"));
+    assert!(!names.contains(&"create_entry") && !names.contains(&"get_graph"));
+    let all = token(managed::SCOPES).await;
+    let (_, list) = rpc(
+        &app,
+        Some(&all),
+        json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+    )
+    .await;
+    assert_eq!(
+        list["result"]["tools"].as_array().map(Vec::len),
+        Some(managed::tools().len())
+    );
+
+    // A write tool without its scope is a tool error, not a transport error.
+    let (code, res) = rpc(
+        &app,
+        Some(&reader),
+        json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+            "params": {"name": "create_entry", "arguments": {"entry": {"kind": "post", "title": "x"}}}}),
+    )
+    .await;
+    assert_eq!(code, 200);
+    assert_eq!(res["result"]["isError"], true);
+    assert_eq!(res["result"]["structuredContent"]["error"], "forbidden");
+
+    // Create, read, update, revisions, delete through tools.
+    let call = |id: i64, name: &str, args: serde_json::Value| json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": name, "arguments": args}});
+    let (_, created) = rpc(
+        &app,
+        Some(&all),
+        call(
+            4,
+            "create_entry",
+            json!({"entry": {"kind": "post", "title": "From MCP", "content": "hi"}}),
+        ),
+    )
+    .await;
+    assert_eq!(created["result"]["isError"], serde_json::Value::Null);
+    let e = &created["result"]["structuredContent"];
+    assert_eq!(e["status"], "draft");
+    assert_eq!(e["version"], 1);
+    let id = e["id"].as_str().expect("id").to_owned();
+    let (_, got) = rpc(&app, Some(&all), call(5, "get_entry", json!({"id": id}))).await;
+    assert_eq!(got["result"]["structuredContent"]["title"], "From MCP");
+    let (_, upd) = rpc(
+        &app,
+        Some(&all),
+        call(
+            6,
+            "update_entry",
+            json!({"id": id, "entry": {"status": "published"}}),
+        ),
+    )
+    .await;
+    assert_eq!(upd["result"]["structuredContent"]["version"], 2);
+    let (_, revs) = rpc(
+        &app,
+        Some(&all),
+        call(7, "list_revisions", json!({"entry_id": id})),
+    )
+    .await;
+    assert_eq!(revs["result"]["structuredContent"]["total"], 2);
+    assert_eq!(
+        revs["result"]["structuredContent"]["data"][1]["reason"],
+        "created via mcp"
+    );
+    let (_, bad) = rpc(
+        &app,
+        Some(&all),
+        call(
+            8,
+            "update_entry",
+            json!({"id": id, "entry": {"status": "weird"}}),
+        ),
+    )
+    .await;
+    assert_eq!(bad["result"]["isError"], true);
+    assert_eq!(bad["result"]["structuredContent"]["field"], "status");
+    let (_, missing) = rpc(
+        &app,
+        Some(&all),
+        call(9, "get_entry", json!({"id": "ghost"})),
+    )
+    .await;
+    assert_eq!(missing["result"]["structuredContent"]["error"], "not_found");
+    let (_, del) = rpc(
+        &app,
+        Some(&all),
+        call(10, "delete_entry", json!({"id": id})),
+    )
+    .await;
+    assert_eq!(del["result"]["structuredContent"]["deleted"], id.as_str());
+    let (_, graph) = rpc(&app, Some(&all), call(11, "get_graph", json!({}))).await;
+    assert!(graph["result"]["structuredContent"]["stats"]["nodes"].as_u64() > Some(1));
+    let (_, tax) = rpc(&app, Some(&all), call(12, "list_taxonomies", json!({}))).await;
+    assert_eq!(
+        tax["result"]["structuredContent"]["data"]
+            .as_array()
+            .map(Vec::len),
+        Some(2)
+    );
+
+    // Protocol errors, notifications and batches.
+    let (_, e) = rpc(
+        &app,
+        Some(&all),
+        json!({"jsonrpc": "2.0", "id": 20, "method": "nope"}),
+    )
+    .await;
+    assert_eq!(e["error"]["code"], -32601);
+    let (_, e) = rpc(&app, Some(&all), call(21, "no_such_tool", json!({}))).await;
+    assert_eq!(e["error"]["code"], -32602);
+    let (code, _) = rpc(
+        &app,
+        Some(&all),
+        json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+    )
+    .await;
+    assert_eq!(code, 202);
+    let (_, batch) = rpc(
+        &app,
+        Some(&all),
+        json!([{"jsonrpc": "2.0", "id": 1, "method": "ping"}, {"jsonrpc": "2.0", "method": "notifications/initialized"},
+               {"jsonrpc": "2.0", "id": 2, "method": "ping"}]),
+    )
+    .await;
+    assert_eq!(batch.as_array().map(Vec::len), Some(2));
+
+    // A page of another origin is refused.
+    let res = app
+        .post("/mcp")
+        .token(&all)
+        .header("origin", "https://evil.example")
+        .json(json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}))
+        .await;
+    res.assert_forbidden();
+}
+
+// An agent that sends no JSON content type (urllib does that) still gets its answer.
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn mcp_reads_a_body_without_a_json_content_type(app: Application) {
+    let t = token(&["entries:read"]).await;
+    let res = app
+        .post("/mcp")
+        .token(&t)
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body(r#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#)
+        .await;
+    res.assert_ok();
+    assert_eq!(res.json()["result"], serde_json::json!({}));
+}

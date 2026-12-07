@@ -20,7 +20,14 @@ stays on SQLite.
 
 The Go twin is `internal/managed` in fastygo/laravel-starter; both serve the same JSON. The Rust
 add-on covers the read API, tokens, writes with revisions, media upload and the site graph (below);
-`/mcp` is Go only for now (`docs/parity.md`).
+## `/mcp`
+
+`POST /mcp` speaks JSON-RPC 2.0 (MCP "streamable HTTP", JSON replies only, no sessions) with the
+same bearer tokens and scopes as `/api/v1`. It has 27 tools (entries, terms, comments, menu,
+settings, revisions, media, graph, taxonomies, dictionary); `tools/list` shows a token only the
+tools its scopes allow. A tool that fails answers `isError: true` with `structuredContent`
+(`error`, `field`, `message`; a strict-mode conflict carries the diff). Notifications get 202,
+batches work, `GET` and `DELETE` are 405, and a request from another origin is refused (403).
 
 ## The API
 

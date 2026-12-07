@@ -11,6 +11,7 @@ any release may contain breaking changes.
 
 ### Added
 
+- Managed mode, `/mcp`: `POST /mcp` JSON-RPC (initialize, ping, tools/list, tools/call, batches) with 27 tools over the same scopes as `/api/v1`; the REST reads moved into `reads.rs` so both share them.
 - Managed mode, media and graph: `POST /api/v1/media` (multipart or JSON base64; PNG, JPEG, WebP; 5 MB), `GET /api/v1/media`, `GET /api/v1/graph` (scope `graph:read`).
 
 - Managed mode, writes: `POST|PUT|PATCH|DELETE /api/v1/entries`, terms, comments, `PUT /menus/primary` and `/settings`, each save bumping `version` and keeping a revision (`GET /api/v1/revisions`), last-write-wins or strict (`BUILDY_STRICT_VERSIONS=1`, 409 with a diff). Second add-on migration (versions, `revisions`). `scripts/managed-smoke.sh` covers it on PostgreSQL.

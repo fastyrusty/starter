@@ -8,12 +8,17 @@ use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::adapter::{EntryFilter, PUBLIC, PUBLISHED, page_of};
-use crate::tokens::{self, Token, can};
+use crate::reads::Query;
+use crate::tokens::{self, Token};
 use crate::writes::{Actor, Problem as WriteProblem, Refused};
 use crate::{ManagedState, PREFIX};
 
 pub(crate) fn routes(route: &mut Router) {
+    route
+        .post(crate::MCP_PATH, mcp)
+        .middleware(LimitBody::bytes(crate::mcp::MAX_MCP_BODY));
+    route.get(crate::MCP_PATH, mcp_not_allowed);
+    route.delete(crate::MCP_PATH, mcp_not_allowed);
     route.prefix(PREFIX).group(|route| {
         route.get("/manifest", manifest);
         route.get("/openapi.json", openapi);
@@ -116,21 +121,7 @@ macro_rules! reader {
     };
 }
 
-/// A list request: filters and paging.
-#[derive(Default)]
-struct Query {
-    kind: String,
-    status: String,
-    locale: String,
-    visibility: String,
-    q: String,
-    taxonomy: String,
-    entry_id: String,
-    page: usize,
-    per_page: usize,
-}
-
-fn query_of(request: &Request) -> Query {
+pub(crate) fn query_of(request: &Request) -> Query {
     let mut q = Query::default();
     for (k, v) in admin::http::query_pairs(request) {
         match k.as_str() {
@@ -149,12 +140,6 @@ fn query_of(request: &Request) -> Query {
     q
 }
 
-impl ManagedState {
-    fn other_locale(&self, l: &str) -> bool {
-        !l.is_empty() && l != self.locale
-    }
-}
-
 pub async fn manifest(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let _ = reader!(request);
     ok(state.manifest().await?)
@@ -163,22 +148,7 @@ pub async fn manifest(state: Inject<ManagedState>, request: Request) -> laravel:
 pub async fn entries(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let tok = reader!(request);
     let q = query_of(&request);
-    let f = EntryFilter {
-        kind: q.kind.clone(),
-        q: q.q.clone(),
-        drafts: can(tok.as_ref(), "entries:read"),
-        status: q.status.clone(),
-        ..EntryFilter::default()
-    };
-    let hidden = state.other_locale(&q.locale)
-        || (!q.visibility.is_empty() && q.visibility != PUBLIC)
-        || (!f.drafts && !f.status.is_empty() && f.status != PUBLISHED);
-    let all = if hidden {
-        Vec::new()
-    } else {
-        state.entries_of(&f).await?
-    };
-    ok(page_of(q.page, q.per_page, &all))
+    ok(state.list_entries(tok.as_ref(), &q).await?)
 }
 
 pub async fn entry(
@@ -187,12 +157,7 @@ pub async fn entry(
     request: Request,
 ) -> laravel::Result<Response> {
     let tok = reader!(request);
-    let f = EntryFilter {
-        id,
-        drafts: can(tok.as_ref(), "entries:read"),
-        ..EntryFilter::default()
-    };
-    match state.entries_of(&f).await?.into_iter().next() {
+    match state.get_entry(tok.as_ref(), &id).await? {
         Some(e) => ok(e),
         None => Ok(not_found()),
     }
@@ -200,13 +165,7 @@ pub async fn entry(
 
 pub async fn terms(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let _ = reader!(request);
-    let q = query_of(&request);
-    let all = if state.other_locale(&q.locale) {
-        Vec::new()
-    } else {
-        state.terms_of(&q.taxonomy, "").await?
-    };
-    ok(page_of(q.page, q.per_page, &all))
+    ok(state.list_terms(&query_of(&request)).await?)
 }
 
 pub async fn term(
@@ -215,7 +174,7 @@ pub async fn term(
     request: Request,
 ) -> laravel::Result<Response> {
     let _ = reader!(request);
-    match state.terms_of("", &id).await?.into_iter().next() {
+    match state.get_term(&id).await? {
         Some(t) => ok(t),
         None => Ok(not_found()),
     }
@@ -231,20 +190,9 @@ pub async fn taxonomies(
 
 pub async fn comments(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let tok = reader!(request);
-    let q = query_of(&request);
-    let all = if state.other_locale(&q.locale) {
-        Vec::new()
-    } else {
-        state
-            .comments_of(
-                can(tok.as_ref(), "comments:read"),
-                &q.entry_id,
-                "",
-                &q.status,
-            )
-            .await?
-    };
-    ok(page_of(q.page, q.per_page, &all))
+    ok(state
+        .list_comments(tok.as_ref(), &query_of(&request))
+        .await?)
 }
 
 pub async fn comment(
@@ -253,12 +201,7 @@ pub async fn comment(
     request: Request,
 ) -> laravel::Result<Response> {
     let tok = reader!(request);
-    match state
-        .comments_of(can(tok.as_ref(), "comments:read"), "", &id, "")
-        .await?
-        .into_iter()
-        .next()
-    {
+    match state.get_comment(tok.as_ref(), &id).await? {
         Some(c) => ok(c),
         None => Ok(not_found()),
     }
@@ -291,11 +234,10 @@ pub async fn dictionary(
     request: Request,
 ) -> laravel::Result<Response> {
     let _ = reader!(request);
-    let locale = query_of(&request).locale;
-    if state.other_locale(&locale) {
-        return Ok(not_found());
+    match state.dictionary(&query_of(&request).locale) {
+        Some(d) => ok(d),
+        None => Ok(not_found()),
     }
-    ok(json!({"locale": state.locale, "messages": {}}))
 }
 
 /// `GET /tokens` (scope `tokens:write`): every token, no secrets.
@@ -734,4 +676,71 @@ pub async fn media_store(
     };
     let done = state.upload_media(&who, &data, &name, &alt).await?;
     Ok(state.written(done, |_| 0, 201))
+}
+
+// ---------------------------------------------------------------- /mcp
+
+async fn mcp_not_allowed() -> Response {
+    problem(
+        405,
+        "method_not_allowed",
+        "POST JSON-RPC messages to /mcp (no server-sent stream)",
+        "",
+    )
+    .with_header("allow", "POST")
+}
+
+/// A browser page of another origin (DNS rebinding) is refused: an `Origin` header, when sent,
+/// must be this host.
+fn same_origin(request: &Request) -> bool {
+    let Some(origin) = request.header("origin").map(str::trim) else {
+        return true;
+    };
+    let host = request.header("host").unwrap_or_default();
+    let authority = origin
+        .split_once("://")
+        .map_or("", |(_, rest)| rest.split('/').next().unwrap_or(""));
+    !authority.is_empty() && authority.eq_ignore_ascii_case(host)
+}
+
+fn rpc_error(code: i64, message: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": null, "error": {"code": code, "message": message}})
+}
+
+pub async fn mcp(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
+    if !same_origin(&request) {
+        return Ok(problem(
+            403,
+            "forbidden",
+            "cross-origin requests to /mcp are refused",
+            "",
+        ));
+    }
+    let tok = match token(&request).await? {
+        Ok(Some(t)) => t,
+        Ok(None) => return Ok(unauthorized()),
+        Err(response) => return Ok(response),
+    };
+    let Ok(message) = request.json::<Value>() else {
+        return Ok(Json(rpc_error(-32700, "parse error")).into_response());
+    };
+    match message {
+        Value::Array(batch) if !batch.is_empty() => {
+            let mut out = Vec::new();
+            for req in &batch {
+                if let Some(resp) = state.mcp_handle(&tok, req).await {
+                    out.push(resp);
+                }
+            }
+            if out.is_empty() {
+                return Ok(().into_response().with_status(202));
+            }
+            Ok(Json(out).into_response())
+        }
+        Value::Object(_) => match state.mcp_handle(&tok, &message).await {
+            Some(resp) => Ok(Json(resp).into_response()),
+            None => Ok(().into_response().with_status(202)),
+        },
+        _ => Ok(Json(rpc_error(-32700, "parse error")).into_response()),
+    }
 }
