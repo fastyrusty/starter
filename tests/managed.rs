@@ -30,9 +30,12 @@ async fn the_flag_alone_does_not_mount_the_api_on_sqlite(app: Application) {
 // The API itself, mounted on the in-memory SQLite test database with `for_tests` (the adapter
 // uses only portable queries; PostgreSQL is covered by scripts/managed-smoke.sh).
 
+#[cfg(any(feature = "blog", feature = "corporate"))]
 use app::presets::{self, Preset};
+#[cfg(feature = "blog")]
 use laravel::db::{self, values};
 
+#[cfg(any(feature = "blog", feature = "corporate"))]
 fn managed(preset: &str) -> Application {
     app::testing::preset(preset)
         .with_providers(|providers| {
@@ -43,14 +46,17 @@ fn managed(preset: &str) -> Application {
         .create()
 }
 
+#[cfg(feature = "blog")]
 fn blog() -> Application {
     managed("blog")
 }
 
+#[cfg(feature = "corporate")]
 fn corporate() -> Application {
     managed("corporate")
 }
 
+#[cfg(feature = "blog")]
 async fn draft(table: &str) {
     db::table(table)
         .insert(values! {
@@ -65,6 +71,7 @@ async fn draft(table: &str) {
         .expect("draft");
 }
 
+#[cfg(any(feature = "blog", feature = "corporate"))]
 async fn token(scopes: &[&str]) -> String {
     let scopes: Vec<String> = scopes.iter().map(|s| (*s).to_owned()).collect();
     let (secret, _) = managed::issue("test", &scopes, 1)
@@ -74,6 +81,7 @@ async fn token(scopes: &[&str]) -> String {
     secret
 }
 
+#[cfg(feature = "blog")]
 #[laravel::test(app = blog)]
 async fn blog_posts_are_entries_and_drafts_need_a_token(app: Application) {
     presets::seed(Preset::Blog).await.expect("seed");
@@ -130,6 +138,7 @@ async fn blog_posts_are_entries_and_drafts_need_a_token(app: Application) {
     assert_eq!(manifest["resources"][0]["record"]["id"], "post");
 }
 
+#[cfg(feature = "blog")]
 #[laravel::test(app = blog)]
 async fn tokens_are_checked_revoked_and_scoped(app: Application) {
     app.get("/api/v1/entries")
@@ -174,6 +183,7 @@ async fn tokens_are_checked_revoked_and_scoped(app: Application) {
         .assert_unauthorized();
 }
 
+#[cfg(feature = "corporate")]
 #[laravel::test(app = corporate)]
 async fn corporate_pages_services_cases_and_the_menu(app: Application) {
     presets::seed(Preset::Corporate).await.expect("seed");
@@ -201,6 +211,7 @@ async fn corporate_pages_services_cases_and_the_menu(app: Application) {
 
 // Writes (REST): entries, terms, comments, settings, the menu and the revisions every save keeps.
 
+#[cfg(feature = "blog")]
 fn strict_blog() -> Application {
     app::testing::preset("blog")
         .with_env("BUILDY_STRICT_VERSIONS", "1")
@@ -212,6 +223,7 @@ fn strict_blog() -> Application {
         .create()
 }
 
+#[cfg(any(feature = "blog", feature = "corporate"))]
 const WRITER: &[&str] = &[
     "entries:read",
     "entries:write",
@@ -223,6 +235,7 @@ const WRITER: &[&str] = &[
     "revisions:read",
 ];
 
+#[cfg(feature = "blog")]
 #[laravel::test(app = blog)]
 async fn entry_writes_bump_versions_and_keep_revisions(app: Application) {
     presets::seed(Preset::Blog).await.expect("seed");
@@ -372,6 +385,7 @@ async fn entry_writes_bump_versions_and_keep_revisions(app: Application) {
     assert_eq!(revs["data"][0]["reason"], "deleted via api");
 }
 
+#[cfg(feature = "blog")]
 #[laravel::test(app = blog)]
 async fn terms_comments_and_settings_are_writable(app: Application) {
     presets::seed(Preset::Blog).await.expect("seed");
@@ -448,6 +462,7 @@ async fn terms_comments_and_settings_are_writable(app: Application) {
     assert_eq!(s["description"], "A managed blog");
 }
 
+#[cfg(feature = "blog")]
 #[laravel::test(app = strict_blog)]
 async fn strict_mode_refuses_a_stale_version_with_the_diff(app: Application) {
     presets::seed(Preset::Blog).await.expect("seed");
@@ -490,6 +505,7 @@ async fn strict_mode_refuses_a_stale_version_with_the_diff(app: Application) {
         .assert_ok();
 }
 
+#[cfg(feature = "corporate")]
 #[laravel::test(app = corporate)]
 async fn the_primary_menu_and_page_order_are_writable(app: Application) {
     presets::seed(Preset::Corporate).await.expect("seed");
