@@ -15,9 +15,12 @@ use laravel::foundation::ServiceProvider;
 
 mod adapter;
 mod http;
+mod revisions;
 mod tokens;
+mod writes;
 
 pub use adapter::{Comment, Entry, Menu, MenuItem, Settings, Term};
+pub use revisions::Revision;
 pub use tokens::{AGENT_SCOPES, SCOPES, Token, issue, list, normalize_scopes, revoke};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -30,6 +33,9 @@ pub const ENV_MANAGED: &str = "BUILDY_MANAGED";
 pub const ENV_LOCALE: &str = "BUILDY_LOCALE";
 /// The locale when [`ENV_LOCALE`] is empty or not a BCP 47 tag.
 pub const DEFAULT_LOCALE: &str = "en";
+/// Turns on version checks on writes (`1`; 409 on a stale version, reserved for the Extended
+/// license). Off: last write wins and every save keeps a revision.
+pub const ENV_STRICT: &str = "BUILDY_STRICT_VERSIONS";
 /// The contract version the records follow.
 pub const CODEX_VERSION: &str = "0.4.0";
 
@@ -76,6 +82,7 @@ pub struct Site {
 struct Switch {
     on: bool,
     locale: String,
+    strict: bool,
 }
 
 /// The state the routes read: the site and its locale.
@@ -83,6 +90,7 @@ struct Switch {
 pub struct ManagedState {
     pub(crate) site: Arc<Site>,
     pub(crate) locale: String,
+    pub(crate) strict: bool,
 }
 
 /// The managed-mode service provider. `site` describes the running site from the final config.
@@ -114,9 +122,11 @@ impl ServiceProvider for ManagedServiceProvider {
         let managed = env.get::<String>(ENV_MANAGED);
         let url = env.get::<String>("DATABASE_URL");
         let lang = env.get::<String>(ENV_LOCALE);
+        let strict = env.get::<String>(ENV_STRICT);
         config.set(Switch {
             on: enabled(managed.as_deref(), url.as_deref()),
             locale: locale(lang.as_deref()),
+            strict: strict.as_deref().map(str::trim) == Some("1"),
         });
     }
 
@@ -129,6 +139,7 @@ impl ServiceProvider for ManagedServiceProvider {
         app.instance(ManagedState {
             site: Arc::new(site),
             locale: switch.locale,
+            strict: switch.strict,
         });
         app.migrations().add(migrations());
         app.commands()

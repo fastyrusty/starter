@@ -10,6 +10,8 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+
+- Managed mode, writes: `POST|PUT|PATCH|DELETE /api/v1/entries`, terms, comments, `PUT /menus/primary` and `/settings`, each save bumping `version` and keeping a revision (`GET /api/v1/revisions`), last-write-wins or strict (`BUILDY_STRICT_VERSIONS=1`, 409 with a diff). Second add-on migration (versions, `revisions`). `scripts/managed-smoke.sh` covers it on PostgreSQL.
 - BuildY managed-mode add-on `crates/managed` (`docs/managed.md`): on a PostgreSQL project with
   `BUILDY_MANAGED=1` the site serves the read-only contract API under `/api/v1` (Codex v0.4.0:
   manifest, entries, terms, taxonomies, comments, menus, settings, dictionary, openapi) and API

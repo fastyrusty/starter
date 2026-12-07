@@ -19,8 +19,8 @@ database never gets the `api_tokens` table. A default `cargo run -- dev`
 stays on SQLite.
 
 The Go twin is `internal/managed` in fastygo/laravel-starter; both serve the same JSON. The Rust
-add-on covers the read API and tokens; writes, revisions, media, the site graph and `/mcp` are Go
-only for now (`docs/parity.md`).
+add-on covers the read API, tokens, writes with revisions (below); media, the site graph and
+`/mcp` are Go only for now (`docs/parity.md`).
 
 ## The API
 
@@ -47,6 +47,31 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `GET /api/v1/menus`, `/menus/{id}` | yes | `primary` only |
 | `GET /api/v1/settings`, `/dictionary` | yes | |
 | `GET /api/v1/tokens` | no | scope `tokens:write`; never secrets or hashes |
+| `POST /api/v1/entries` | no | scope `entries:write`; body `{kind, title, ...}`; 201, a draft unless `status` is sent |
+| `PUT\|PATCH /api/v1/entries/{id}` | no | scope `entries:write`; only the fields sent change |
+| `DELETE /api/v1/entries/{id}` | no | scope `entries:write`; 204 |
+| `POST /api/v1/terms`, `PUT\|DELETE /terms/{id}` | no | scope `terms:write`; `taxonomy_id` `category` or `tag` (tags have no description) |
+| `PUT\|DELETE /api/v1/comments/{id}` | no | scope `comments:write`; `status` approved, hold or spam; `content` |
+| `PUT /api/v1/menus/primary` | no | scope `menus:write`; `{items: [{target: {kind: "page", id}}]}` sets `show_in_nav` and the order |
+| `PUT /api/v1/settings` | no | scope `settings:write`; the `description` (the title is `SITE_NAME`) |
+| `GET /api/v1/revisions`, `/revisions/{id}` | no | scope `revisions:read`; `entry_id` narrows; newest first |
+
+## Writes and revisions
+
+Every write answers the stored record with its new `version` (also as `ETag: W/"<n>"`) and
+`X-Buildy-Conflict-Policy`. Bodies hold only the fields to change; unknown fields, an unknown
+`kind`, a slug that is not `[a-z0-9-]`, a status the table does not store, a term that does not
+exist or a locale other than the site's are a `422` `{error: "invalid", field, message}` and
+change nothing. Slugs stay unique (`hello`, `hello-2`, ...). Dates are RFC 3339 UTC (`Z` or
+`+00:00`). `X-Buildy-Source: studio|agent` (else `api`) is recorded on the revision.
+
+The conflict policy is last-write-wins (the Regular license): any save updates the row, bumps
+`version` and appends a revision (`snapshot` after the save, or before a delete), so history is
+never lost. With `BUILDY_STRICT_VERSIONS=1` (Extended) a write that names a stale `version`
+(body or `If-Match`) is a `409` `{error: "conflict", details: {current_version, your_version,
+diff, current}}`. The `version` columns and the `revisions` table come from the add-on's second
+migration (only on a managed project). Saves made in the site's own `/admin` do not write a
+revision yet (the Go starter does); writes of runtime content types go through the admin.
 
 Lists answer `{"data": [...], "page", "per_page", "total"}`. Errors answer
 `{"error", "message"}`; a malformed, unknown, revoked or expired token is a 401 with

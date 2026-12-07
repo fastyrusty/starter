@@ -198,3 +198,358 @@ async fn corporate_pages_services_cases_and_the_menu(app: Application) {
     let openapi: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
     assert!(openapi["paths"]["/entries"].is_object());
 }
+
+// Writes (REST): entries, terms, comments, settings, the menu and the revisions every save keeps.
+
+fn strict_blog() -> Application {
+    app::testing::preset("blog")
+        .with_env("BUILDY_STRICT_VERSIONS", "1")
+        .with_providers(|providers| {
+            providers.add(managed::ManagedServiceProvider::for_tests(
+                app::managed_site,
+            ));
+        })
+        .create()
+}
+
+const WRITER: &[&str] = &[
+    "entries:read",
+    "entries:write",
+    "terms:write",
+    "comments:read",
+    "comments:write",
+    "settings:write",
+    "menus:write",
+    "revisions:read",
+];
+
+#[laravel::test(app = blog)]
+async fn entry_writes_bump_versions_and_keep_revisions(app: Application) {
+    presets::seed(Preset::Blog).await.expect("seed");
+    let secret = token(WRITER).await;
+    let reader = token(&["entries:read"]).await;
+
+    // No token: 401. A token without the scope: 403.
+    app.post("/api/v1/entries")
+        .json(serde_json::json!({"kind": "post", "title": "x"}))
+        .await
+        .assert_unauthorized();
+    app.post("/api/v1/entries")
+        .token(&reader)
+        .json(serde_json::json!({"kind": "post", "title": "x"}))
+        .await
+        .assert_forbidden();
+
+    // Create: a draft by default, slug from the title, version 1.
+    let created = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .header("x-buildy-source", "agent")
+        .json(serde_json::json!({"kind": "post", "title": "Hello Managed", "content": "  Body  "}))
+        .await;
+    created.assert_status(201);
+    let e: serde_json::Value = created.json();
+    let id = e["id"].as_str().expect("id").to_owned();
+    assert_eq!(e["status"], "draft");
+    assert_eq!(e["slug"], "hello-managed");
+    assert_eq!(e["version"], 1);
+    assert_eq!(e["content"], "Body");
+
+    // The same title again gets a free slug.
+    let again: serde_json::Value = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .json(serde_json::json!({"kind": "post", "title": "Hello Managed"}))
+        .await
+        .json();
+    assert_eq!(again["slug"], "hello-managed-2");
+
+    // Update: only the fields sent change; publishing sets published_at; the version bumps.
+    let updated = app
+        .put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .json(
+            serde_json::json!({"status": "published", "excerpt": "Short", "pinned": true,
+            "metadata": {"author": {"value": "Ann"}}}),
+        )
+        .await;
+    updated.assert_ok();
+    let e: serde_json::Value = updated.json();
+    assert_eq!(e["version"], 2);
+    assert_eq!(e["status"], "published");
+    assert_eq!(e["title"], "Hello Managed");
+    assert_eq!(e["pinned"], true);
+    assert_eq!(e["metadata"]["author"]["value"], "Ann");
+    assert!(!e["published_at"].as_str().unwrap_or("").is_empty());
+    // It is public now.
+    app.get(format!("/api/v1/entries/{id}")).await.assert_ok();
+
+    // Refusals change nothing.
+    for (body, field) in [
+        (serde_json::json!({"title": " "}), "title"),
+        (serde_json::json!({"slug": "Bad Slug"}), "slug"),
+        (serde_json::json!({"status": "weird"}), "status"),
+        (serde_json::json!({"nope": 1}), "nope"),
+        (serde_json::json!({"kind": "page"}), "kind"),
+        (
+            serde_json::json!({"terms": [{"taxonomy": "tag", "term_id": "missing"}]}),
+            "terms",
+        ),
+        (
+            serde_json::json!({"metadata": {"zzz": {"value": 1}}}),
+            "metadata.zzz",
+        ),
+    ] {
+        let res = app
+            .put(format!("/api/v1/entries/{id}"))
+            .token(&secret)
+            .json(body)
+            .await;
+        res.assert_status(422);
+        assert_eq!(res.json()["field"], field);
+    }
+    let still: serde_json::Value = app.get(format!("/api/v1/entries/{id}")).await.json();
+    assert_eq!(still["version"], 2);
+
+    // Terms on a post.
+    let tag: serde_json::Value = app
+        .post("/api/v1/terms")
+        .token(&secret)
+        .json(serde_json::json!({"taxonomy_id": "tag", "name": "Fresh Tag", "description": "dropped"}))
+        .await
+        .json();
+    let tag_id = tag["id"].as_str().expect("tag").to_owned();
+    assert_eq!(tag["slug"], "fresh-tag");
+    let tagged: serde_json::Value = app
+        .patch(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .json(serde_json::json!({"terms": [{"taxonomy": "tag", "term_id": tag_id}]}))
+        .await
+        .json();
+    assert_eq!(tagged["terms"][0]["term_id"], tag_id.as_str());
+    assert_eq!(tagged["version"], 3);
+
+    // Revisions: created, updated (x2), newest first, with the source in the reason.
+    let revs: serde_json::Value = app
+        .get(format!("/api/v1/revisions?entry_id={id}"))
+        .token(&secret)
+        .await
+        .json();
+    assert_eq!(revs["total"], 3);
+    assert_eq!(revs["data"][0]["version"], 3);
+    assert_eq!(revs["data"][2]["reason"], "created via agent");
+    assert_eq!(revs["data"][2]["snapshot"]["title"], "Hello Managed");
+    let rid = revs["data"][0]["id"].as_str().expect("revision id");
+    app.get(format!("/api/v1/revisions/{rid}"))
+        .token(&secret)
+        .await
+        .assert_ok();
+    app.get("/api/v1/revisions").await.assert_unauthorized();
+    app.get("/api/v1/revisions")
+        .token(&reader)
+        .await
+        .assert_forbidden();
+
+    // Delete: gone, the last snapshot stays.
+    app.delete(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .await
+        .assert_status(204);
+    app.get(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .await
+        .assert_not_found();
+    app.delete(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let revs: serde_json::Value = app
+        .get(format!("/api/v1/revisions?entry_id={id}"))
+        .token(&secret)
+        .await
+        .json();
+    assert_eq!(revs["total"], 4);
+    assert_eq!(revs["data"][0]["reason"], "deleted via api");
+}
+
+#[laravel::test(app = blog)]
+async fn terms_comments_and_settings_are_writable(app: Application) {
+    presets::seed(Preset::Blog).await.expect("seed");
+    let secret = token(WRITER).await;
+
+    let cat: serde_json::Value = app
+        .post("/api/v1/terms")
+        .token(&secret)
+        .json(serde_json::json!({"taxonomy_id": "category", "name": "Notes", "description": "Short notes"}))
+        .await
+        .json();
+    let cid = cat["id"].as_str().expect("id").to_owned();
+    assert_eq!(cat["description"], "Short notes");
+    let renamed: serde_json::Value = app
+        .put(format!("/api/v1/terms/{cid}"))
+        .token(&secret)
+        .json(serde_json::json!({"name": "Notes & Links"}))
+        .await
+        .json();
+    assert_eq!(renamed["version"], 2);
+    assert_eq!(renamed["slug"], cat["slug"]);
+    app.post("/api/v1/terms")
+        .token(&secret)
+        .json(serde_json::json!({"taxonomy_id": "nope", "name": "x"}))
+        .await
+        .assert_status(422);
+    app.delete(format!("/api/v1/terms/{cid}"))
+        .token(&secret)
+        .await
+        .assert_status(204);
+    app.get(format!("/api/v1/terms/{cid}"))
+        .await
+        .assert_not_found();
+
+    // Comments: moderate and edit.
+    let all: serde_json::Value = app.get("/api/v1/comments").token(&secret).await.json();
+    let comment = all["data"][0]["id"].as_str().expect("comment").to_owned();
+    let held: serde_json::Value = app
+        .put(format!("/api/v1/comments/{comment}"))
+        .token(&secret)
+        .json(serde_json::json!({"status": "hold"}))
+        .await
+        .json();
+    assert_eq!(held["status"], "hold");
+    assert_eq!(held["version"], 2);
+    let public: serde_json::Value = app.get("/api/v1/comments").await.json();
+    assert!(
+        public["data"]
+            .as_array()
+            .expect("data")
+            .iter()
+            .all(|c| c["id"] != comment.as_str())
+    );
+    app.put(format!("/api/v1/comments/{comment}"))
+        .token(&secret)
+        .json(serde_json::json!({"status": "bogus"}))
+        .await
+        .assert_status(422);
+
+    // Settings: the description; the title is the site name.
+    let s: serde_json::Value = app
+        .put("/api/v1/settings")
+        .token(&secret)
+        .json(serde_json::json!({"description": "A managed blog"}))
+        .await
+        .json();
+    assert_eq!(s["description"], "A managed blog");
+    app.put("/api/v1/settings")
+        .token(&secret)
+        .json(serde_json::json!({"title": "Other"}))
+        .await
+        .assert_status(422);
+    let s: serde_json::Value = app.get("/api/v1/settings").await.json();
+    assert_eq!(s["description"], "A managed blog");
+}
+
+#[laravel::test(app = strict_blog)]
+async fn strict_mode_refuses_a_stale_version_with_the_diff(app: Application) {
+    presets::seed(Preset::Blog).await.expect("seed");
+    let secret = token(WRITER).await;
+    let created = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .json(serde_json::json!({"kind": "post", "title": "Versioned"}))
+        .await;
+    created.assert_status(201);
+    assert_eq!(created.header("x-buildy-conflict-policy"), Some("strict"));
+    assert_eq!(created.header("etag"), Some("W/\"1\""));
+    let id = created.json()["id"].as_str().expect("id").to_owned();
+    app.put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .json(serde_json::json!({"version": 1, "title": "Second"}))
+        .await
+        .assert_ok();
+    let stale = app
+        .put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .json(serde_json::json!({"version": 1, "title": "Third"}))
+        .await;
+    stale.assert_status(409);
+    let body = stale.json();
+    assert_eq!(body["error"], "conflict");
+    assert_eq!(body["details"]["current_version"], 2);
+    assert_eq!(body["details"]["diff"]["title"]["current"], "Second");
+    app.put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .header("if-match", "W/\"1\"")
+        .json(serde_json::json!({"title": "Third"}))
+        .await
+        .assert_status(409);
+    app.put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .header("if-match", "2")
+        .json(serde_json::json!({"title": "Third"}))
+        .await
+        .assert_ok();
+}
+
+#[laravel::test(app = corporate)]
+async fn the_primary_menu_and_page_order_are_writable(app: Application) {
+    presets::seed(Preset::Corporate).await.expect("seed");
+    let secret = token(WRITER).await;
+    let pages: serde_json::Value = app
+        .get("/api/v1/entries?kind=page")
+        .token(&secret)
+        .await
+        .json();
+    let ids: Vec<String> = pages["data"]
+        .as_array()
+        .expect("pages")
+        .iter()
+        .map(|p| p["id"].as_str().expect("id").to_owned())
+        .collect();
+    assert!(ids.len() >= 2);
+    let items: Vec<serde_json::Value> = ids
+        .iter()
+        .rev()
+        .take(2)
+        .map(|id| serde_json::json!({"target": {"kind": "page", "id": id}}))
+        .collect();
+    let menu: serde_json::Value = app
+        .put("/api/v1/menus/primary")
+        .token(&secret)
+        .json(serde_json::json!({"items": items}))
+        .await
+        .json();
+    assert_eq!(menu["items"].as_array().map(Vec::len), Some(2));
+    assert_eq!(
+        menu["items"][0]["target"]["id"],
+        ids[ids.len() - 1].as_str()
+    );
+    app.put("/api/v1/menus/primary")
+        .token(&secret)
+        .json(serde_json::json!({"items": [{"target": {"kind": "page", "id": "ghost"}}]}))
+        .await
+        .assert_status(422);
+    app.put("/api/v1/menus/footer")
+        .token(&secret)
+        .json(serde_json::json!({"items": []}))
+        .await
+        .assert_not_found();
+
+    // A service: create with price and order.
+    let svc: serde_json::Value = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .json(serde_json::json!({"kind": "service", "title": "Audit", "status": "published", "excerpt": "We look",
+            "order": 9, "metadata": {"price_from_cents": {"value": 1500}, "icon": {"value": "eye"}}}))
+        .await
+        .json();
+    assert_eq!(svc["kind"], "service");
+    assert_eq!(svc["order"], 9);
+    assert_eq!(svc["metadata"]["price_from_cents"]["value"], 1500);
+    assert_eq!(svc["excerpt"], "We look");
+    // A blog-only kind is not writable on this site.
+    app.post("/api/v1/entries")
+        .token(&secret)
+        .json(serde_json::json!({"kind": "post", "title": "No"}))
+        .await
+        .assert_status(422);
+}

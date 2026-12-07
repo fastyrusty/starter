@@ -89,6 +89,42 @@ else
   echo "FAIL the secret is stored"; FAILED=1
 fi
 "$BIN" managed:token-list 2>>"$LOG" | grep -q '"smoke"' && echo "ok   managed:token-list" || { echo "FAIL managed:token-list"; FAILED=1; }
+# Writes: create, update, revisions, delete (REST) with a writer token; no secret is printed.
+WISSUED="$("$BIN" managed:token-create --name smoke-writer --scopes entries:read,entries:write,revisions:read --days 1 2>>"$LOG" | grep '^{')"
+WSECRET="$(python3 -c "import json,sys; print(json.loads(sys.argv[1])['token'])" "$WISSUED")"
+if BASE="$BASE" KIND="$KIND" WSECRET="$WSECRET" python3 - <<'PY'
+import json, os, sys, urllib.request, urllib.error
+base, kind, tok = os.environ["BASE"], os.environ["KIND"], os.environ["WSECRET"]
+def call(method, path, body=None, extra=None):
+    h = {"Authorization": "Bearer " + tok, "Content-Type": "application/json"}
+    h.update(extra or {})
+    r = urllib.request.Request(base + "/api/v1" + path, data=None if body is None else json.dumps(body).encode(), method=method, headers=h)
+    try:
+        with urllib.request.urlopen(r) as res:
+            raw = res.read()
+            return res.status, (json.loads(raw) if raw else None)
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        return e.code, (json.loads(raw) if raw else None)
+def expect(label, ok):
+    print(("ok   " if ok else "FAIL ") + label)
+    if not ok:
+        sys.exit(1)
+c, e = call("POST", "/entries", {"kind": kind, "title": "Smoke write", "content": "hello"}, {"X-Buildy-Source": "agent"})
+expect("POST /entries 201 draft v1", c == 201 and e["status"] == "draft" and e["version"] == 1 and e["slug"] == "smoke-write")
+eid = e["id"]
+c, e = call("PUT", "/entries/" + eid, {"status": "published", "title": "Smoke write 2"})
+expect("PUT /entries/{id} v2 published", c == 200 and e["version"] == 2 and e["status"] == "published")
+c, _ = call("PUT", "/entries/" + eid, {"status": "weird"})
+expect("PUT invalid status 422", c == 422)
+c, r = call("GET", "/revisions?entry_id=" + eid)
+expect("GET /revisions newest first", c == 200 and r["total"] == 2 and r["data"][0]["version"] == 2 and r["data"][1]["reason"] == "created via agent")
+c, _ = call("DELETE", "/entries/" + eid)
+expect("DELETE /entries/{id} 204", c == 204)
+c, r = call("GET", "/revisions?entry_id=" + eid)
+expect("the delete kept a revision", c == 200 and r["total"] == 3 and r["data"][0]["reason"] == "deleted via api")
+PY
+then :; else FAILED=1; fi
 "$BIN" managed:token-revoke "$TOKEN_ID" >/dev/null 2>>"$LOG" && echo "ok   managed:token-revoke" || { echo "FAIL managed:token-revoke"; FAILED=1; }
 check 401 /api/v1/entries "" "$SECRET"
 

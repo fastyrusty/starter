@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use crate::adapter::{EntryFilter, PUBLIC, PUBLISHED, page_of};
 use crate::tokens::{self, Token, can};
+use crate::writes::{Actor, Problem as WriteProblem, Refused};
 use crate::{ManagedState, PREFIX};
 
 pub(crate) fn routes(route: &mut Router) {
@@ -16,15 +17,28 @@ pub(crate) fn routes(route: &mut Router) {
         route.get("/manifest", manifest);
         route.get("/openapi.json", openapi);
         route.get("/entries", entries);
+        route.post("/entries", store_entry);
         route.get("/entries/{id}", entry);
+        route.put("/entries/{id}", put_entry);
+        route.patch("/entries/{id}", put_entry);
+        route.delete("/entries/{id}", destroy_entry);
         route.get("/terms", terms);
+        route.post("/terms", store_term);
         route.get("/terms/{id}", term);
+        route.put("/terms/{id}", put_term);
+        route.delete("/terms/{id}", destroy_term);
         route.get("/taxonomies", taxonomies);
         route.get("/comments", comments);
         route.get("/comments/{id}", comment);
+        route.put("/comments/{id}", put_comment);
+        route.delete("/comments/{id}", destroy_comment);
         route.get("/menus", menus);
         route.get("/menus/{id}", menu);
+        route.put("/menus/{id}", put_menu);
         route.get("/settings", settings);
+        route.put("/settings", put_settings);
+        route.get("/revisions", revisions);
+        route.get("/revisions/{id}", revision);
         route.get("/dictionary", dictionary);
         route.get("/tokens", list_tokens);
     });
@@ -297,34 +311,86 @@ pub async fn list_tokens(request: Request) -> laravel::Result<Response> {
 /// `GET /openapi.json`: the routes this add-on serves (OpenAPI 3.1).
 pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let _ = reader!(request);
-    let get = |summary: &str, scope: &str| {
-        let mut op = json!({"summary": summary, "responses": {"200": {"description": "OK"}}});
-        if !scope.is_empty() {
-            op["security"] = json!([{"bearer": [scope]}]);
-        }
-        json!({"get": op})
-    };
     let mut paths = serde_json::Map::new();
-    for (path, summary, scope) in [
-        ("/manifest", "The record types", ""),
-        ("/entries", "Entries (drafts with entries:read)", ""),
-        ("/entries/{id}", "One entry", ""),
-        ("/terms", "Terms", ""),
-        ("/terms/{id}", "One term", ""),
-        ("/taxonomies", "Taxonomies with their terms", ""),
+    for (method, path, summary, scope) in [
+        ("get", "/manifest", "The record types", ""),
+        ("get", "/entries", "Entries (drafts with entries:read)", ""),
+        ("post", "/entries", "Create an entry", "entries:write"),
+        ("get", "/entries/{id}", "One entry", ""),
         (
+            "put",
+            "/entries/{id}",
+            "Change an entry (only the fields sent)",
+            "entries:write",
+        ),
+        (
+            "patch",
+            "/entries/{id}",
+            "Change an entry (only the fields sent)",
+            "entries:write",
+        ),
+        (
+            "delete",
+            "/entries/{id}",
+            "Delete an entry (its last snapshot stays in the revisions)",
+            "entries:write",
+        ),
+        ("get", "/terms", "Terms", ""),
+        ("post", "/terms", "Create a term", "terms:write"),
+        ("get", "/terms/{id}", "One term", ""),
+        ("put", "/terms/{id}", "Change a term", "terms:write"),
+        ("delete", "/terms/{id}", "Delete a term", "terms:write"),
+        ("get", "/taxonomies", "Taxonomies with their terms", ""),
+        (
+            "get",
             "/comments",
             "Comments (every status with comments:read)",
             "",
         ),
-        ("/comments/{id}", "One comment", ""),
-        ("/menus", "Menus", ""),
-        ("/menus/{id}", "One menu", ""),
-        ("/settings", "Site settings", ""),
-        ("/dictionary", "UI strings", ""),
-        ("/tokens", "API tokens (no secrets)", "tokens:write"),
+        ("get", "/comments/{id}", "One comment", ""),
+        (
+            "put",
+            "/comments/{id}",
+            "Moderate or edit a comment",
+            "comments:write",
+        ),
+        (
+            "delete",
+            "/comments/{id}",
+            "Delete a comment",
+            "comments:write",
+        ),
+        ("get", "/menus", "Menus", ""),
+        ("get", "/menus/{id}", "One menu", ""),
+        (
+            "put",
+            "/menus/{id}",
+            "Set the primary menu (pages, in order)",
+            "menus:write",
+        ),
+        ("get", "/settings", "Site settings", ""),
+        (
+            "put",
+            "/settings",
+            "Change the site description",
+            "settings:write",
+        ),
+        ("get", "/dictionary", "UI strings", ""),
+        (
+            "get",
+            "/revisions",
+            "Entry revisions, newest first (entry_id)",
+            "revisions:read",
+        ),
+        ("get", "/revisions/{id}", "One revision", "revisions:read"),
+        ("get", "/tokens", "API tokens (no secrets)", "tokens:write"),
     ] {
-        paths.insert(path.to_owned(), get(summary, scope));
+        let mut op = json!({"summary": summary, "responses": {"200": {"description": "OK"}}});
+        if !scope.is_empty() {
+            op["security"] = json!([{"bearer": [scope]}]);
+        }
+        let entry = paths.entry(path.to_owned()).or_insert_with(|| json!({}));
+        entry[method] = op;
     }
     ok(json!({
         "openapi": "3.1.0",
@@ -333,4 +399,260 @@ pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::
         "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
         "paths": Value::Object(paths),
     }))
+}
+
+// ---------------------------------------------------------------- writes
+
+const MAX_BODY: usize = 1 << 20;
+
+/// The request's token for a route that needs `scope`: 401 without a token, 403 without the scope.
+async fn need(request: &Request, scope: &str) -> laravel::Result<Result<Token, Response>> {
+    let tok = match token(request).await? {
+        Ok(Some(t)) => t,
+        Ok(None) => return Ok(Err(unauthorized())),
+        Err(response) => return Ok(Err(response)),
+    };
+    if !tok.can(scope) {
+        return Ok(Err(problem(
+            403,
+            "forbidden",
+            &format!("the token lacks the scope {scope}"),
+            scope,
+        )));
+    }
+    Ok(Ok(tok))
+}
+
+macro_rules! writer {
+    ($request:expr, $scope:expr) => {
+        match need(&$request, $scope).await? {
+            Ok(t) => t,
+            Err(response) => return Ok(response),
+        }
+    };
+}
+
+/// The JSON object a write carries.
+fn body(request: &Request) -> Result<serde_json::Map<String, Value>, Response> {
+    let bad = || {
+        problem_of(&WriteProblem::invalid(
+            "body",
+            "the body must be a JSON object",
+        ))
+    };
+    match request.json::<Value>() {
+        Ok(Value::Object(m)) if serde_json::to_vec(&m).is_ok_and(|b| b.len() <= MAX_BODY) => Ok(m),
+        _ => Err(bad()),
+    }
+}
+
+macro_rules! input {
+    ($request:expr) => {
+        match body(&$request) {
+            Ok(m) => m,
+            Err(response) => return Ok(response),
+        }
+    };
+}
+
+fn problem_of(p: &WriteProblem) -> Response {
+    Json(p.body()).with_status(p.status)
+}
+
+/// Who writes: the token, and through which door (`X-Buildy-Source`: studio or agent, else api).
+fn actor(request: &Request, tok: &Token) -> Actor {
+    let source = match request.header("x-buildy-source").map(str::trim) {
+        Some("studio") => "studio",
+        Some("agent") => "agent",
+        _ => "api",
+    };
+    Actor {
+        id: format!("token:{}", tok.id),
+        source: source.to_owned(),
+    }
+}
+
+/// `If-Match: "3"` or `W/"3"` (0 = none).
+fn if_match(request: &Request) -> i64 {
+    request
+        .header("if-match")
+        .map(str::trim)
+        .map(|v| v.strip_prefix("W/").unwrap_or(v))
+        .map(|v| v.trim_matches('"'))
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0)
+}
+
+impl ManagedState {
+    fn policy(&self) -> &'static str {
+        if self.strict {
+            "strict"
+        } else {
+            "last-write-wins"
+        }
+    }
+
+    /// The answer of a write: the stored record with its new version as the ETag.
+    fn written<T: Serialize>(
+        &self,
+        done: Result<T, Refused>,
+        version: impl Fn(&T) -> i64,
+        status: u16,
+    ) -> Response {
+        match done {
+            Err(p) => problem_of(&p),
+            Ok(v) => {
+                let n = version(&v);
+                let r = Json(v)
+                    .with_status(status)
+                    .with_header("x-buildy-conflict-policy", self.policy());
+                if n > 0 {
+                    r.with_header("etag", format!("W/\"{n}\""))
+                } else {
+                    r
+                }
+            }
+        }
+    }
+}
+
+fn gone(done: Result<(), Refused>) -> Response {
+    match done {
+        Ok(()) => ().into_response().with_status(204),
+        Err(p) => problem_of(&p),
+    }
+}
+
+pub async fn store_entry(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "entries:write");
+    let input = input!(request);
+    let done = state.create_entry(&actor(&request, &tok), &input).await?;
+    Ok(state.written(done, |e| e.version, 201))
+}
+
+pub async fn put_entry(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "entries:write");
+    let input = input!(request);
+    let done = state
+        .update_entry(&actor(&request, &tok), &id, &input, if_match(&request))
+        .await?;
+    Ok(state.written(done, |e| e.version, 200))
+}
+
+pub async fn destroy_entry(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "entries:write");
+    let done = state
+        .delete_entry(&actor(&request, &tok), &id, if_match(&request))
+        .await?;
+    Ok(gone(done))
+}
+
+pub async fn store_term(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "terms:write");
+    let input = input!(request);
+    let done = state.create_term(&actor(&request, &tok), &input).await?;
+    Ok(state.written(done, |t| t.version, 201))
+}
+
+pub async fn put_term(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "terms:write");
+    let input = input!(request);
+    let done = state
+        .update_term(&actor(&request, &tok), &id, &input, if_match(&request))
+        .await?;
+    Ok(state.written(done, |t| t.version, 200))
+}
+
+pub async fn destroy_term(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "terms:write");
+    Ok(gone(state.delete_term(&actor(&request, &tok), &id).await?))
+}
+
+pub async fn put_comment(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "comments:write");
+    let input = input!(request);
+    let done = state
+        .update_comment(&actor(&request, &tok), &id, &input)
+        .await?;
+    Ok(state.written(done, |c| c.version, 200))
+}
+
+pub async fn destroy_comment(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "comments:write");
+    Ok(gone(
+        state.delete_comment(&actor(&request, &tok), &id).await?,
+    ))
+}
+
+pub async fn put_menu(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "menus:write");
+    let input = input!(request);
+    let done = state
+        .update_menu(&actor(&request, &tok), &id, &input)
+        .await?;
+    Ok(state.written(done, |_| 0, 200))
+}
+
+pub async fn put_settings(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "settings:write");
+    let input = input!(request);
+    let done = state
+        .update_settings(&actor(&request, &tok), &input)
+        .await?;
+    Ok(state.written(done, |s| s.version, 200))
+}
+
+pub async fn revisions(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "revisions:read");
+    let q = query_of(&request);
+    ok(state.revisions_of(&q.entry_id, q.page, q.per_page).await?)
+}
+
+pub async fn revision(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let _tok = writer!(request, "revisions:read");
+    match state.revision(&id).await? {
+        Some(r) => ok(r),
+        None => Ok(not_found()),
+    }
 }

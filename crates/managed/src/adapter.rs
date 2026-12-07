@@ -188,7 +188,7 @@ pub(crate) fn text(rec: &Record, key: &str) -> String {
     }
 }
 
-fn int(rec: &Record, key: &str) -> Option<i64> {
+pub(crate) fn int(rec: &Record, key: &str) -> Option<i64> {
     match rec.get(key) {
         Some(Value::Number(n)) => n.as_i64(),
         Some(Value::String(s)) => s.trim().parse().ok(),
@@ -229,14 +229,14 @@ pub(crate) fn stamp(value: &str) -> String {
     String::new()
 }
 
-fn stamps(rec: &Record) -> (String, String) {
+pub(crate) fn stamps(rec: &Record) -> (String, String) {
     let created = or(&stamp(&text(rec, "created_at")), EPOCH).to_owned();
     let updated = or(&stamp(&text(rec, "updated_at")), &created).to_owned();
     (created, updated)
 }
 
 /// The row's version column (1 before a writes migration adds it).
-fn version_of(rec: &Record) -> i64 {
+pub(crate) fn version_of(rec: &Record) -> i64 {
     int(rec, "version").filter(|n| *n > 0).unwrap_or(1)
 }
 
@@ -259,7 +259,7 @@ pub(crate) fn comment_status(starter: &str) -> &'static str {
     }
 }
 
-fn starter_comment_status(contract: &str) -> &str {
+pub(crate) fn starter_comment_status(contract: &str) -> &str {
     if contract == "hold" {
         "pending"
     } else {
@@ -268,15 +268,15 @@ fn starter_comment_status(contract: &str) -> &str {
 }
 
 /// One starter table served as entries of one kind.
-struct Source {
-    table: &'static str,
-    kind: &'static str,
+pub(crate) struct Source {
+    pub(crate) table: &'static str,
+    pub(crate) kind: &'static str,
     url: &'static str,
     /// The column that becomes the excerpt ("" = none).
-    summary: &'static str,
+    pub(crate) summary: &'static str,
 }
 
-const SOURCES: &[Source] = &[
+pub(crate) const SOURCES: &[Source] = &[
     Source {
         table: "pages",
         kind: "page",
@@ -360,7 +360,7 @@ impl EntryFilter {
 }
 
 impl ManagedState {
-    fn entry_of(&self, src: &Source, rec: &Record) -> Entry {
+    pub(crate) fn entry_of(&self, src: &Source, rec: &Record) -> Entry {
         let (created_at, updated_at) = stamps(rec);
         let id = text(rec, "id");
         let slug = or(&text(rec, "slug"), &id).to_owned();
@@ -459,7 +459,7 @@ impl ManagedState {
         e
     }
 
-    fn sources(&self) -> impl Iterator<Item = &'static Source> + '_ {
+    pub(crate) fn sources(&self) -> impl Iterator<Item = &'static Source> + '_ {
         SOURCES.iter().filter(|s| self.site.kinds.contains(&s.kind))
     }
 
@@ -834,7 +834,7 @@ impl ManagedState {
 }
 
 /// The starter's taxonomies: categories and tags of the blog (flat).
-const TAXONOMIES: &[(&str, &str, &str)] = &[
+pub(crate) const TAXONOMIES: &[(&str, &str, &str)] = &[
     ("category", "categories", "Categories"),
     ("tag", "tags", "Tags"),
 ];
