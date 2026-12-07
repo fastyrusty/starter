@@ -52,6 +52,21 @@ impl Problem {
         })
     }
 
+    pub(crate) fn refused(
+        status: u16,
+        code: &'static str,
+        message: &str,
+        field: &str,
+    ) -> Box<Self> {
+        Box::new(Self {
+            status,
+            code,
+            message: message.to_owned(),
+            field: field.to_owned(),
+            details: None,
+        })
+    }
+
     pub(crate) fn not_found() -> Box<Self> {
         Box::new(Self {
             status: 404,

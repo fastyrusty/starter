@@ -19,8 +19,8 @@ database never gets the `api_tokens` table. A default `cargo run -- dev`
 stays on SQLite.
 
 The Go twin is `internal/managed` in fastygo/laravel-starter; both serve the same JSON. The Rust
-add-on covers the read API, tokens, writes with revisions (below); media, the site graph and
-`/mcp` are Go only for now (`docs/parity.md`).
+add-on covers the read API, tokens, writes with revisions, media upload and the site graph (below);
+`/mcp` is Go only for now (`docs/parity.md`).
 
 ## The API
 
@@ -54,6 +54,9 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `PUT\|DELETE /api/v1/comments/{id}` | no | scope `comments:write`; `status` approved, hold or spam; `content` |
 | `PUT /api/v1/menus/primary` | no | scope `menus:write`; `{items: [{target: {kind: "page", id}}]}` sets `show_in_nav` and the order |
 | `PUT /api/v1/settings` | no | scope `settings:write`; the `description` (the title is `SITE_NAME`) |
+| `POST /api/v1/media` | no | scope `media:write`; multipart (`file`, `alt`) or JSON `{filename, data: base64, alt}`; PNG, JPEG or WebP sniffed from the bytes, at most 5 MB; 201 `{id, url, mime, size, alt, markdown}`; the file is stored in `$APP_DATA_DIR/media` and served at `/media/<file>` |
+| `GET /api/v1/media` | no | scope `entries:read`; `q` matches the file name or alt |
+| `GET /api/v1/graph` | no | scope `graph:read`; routes, record types, entries and terms with their links (not in Codex); drafts only with `entries:read` |
 | `GET /api/v1/revisions`, `/revisions/{id}` | no | scope `revisions:read`; `entry_id` narrows; newest first |
 
 ## Writes and revisions

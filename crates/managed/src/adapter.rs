@@ -271,7 +271,7 @@ pub(crate) fn starter_comment_status(contract: &str) -> &str {
 pub(crate) struct Source {
     pub(crate) table: &'static str,
     pub(crate) kind: &'static str,
-    url: &'static str,
+    pub(crate) url: &'static str,
     /// The column that becomes the excerpt ("" = none).
     pub(crate) summary: &'static str,
 }

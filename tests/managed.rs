@@ -569,3 +569,146 @@ async fn the_primary_menu_and_page_order_are_writable(app: Application) {
         .await
         .assert_status(422);
 }
+
+// Media upload and the site graph.
+
+#[cfg(feature = "blog")]
+const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0\x1f\x15\xc4\x89\0\0\0\nIDATx\x9cc\0\x01\0\0\x05\0\x01\r\n-\xb4\0\0\0\0IEND\xaeB`\x82";
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn images_upload_as_json_or_multipart_and_are_listed(app: Application) {
+    let secret = token(&["media:write", "entries:read", "entries:write"]).await;
+    let reader = token(&["revisions:read"]).await;
+    app.post("/api/v1/media")
+        .json(serde_json::json!({"filename": "a.png", "data": "x"}))
+        .await
+        .assert_unauthorized();
+    app.post("/api/v1/media")
+        .token(&reader)
+        .json(serde_json::json!({"filename": "a.png", "data": "x"}))
+        .await
+        .assert_forbidden();
+
+    let data = managed::encode_base64(PNG);
+    let up = app
+        .post("/api/v1/media")
+        .token(&secret)
+        .json(serde_json::json!({"filename": "dot.png", "data": data, "alt": "A dot"}))
+        .await;
+    up.assert_status(201);
+    let m: serde_json::Value = up.json();
+    assert_eq!(m["mime"], "image/png");
+    assert_eq!(m["alt"], "A dot");
+    let url = m["url"].as_str().expect("url").to_owned();
+    assert!(url.starts_with("/media/") && url.ends_with(".png"));
+    assert_eq!(m["markdown"], format!("![A dot]({url})"));
+    // The file is served publicly.
+    app.get(&url).await.assert_ok();
+
+    // Multipart: the file field and alt.
+    let mp = app
+        .post("/api/v1/media")
+        .token(&secret)
+        .attach(
+            "file",
+            laravel::http::client::Attachment::from_data(PNG.to_vec(), "multi.png"),
+        )
+        .form(serde_json::json!({"alt": "Multi"}))
+        .await;
+    mp.assert_status(201);
+    let mm: serde_json::Value = mp.json();
+    assert_eq!(mm["alt"], "Multi");
+    assert_eq!(mm["mime"], "image/png");
+
+    // Not an image, bad base64, empty.
+    for (body, status) in [
+        (
+            serde_json::json!({"filename": "x.txt", "data": managed::encode_base64(b"hello")}),
+            415,
+        ),
+        (serde_json::json!({"filename": "x.png", "data": "!!!"}), 422),
+        (serde_json::json!({"filename": "x.png", "data": ""}), 422),
+        (serde_json::json!({"nope": 1}), 422),
+    ] {
+        app.post("/api/v1/media")
+            .token(&secret)
+            .json(body)
+            .await
+            .assert_status(status);
+    }
+
+    let list: serde_json::Value = app.get("/api/v1/media?q=dot").token(&secret).await.json();
+    assert_eq!(list["total"], 1);
+    assert_eq!(list["data"][0]["url"], url.as_str());
+    let all: serde_json::Value = app.get("/api/v1/media").token(&secret).await.json();
+    assert_eq!(all["total"], 2);
+    app.get("/api/v1/media").await.assert_unauthorized();
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn the_graph_links_routes_types_entries_terms_and_links(app: Application) {
+    presets::seed(Preset::Blog).await.expect("seed");
+    let secret = token(&["graph:read", "entries:read", "entries:write"]).await;
+    app.get("/api/v1/graph").await.assert_unauthorized();
+    app.get("/api/v1/graph")
+        .token(&token(&["entries:read"]).await)
+        .await
+        .assert_forbidden();
+
+    let first: serde_json::Value = app.get("/api/v1/entries?kind=post").await.json();
+    let target_slug = first["data"][0]["slug"].as_str().expect("slug").to_owned();
+    let target_id = first["data"][0]["id"].as_str().expect("id").to_owned();
+    let created: serde_json::Value = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .json(
+            serde_json::json!({"kind": "post", "title": "Linker", "status": "published",
+            "content": format!("read [this](/posts/{target_slug}) and [x](/nowhere)")}),
+        )
+        .await
+        .json();
+    let linker = created["id"].as_str().expect("id").to_owned();
+
+    let g: serde_json::Value = app.get("/api/v1/graph").token(&secret).await.json();
+    let nodes = g["nodes"].as_array().expect("nodes");
+    let edges = g["edges"].as_array().expect("edges");
+    assert!(
+        nodes
+            .iter()
+            .any(|n| n["id"] == "route:/" && n["type"] == "route")
+    );
+    assert!(
+        nodes
+            .iter()
+            .any(|n| n["id"] == "type:post" && n["type"] == "type")
+    );
+    assert!(
+        nodes
+            .iter()
+            .any(|n| n["id"] == target_id.as_str() && n["type"] == "entry")
+    );
+    assert!(nodes.iter().any(|n| n["type"] == "term"));
+    let has = |s: &str, t: &str, k: &str| {
+        edges
+            .iter()
+            .any(|e| e["source"] == s && e["target"] == t && e["kind"] == k)
+    };
+    assert!(has("type:post", &target_id, "type"));
+    assert!(has("route:/", &target_id, "parent"));
+    assert!(has(&linker, &target_id, "link"));
+    assert!(
+        edges
+            .iter()
+            .any(|e| e["kind"] == "category" || e["kind"] == "tag")
+    );
+    assert_eq!(g["stats"]["nodes"], nodes.len());
+    assert_eq!(g["stats"]["edges"], edges.len());
+    // Edges only join nodes that exist.
+    for e in edges {
+        for end in ["source", "target"] {
+            assert!(nodes.iter().any(|n| n["id"] == e[end]), "dangling {e}");
+        }
+    }
+}

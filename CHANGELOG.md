@@ -11,6 +11,8 @@ any release may contain breaking changes.
 
 ### Added
 
+- Managed mode, media and graph: `POST /api/v1/media` (multipart or JSON base64; PNG, JPEG, WebP; 5 MB), `GET /api/v1/media`, `GET /api/v1/graph` (scope `graph:read`).
+
 - Managed mode, writes: `POST|PUT|PATCH|DELETE /api/v1/entries`, terms, comments, `PUT /menus/primary` and `/settings`, each save bumping `version` and keeping a revision (`GET /api/v1/revisions`), last-write-wins or strict (`BUILDY_STRICT_VERSIONS=1`, 409 with a diff). Second add-on migration (versions, `revisions`). `scripts/managed-smoke.sh` covers it on PostgreSQL.
 - BuildY managed-mode add-on `crates/managed` (`docs/managed.md`): on a PostgreSQL project with
   `BUILDY_MANAGED=1` the site serves the read-only contract API under `/api/v1` (Codex v0.4.0:

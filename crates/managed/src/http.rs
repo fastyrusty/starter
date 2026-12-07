@@ -3,6 +3,7 @@
 //! A malformed, unknown, revoked or expired token is a 401 (tokens in query strings are not read).
 
 use laravel::container::Inject;
+use laravel::http::middleware::LimitBody;
 use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -37,6 +38,11 @@ pub(crate) fn routes(route: &mut Router) {
         route.put("/menus/{id}", put_menu);
         route.get("/settings", settings);
         route.put("/settings", put_settings);
+        route.get("/graph", graph);
+        route.get("/media", media_list);
+        route
+            .post("/media", media_store)
+            .middleware(LimitBody::megabytes(8));
         route.get("/revisions", revisions);
         route.get("/revisions/{id}", revision);
         route.get("/dictionary", dictionary);
@@ -655,4 +661,77 @@ pub async fn revision(
         Some(r) => ok(r),
         None => Ok(not_found()),
     }
+}
+
+pub async fn graph(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
+    let tok = writer!(request, "graph:read");
+    ok(state.graph_of(tok.can("entries:read")).await?)
+}
+
+pub async fn media_list(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let _tok = writer!(request, "entries:read");
+    let q = query_of(&request);
+    ok(state.media_of(&q.q, q.page, q.per_page).await?)
+}
+
+/// The multipart form of `POST /media`.
+#[laravel::input]
+#[validate(anyone)]
+struct MediaForm {
+    #[validate(required)]
+    file: laravel::http::UploadedFile,
+    alt: Option<String>,
+}
+
+/// `POST /media`: multipart (`file`, `alt`) or JSON `{filename, data (base64), alt}`.
+pub async fn media_store(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "media:write");
+    let who = actor(&request, &tok);
+    let multipart = request.header("content-type").is_some_and(|c| {
+        c.trim()
+            .to_ascii_lowercase()
+            .starts_with("multipart/form-data")
+    });
+    let (data, name, alt) = if multipart {
+        let Ok(form) = request.validate::<MediaForm>().await else {
+            return Ok(problem_of(&WriteProblem::invalid(
+                "file",
+                "send the image as the file field",
+            )));
+        };
+        let bytes = form.file.bytes().await?;
+        (
+            bytes.to_vec(),
+            form.file.client_name().to_owned(),
+            form.alt.unwrap_or_default(),
+        )
+    } else {
+        let Ok(Value::Object(m)) = request.json::<Value>() else {
+            return Ok(problem_of(&WriteProblem::invalid(
+                "body",
+                "send multipart (file, alt) or JSON {filename, data: base64, alt}",
+            )));
+        };
+        let text = |k: &str| {
+            m.get(k)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+        let Some(data) = crate::media::decode_base64(&text("data")) else {
+            return Ok(problem_of(&WriteProblem::invalid(
+                "data",
+                "data must be base64",
+            )));
+        };
+        (data, text("filename"), text("alt"))
+    };
+    let done = state.upload_media(&who, &data, &name, &alt).await?;
+    Ok(state.written(done, |_| 0, 201))
 }

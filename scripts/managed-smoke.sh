@@ -90,7 +90,7 @@ else
 fi
 "$BIN" managed:token-list 2>>"$LOG" | grep -q '"smoke"' && echo "ok   managed:token-list" || { echo "FAIL managed:token-list"; FAILED=1; }
 # Writes: create, update, revisions, delete (REST) with a writer token; no secret is printed.
-WISSUED="$("$BIN" managed:token-create --name smoke-writer --scopes entries:read,entries:write,revisions:read --days 1 2>>"$LOG" | grep '^{')"
+WISSUED="$("$BIN" managed:token-create --name smoke-writer --scopes entries:read,entries:write,revisions:read,media:write,graph:read --days 1 2>>"$LOG" | grep '^{')"
 WSECRET="$(python3 -c "import json,sys; print(json.loads(sys.argv[1])['token'])" "$WISSUED")"
 if BASE="$BASE" KIND="$KIND" WSECRET="$WSECRET" python3 - <<'PY'
 import json, os, sys, urllib.request, urllib.error
@@ -119,6 +119,18 @@ c, _ = call("PUT", "/entries/" + eid, {"status": "weird"})
 expect("PUT invalid status 422", c == 422)
 c, r = call("GET", "/revisions?entry_id=" + eid)
 expect("GET /revisions newest first", c == 200 and r["total"] == 2 and r["data"][0]["version"] == 2 and r["data"][1]["reason"] == "created via agent")
+import base64
+png = base64.b64encode(bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082")).decode()
+c, m = call("POST", "/media", {"filename": "dot.png", "data": png, "alt": "dot"})
+expect("POST /media 201 png", c == 201 and m["mime"] == "image/png" and m["url"].startswith("/media/"))
+c, _ = call("POST", "/media", {"filename": "x.txt", "data": base64.b64encode(b"hello").decode()})
+expect("POST /media text 415", c == 415)
+c, r = call("GET", "/media")
+expect("GET /media lists it", c == 200 and r["total"] >= 1)
+with urllib.request.urlopen(base + m["url"]) as res:
+    expect("the upload is served at /media/<file>", res.status == 200 and res.read(4) == b"\x89PNG")
+c, g = call("GET", "/graph")
+expect("GET /graph has the entry and a route", c == 200 and any(n["id"] == eid for n in g["nodes"]) and any(n["id"] == "route:/" for n in g["nodes"]) and g["stats"]["nodes"] == len(g["nodes"]))
 c, _ = call("DELETE", "/entries/" + eid)
 expect("DELETE /entries/{id} 204", c == 204)
 c, r = call("GET", "/revisions?entry_id=" + eid)
