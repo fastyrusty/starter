@@ -9,6 +9,10 @@ any release may contain breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- Managed mode: `POST /api/v1/tokens` and `DELETE /api/v1/tokens/{id}` (scope `tokens:write`), the Go starter's token create and revoke over REST.
+
 ### Changed
 
 - Managed mode, `/mcp`: the tools, scopes, presets and transport come from the shared contract crate `buildy-mcp` (buildytech/mcp, git tag `v0.1.0`, allowed in `deny.toml`); tool names, arguments and scopes are unchanged. CI runs the contract's conformance suite at the pinned tag.

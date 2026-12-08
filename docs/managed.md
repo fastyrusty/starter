@@ -117,6 +117,13 @@ site managed:token-revoke <id>                                                  
 ```
 
 The host issues tokens with these commands (Studio "Connect agent"); the secret is printed once.
+Over REST, with a `tokens:write` token (the Go starter's routes and answers):
+
+```sh
+GET    /api/v1/tokens        # {data: [...]}, never a secret or hash
+POST   /api/v1/tokens        # {name, scopes, days} -> 201 {token, record}, Cache-Control: no-store; 422 on bad input
+DELETE /api/v1/tokens/{id}   # 204; 404 when there is no such active token
+```
 
 ## Checking it
 

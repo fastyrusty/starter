@@ -55,6 +55,8 @@ pub(crate) fn routes(route: &mut Router) {
         route.get("/revisions/{id}", revision);
         route.get("/dictionary", dictionary);
         route.get("/tokens", list_tokens);
+        route.post("/tokens", store_token);
+        route.delete("/tokens/{id}", destroy_token);
     });
 }
 
@@ -259,6 +261,64 @@ pub async fn list_tokens(request: Request) -> laravel::Result<Response> {
     ok(json!({"data": tokens::list().await?}))
 }
 
+/// The 403 of a token without `tokens:write`.
+fn no_tokens_scope() -> Response {
+    problem(
+        403,
+        "forbidden",
+        "the token lacks the scope tokens:write",
+        "tokens:write",
+    )
+}
+
+/// `POST /tokens` (`{name, scopes, days}`): issues a token; the secret is in this answer only.
+pub async fn store_token(request: Request) -> laravel::Result<Response> {
+    let Some(tok) = reader!(request) else {
+        return Ok(unauthorized());
+    };
+    if !tok.can("tokens:write") {
+        return Ok(no_tokens_scope());
+    }
+    let invalid = |msg: &str| problem(422, "invalid", msg, "");
+    let Ok(Value::Object(m)) = request.json::<Value>() else {
+        return Ok(invalid("the body must be JSON: {name, scopes, days}"));
+    };
+    let name = m.get("name").and_then(Value::as_str).unwrap_or("");
+    let scopes: Vec<String> = match m.get("scopes") {
+        Some(Value::Array(list)) => list
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect(),
+        _ => Vec::new(),
+    };
+    let days = m.get("days").and_then(Value::as_i64).unwrap_or(0);
+    match tokens::issue(name, &scopes, days).await? {
+        Err(msg) => Ok(invalid(&msg)),
+        Ok((secret, record)) => Ok(Json(json!({"token": secret, "record": record}))
+            .with_status(201)
+            .with_header("cache-control", "no-store")),
+    }
+}
+
+/// `DELETE /tokens/{id}`: revokes a token at once (404 when there is no such active token).
+pub async fn destroy_token(
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let Some(tok) = reader!(request) else {
+        return Ok(unauthorized());
+    };
+    if !tok.can("tokens:write") {
+        return Ok(no_tokens_scope());
+    }
+    if tokens::revoke(&id).await? {
+        Ok(().into_response().with_status(204))
+    } else {
+        Ok(not_found())
+    }
+}
+
 /// `GET /openapi.json`: the routes this add-on serves (OpenAPI 3.1).
 pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let _ = reader!(request);
@@ -341,6 +401,13 @@ pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::
         ),
         ("get", "/revisions/{id}", "One revision", "revisions:read"),
         ("get", "/tokens", "API tokens (no secrets)", "tokens:write"),
+        (
+            "post",
+            "/tokens",
+            "Issue a token (the secret is in this answer only)",
+            "tokens:write",
+        ),
+        ("delete", "/tokens/{id}", "Revoke a token", "tokens:write"),
     ] {
         let mut op = json!({"summary": summary, "responses": {"200": {"description": "OK"}}});
         if !scope.is_empty() {

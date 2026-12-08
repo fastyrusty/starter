@@ -181,6 +181,53 @@ async fn tokens_are_checked_revoked_and_scoped(app: Application) {
         .token(&reader)
         .await
         .assert_unauthorized();
+
+    // REST: issue and revoke (tokens:write only), the same answers as the Go starter.
+    app.post("/api/v1/tokens")
+        .json(serde_json::json!({"name": "x", "scopes": ["entries:read"]}))
+        .await
+        .assert_unauthorized();
+    let writer = token(&["entries:write"]).await;
+    app.post("/api/v1/tokens")
+        .token(&writer)
+        .json(serde_json::json!({"name": "x", "scopes": ["entries:read"]}))
+        .await
+        .assert_forbidden();
+    app.post("/api/v1/tokens")
+        .token(&admin)
+        .json(serde_json::json!({"name": "bad", "scopes": ["root"]}))
+        .await
+        .assert_status(422);
+    let issued = app
+        .post("/api/v1/tokens")
+        .token(&admin)
+        .json(serde_json::json!({"name": "rest reader", "scopes": ["entries:read"], "days": 7}))
+        .await;
+    issued.assert_status(201);
+    let issued: serde_json::Value = issued.json();
+    let secret = issued["token"].as_str().expect("token").to_owned();
+    let rid = issued["record"]["id"].as_str().expect("id").to_owned();
+    assert!(issued["record"].get("token_hash").is_none());
+    app.get("/api/v1/entries?status=draft")
+        .token(&secret)
+        .await
+        .assert_ok();
+    app.delete(format!("/api/v1/tokens/{rid}"))
+        .token(&writer)
+        .await
+        .assert_forbidden();
+    app.delete(format!("/api/v1/tokens/{rid}"))
+        .token(&admin)
+        .await
+        .assert_status(204);
+    app.delete(format!("/api/v1/tokens/{rid}"))
+        .token(&admin)
+        .await
+        .assert_not_found();
+    app.get("/api/v1/entries")
+        .token(&secret)
+        .await
+        .assert_unauthorized();
 }
 
 #[cfg(feature = "corporate")]
