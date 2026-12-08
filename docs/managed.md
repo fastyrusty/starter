@@ -96,7 +96,7 @@ never lost. With `BUILDY_STRICT_VERSIONS=1` (Extended) a write that names a stal
 (body or `If-Match`) is a `409` `{error: "conflict", details: {current_version, your_version,
 diff, current}}`. The `version` columns and the `revisions` table come from the add-on's second
 migration (only on a managed project). Saves made in the site's own `/admin` do not write a
-revision yet (the Go starter does); writes of runtime content types go through the admin.
+revision yet (the Go twin does; pending in Rust, `docs/parity.md`); writes of runtime content types go through the admin.
 
 Lists answer `{"data": [...], "page", "per_page", "total"}`. Errors answer
 `{"error", "message"}`; a malformed, unknown, revoked or expired token is a 401 with
@@ -117,7 +117,7 @@ site managed:token-revoke <id>                                                  
 ```
 
 The host issues tokens with these commands (Studio "Connect agent"); the secret is printed once.
-Over REST, with a `tokens:write` token (the Go starter's routes and answers):
+Over REST, with a `tokens:write` token (the same routes and answers in the Go twin):
 
 ```sh
 GET    /api/v1/tokens        # {data: [...]}, never a secret or hash

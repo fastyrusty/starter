@@ -11,10 +11,11 @@ any release may contain breaking changes.
 
 ### Added
 
-- Managed mode: `POST /api/v1/tokens` and `DELETE /api/v1/tokens/{id}` (scope `tokens:write`), the Go starter's token create and revoke over REST.
+- Managed mode: `POST /api/v1/tokens` and `DELETE /api/v1/tokens/{id}` (scope `tokens:write`), the same token create and revoke over REST as the Go twin.
 
 ### Changed
 
+- `docs/parity.md`: the managed-mode row no longer says the starters are updated "independently, Go first"; it states the Rust-first rule. Admin-save revisions and the content of `get_dictionary`, which only the Go twin has, moved to the single **Pending in Rust** row.
 - Upgraded laravel-rust from 0.2.0 to 0.3.0 (`sqlx` replaced by the framework's own driver layer). **Breaking for projects made from this starter:**
   - Migrations take `&mut laravel::db::Transaction<'_>` instead of `&mut AnyTransaction<'_>` (the 10 migration files in `database/`, `crates/admin` and `crates/managed`). `AnyRow` is now `Row`, `AnyConnection` is `Connection`.
   - A missing or mismatched CSRF token now gets `403 Forbidden` with the header `X-CSRF-Error: token-mismatch` instead of `419`. Clients that checked for `419` must check the header.
