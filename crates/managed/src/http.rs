@@ -16,7 +16,9 @@ use crate::{ManagedState, PREFIX};
 pub(crate) fn routes(route: &mut Router) {
     route
         .post(crate::MCP_PATH, mcp)
-        .middleware(LimitBody::bytes(crate::mcp::MAX_MCP_BODY));
+        .middleware(LimitBody::bytes(
+            buildy_mcp::contract().server.max_body_bytes,
+        ));
     route.get(crate::MCP_PATH, mcp_not_allowed);
     route.delete(crate::MCP_PATH, mcp_not_allowed);
     route.prefix(PREFIX).group(|route| {
@@ -36,6 +38,7 @@ pub(crate) fn routes(route: &mut Router) {
         route.get("/taxonomies", taxonomies);
         route.get("/comments", comments);
         route.get("/comments/{id}", comment);
+        route.post("/comments", store_comment);
         route.put("/comments/{id}", put_comment);
         route.delete("/comments/{id}", destroy_comment);
         route.get("/menus", menus);
@@ -295,6 +298,12 @@ pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::
             "Comments (every status with comments:read)",
             "",
         ),
+        (
+            "post",
+            "/comments",
+            "Add a comment as the site owner (approved at once)",
+            "comments:write",
+        ),
         ("get", "/comments/{id}", "One comment", ""),
         (
             "put",
@@ -538,6 +547,16 @@ pub async fn destroy_term(
     Ok(gone(state.delete_term(&actor(&request, &tok), &id).await?))
 }
 
+pub async fn store_comment(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "comments:write");
+    let input = input!(request);
+    let done = state.create_comment(&actor(&request, &tok), &input).await?;
+    Ok(state.written(done, |c| c.version, 201))
+}
+
 pub async fn put_comment(
     state: Inject<ManagedState>,
     Params(id): Params<String>,
@@ -681,66 +700,30 @@ pub async fn media_store(
 // ---------------------------------------------------------------- /mcp
 
 async fn mcp_not_allowed() -> Response {
-    problem(
-        405,
-        "method_not_allowed",
-        "POST JSON-RPC messages to /mcp (no server-sent stream)",
-        "",
-    )
-    .with_header("allow", "POST")
-}
-
-/// A browser page of another origin (DNS rebinding) is refused: an `Origin` header, when sent,
-/// must be this host.
-fn same_origin(request: &Request) -> bool {
-    let Some(origin) = request.header("origin").map(str::trim) else {
-        return true;
-    };
-    let host = request.header("host").unwrap_or_default();
-    let authority = origin
-        .split_once("://")
-        .map_or("", |(_, rest)| rest.split('/').next().unwrap_or(""));
-    !authority.is_empty() && authority.eq_ignore_ascii_case(host)
-}
-
-fn rpc_error(code: i64, message: &str) -> Value {
-    json!({"jsonrpc": "2.0", "id": null, "error": {"code": code, "message": message}})
+    Json(buildy_mcp::not_allowed())
+        .into_response()
+        .with_status(405)
+        .with_header("allow", "POST")
 }
 
 pub async fn mcp(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
-    if !same_origin(&request) {
-        return Ok(problem(
-            403,
-            "forbidden",
-            "cross-origin requests to /mcp are refused",
-            "",
-        ));
+    let host = request.header("host").unwrap_or_default().to_owned();
+    if !buildy_mcp::same_origin(request.header("origin").map(str::trim), &host) {
+        return Ok(Json(buildy_mcp::cross_origin())
+            .into_response()
+            .with_status(403));
     }
     let tok = match token(&request).await? {
         Ok(Some(t)) => t,
         Ok(None) => return Ok(unauthorized()),
         Err(response) => return Ok(response),
     };
-    let Ok(message) = request.json::<Value>() else {
-        return Ok(Json(rpc_error(-32700, "parse error")).into_response());
+    let reply = match request.json::<Value>() {
+        Ok(message) => buildy_mcp::serve_value(&*state, &tok, &state.mcp_info(), message).await,
+        Err(_) => buildy_mcp::parse_error(),
     };
-    match message {
-        Value::Array(batch) if !batch.is_empty() => {
-            let mut out = Vec::new();
-            for req in &batch {
-                if let Some(resp) = state.mcp_handle(&tok, req).await {
-                    out.push(resp);
-                }
-            }
-            if out.is_empty() {
-                return Ok(().into_response().with_status(202));
-            }
-            Ok(Json(out).into_response())
-        }
-        Value::Object(_) => match state.mcp_handle(&tok, &message).await {
-            Some(resp) => Ok(Json(resp).into_response()),
-            None => Ok(().into_response().with_status(202)),
-        },
-        _ => Ok(Json(rpc_error(-32700, "parse error")).into_response()),
-    }
+    Ok(match reply.body {
+        Some(body) => Json(body).into_response().with_status(reply.status),
+        None => ().into_response().with_status(202),
+    })
 }

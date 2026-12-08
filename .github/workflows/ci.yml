@@ -202,3 +202,44 @@ jobs:
           DB_CONNECTION=sqlite target/debug/site migrate --force --data-dir "$data"
           DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_parity" target/debug/site migrate --force --data-dir "$data"
           python3 scripts/schema-parity.py "$data/database.sqlite" site_parity
+
+  mcp:
+    name: MCP conformance (pinned buildytech/mcp, ${{ matrix.preset }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [blog, corporate]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: site
+          POSTGRES_PASSWORD: site
+          POSTGRES_DB: site
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U site" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: postgres
+      - name: The pinned contract tag
+        run: echo "MCP_VERSION=$(sed -n 's/^buildy-mcp = .*tag = "\([^"]*\)".*/\1/p' crates/managed/Cargo.toml)" >> "$GITHUB_ENV"
+      # The suite of the same tag the site is built with, not the contract's main.
+      - uses: actions/checkout@v5
+        with:
+          repository: buildytech/mcp
+          ref: ${{ env.MCP_VERSION }}
+          path: .mcp
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+        working-directory: .mcp
+      - name: Conformance suite
+        env:
+          DATABASE_URL: postgres://site:site@127.0.0.1:5432/site
+        run: .mcp/conformance/site.sh rust . ${{ matrix.preset }}

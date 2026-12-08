@@ -24,6 +24,8 @@ mod tokens;
 mod writes;
 
 pub use adapter::{Comment, Entry, Menu, MenuItem, Settings, Term};
+/// The BuildY MCP contract crate (contract, presets, transport).
+pub use buildy_mcp;
 pub use graph::{Graph, GraphEdge, GraphNode};
 pub use mcp::{MCP_PATH, Tool, tools};
 pub use media::{MAX_IMAGE_BYTES, Media, encode_base64};

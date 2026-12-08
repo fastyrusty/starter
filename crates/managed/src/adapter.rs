@@ -440,6 +440,15 @@ impl ManagedState {
             }
             "service" => {
                 put("icon", text(rec, "icon"));
+                for k in [
+                    "stage",
+                    "action_label",
+                    "action_href",
+                    "secondary_action_label",
+                    "secondary_action_href",
+                ] {
+                    put(k, text(rec, k));
+                }
                 if let Some(n) = int(rec, "price_from_cents") {
                     e.metadata.insert(
                         "price_from_cents".into(),
@@ -791,7 +800,11 @@ impl ManagedState {
             if !has_table(src.table).await {
                 continue;
             }
-            let mut res = serde_json::json!({"record": record(src.kind, kind_label(src.kind).unwrap_or(src.kind), fields.clone())});
+            let mut all = fields.clone();
+            if let Some(list) = all.as_array_mut() {
+                list.extend(kind_metadata(src.kind));
+            }
+            let mut res = serde_json::json!({"record": record(src.kind, kind_label(src.kind).unwrap_or(src.kind), all)});
             if src.kind == "post" {
                 res["taxonomies"] = serde_json::json!(["category", "tag"]);
             }
@@ -860,6 +873,37 @@ fn sort_rows(kind: &str, rows: &mut [Row]) {
                 .cmp(&int(&b.0, "position").unwrap_or(0))
                 .then(text(&a.0, "id").cmp(&text(&b.0, "id")))
         }),
+    }
+}
+
+/// The metadata keys each built-in kind stores, as manifest fields with namespace `metadata` and
+/// their value types: string, boolean, integer, date (YYYY-MM-DD), media (a `/media/...` path),
+/// href (a path on this site or an http(s) URL) and id (a record id). The Go twin is
+/// `kindMetadata` in `internal/managed/discovery.go`.
+fn kind_metadata(kind: &str) -> Vec<Value> {
+    let f = |id: &str, label: &str, ty: &str| serde_json::json!({"id": id, "label": label, "type": ty, "namespace": "metadata"});
+    match kind {
+        "post" => vec![
+            f("author", "Author", "string"),
+            f("cover_image", "Cover image", "media"),
+        ],
+        "page" => vec![f("show_in_nav", "Show in navigation", "boolean")],
+        "service" => vec![
+            f("icon", "Icon", "string"),
+            f("price_from_cents", "Price from (cents)", "integer"),
+            f("stage", "Stage", "string"),
+            f("action_label", "Action label", "string"),
+            f("action_href", "Action link", "href"),
+            f("secondary_action_label", "Secondary action label", "string"),
+            f("secondary_action_href", "Secondary action link", "href"),
+        ],
+        "case" => vec![
+            f("client", "Client", "string"),
+            f("cover_image", "Cover image", "media"),
+            f("service_id", "Service", "id"),
+            f("completed_on", "Completed on", "date"),
+        ],
+        _ => Vec::new(),
     }
 }
 

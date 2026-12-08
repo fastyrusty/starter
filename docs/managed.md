@@ -23,11 +23,26 @@ add-on covers the read API, tokens, writes with revisions, media upload and the 
 ## `/mcp`
 
 `POST /mcp` speaks JSON-RPC 2.0 (MCP "streamable HTTP", JSON replies only, no sessions) with the
-same bearer tokens and scopes as `/api/v1`. It has 27 tools (entries, terms, comments, menu,
+same bearer tokens and scopes as `/api/v1`. It has 28 tools (entries, terms, comments, menu,
 settings, revisions, media, graph, taxonomies, dictionary); `tools/list` shows a token only the
 tools its scopes allow. A tool that fails answers `isError: true` with `structuredContent`
 (`error`, `field`, `message`; a strict-mode conflict carries the diff). Notifications get 202,
 batches work, `GET` and `DELETE` are 405, and a request from another origin is refused (403).
+
+The tools, scopes, presets (`recommended` is the default BuildY Studio preselects) and the
+transport come from the shared contract [buildytech/mcp](https://github.com/buildytech/mcp)
+(`contract/tools.json`, reference in its `docs/mcp-tools.md`): the crate `buildy-mcp`, pinned by
+tag in `crates/managed/Cargo.toml` (`v0.1.0`). This add-on only implements the handlers
+(`crates/managed/src/mcp.rs`); a test fails when a contract tool has no handler. CI runs the
+contract's conformance suite at the pinned tag against blog and corporate content.
+
+Services take product metadata (`stage`, `action_label`, `action_href`,
+`secondary_action_label`, `secondary_action_href`) through `create_entry`/`update_entry` and
+REST; links must be relative paths (`/contact`) or `http(s)` URLs. The manifest lists every
+kind's metadata keys as fields with `namespace: "metadata"`. `create_comment` (and
+`POST /api/v1/comments`, scope `comments:write`) adds an approved comment to a post.
+`get_dictionary` answers an empty dictionary: this starter's UI strings live in its templates,
+not in `resources/lang` (the Go twin answers its `resources/lang` strings).
 
 ## The API
 

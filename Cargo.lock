@@ -328,6 +328,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "buildy-mcp"
+version = "0.1.0"
+source = "git+https://github.com/buildytech/mcp?tag=v0.1.0#7af5c877a63ffd29677c7ea2ae89e342beb86033"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -878,6 +887,7 @@ name = "fasty-managed"
 version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
+ "buildy-mcp",
  "fasty-admin",
  "getrandom 0.3.4",
  "laravel-rust",
@@ -3201,9 +3211,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "foldhash",
  "indexmap",

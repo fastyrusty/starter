@@ -193,7 +193,15 @@ fn meta_columns(table: &str) -> &'static [&'static str] {
     match table {
         "posts" => &["author", "cover_image"],
         "pages" => &["show_in_nav"],
-        "services" => &["icon", "price_from_cents"],
+        "services" => &[
+            "icon",
+            "price_from_cents",
+            "stage",
+            "action_label",
+            "action_href",
+            "secondary_action_label",
+            "secondary_action_href",
+        ],
         "cases" => &["client", "cover_image", "service_id", "completed_on"],
         _ => &[],
     }
@@ -509,6 +517,23 @@ impl ManagedState {
                             v.insert(name_static(name), Cell::Null);
                         }
                         Value::String(s) => {
+                            let s = s.trim();
+                            if name.ends_with("_href") && !s.is_empty() && !href_ok(s) {
+                                refuse!(Problem::invalid(
+                                    &field,
+                                    format!(
+                                        "{k} must be a path on this site (/...) or an http(s) URL"
+                                    )
+                                ));
+                            }
+                            if (name.ends_with("_label") || name == "stage")
+                                && s.chars().count() > 80
+                            {
+                                refuse!(Problem::invalid(
+                                    &field,
+                                    format!("{k} is at most 80 characters")
+                                ));
+                            }
                             v.insert(name_static(name), null_if_empty(s));
                         }
                         _ => refuse!(Problem::invalid(&field, format!("{k} is a string"))),
@@ -975,6 +1000,93 @@ impl ManagedState {
         .await
     }
 
+    /// Adds a comment as the site owner (a token holder): approved at once. The checks are the
+    /// public form's (author name up to 80 characters, text of 2 to 2000), on a post that exists;
+    /// the text is stored trimmed and rendered escaped, as every comment is.
+    pub(crate) async fn create_comment(
+        &self,
+        who: &Actor,
+        input: &Map<String, Value>,
+    ) -> Done<Comment> {
+        if !has_table("comments").await || !has_table("posts").await {
+            return Ok(Err(Problem::invalid(
+                "entry_id",
+                "this site has no comments",
+            )));
+        }
+        for k in input.keys() {
+            if !["entry_id", "content", "author_name"].contains(&k.as_str()) {
+                return Ok(Err(Problem::invalid(k, format!("unknown field {k}"))));
+            }
+        }
+        let text_of = |k: &str| {
+            input
+                .get(k)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let entry_id = text_of("entry_id");
+        let content = text_of("content");
+        let n = content.chars().count();
+        if input.get("content").and_then(Value::as_str).is_none() || !(2..=2000).contains(&n) {
+            return Ok(Err(Problem::invalid(
+                "content",
+                "content must be a string of 2 to 2000 characters",
+            )));
+        }
+        let mut name = text_of("author_name");
+        if name.is_empty() {
+            name = self.site.name.clone();
+        }
+        if name.chars().count() > 80 {
+            return Ok(Err(Problem::invalid(
+                "author_name",
+                "author_name is at most 80 characters",
+            )));
+        }
+        db::transaction(async |_tx| {
+            let post: Option<Row> = db::table("posts")
+                .filter(col("id").eq(entry_id.clone()))
+                .first()
+                .await?;
+            if post.is_none() {
+                refuse!(Problem::invalid(
+                    "entry_id",
+                    "entry_id must be the id of a post"
+                ));
+            }
+            let stamp = now();
+            let id = new_id();
+            db::table("comments")
+                .insert(
+                    Values::new()
+                        .set("id", id.clone())
+                        .set("post_id", entry_id.clone())
+                        .set("author_name", name.clone())
+                        .set("body", content.clone())
+                        .set("status", "approved")
+                        .set("created_at", stamp.clone())
+                        .set("updated_at", stamp)
+                        .set("version", 1),
+                )
+                .await?;
+            let Some(out) = self
+                .comments_of(true, "", &id, "")
+                .await?
+                .into_iter()
+                .next()
+            else {
+                refuse!(Problem::not_found());
+            };
+            self.revise("comment", &id, "comment", out.version, &out, who, "created")
+                .await?;
+            Ok(Ok(out))
+        })
+        .await
+    }
+
     pub(crate) async fn delete_comment(&self, who: &Actor, id: &str) -> Done<()> {
         db::transaction(async |_tx| {
             let Some(current) = self.comments_of(true, "", id, "").await?.into_iter().next() else {
@@ -1019,7 +1131,9 @@ impl ManagedState {
                         }
                     }
                     "description" => {
-                        let Some(s) = x.as_str() else {
+                        // The framework turns an empty string into null (ConvertEmptyStringsToNull):
+                        // null clears the description, as "" does on the Go starter.
+                        let Some(s) = (if x.is_null() { Some("") } else { x.as_str() }) else {
                             refuse!(Problem::invalid("description", "description is a string"));
                         };
                         if !has_table("settings").await {
@@ -1159,6 +1273,23 @@ fn summary_column(src: &Source) -> &'static str {
         "excerpt" => "excerpt",
         _ => "summary",
     }
+}
+
+/// A path on this site (`/...`, not `//host`) or an absolute http(s) URL with a host.
+pub(crate) fn href_ok(s: &str) -> bool {
+    if s.chars().any(|c| c.is_whitespace() || c == '\\') {
+        return false;
+    }
+    if let Some(rest) = s.strip_prefix('/') {
+        return !rest.starts_with('/');
+    }
+    let lower = s.to_ascii_lowercase();
+    ["http://", "https://"].iter().any(|p| {
+        lower
+            .strip_prefix(p)
+            .and_then(|rest| rest.split(['/', '?', '#']).next())
+            .is_some_and(|host| !host.is_empty() && !host.starts_with('@'))
+    })
 }
 
 /// The metadata column names are the keys of [`meta_columns`]; [`Fields`] wants `'static` ones.

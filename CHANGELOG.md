@@ -9,7 +9,14 @@ any release may contain breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- Managed mode, `/mcp`: the tools, scopes, presets and transport come from the shared contract crate `buildy-mcp` (buildytech/mcp, git tag `v0.1.0`, allowed in `deny.toml`); tool names, arguments and scopes are unchanged. CI runs the contract's conformance suite at the pinned tag.
+- Managed mode: `update_settings` accepts an empty `description` (the Go twin's behavior).
+
 ### Added
+
+- Managed mode: `create_comment` (MCP, `comments:write`) and `POST /api/v1/comments` (an approved comment on a post); services take product metadata (`stage`, `action_label`, `action_href`, `secondary_action_label`, `secondary_action_href`; links relative or http(s)); the manifest lists every kind's metadata keys (fields with `namespace: "metadata"`). Third add-on migration (service action columns).
 
 - Managed mode, `/mcp`: `POST /mcp` JSON-RPC (initialize, ping, tools/list, tools/call, batches) with 27 tools over the same scopes as `/api/v1`; the REST reads moved into `reads.rs` so both share them.
 - Managed mode, media and graph: `POST /api/v1/media` (multipart or JSON base64; PNG, JPEG, WebP; 5 MB), `GET /api/v1/media`, `GET /api/v1/graph` (scope `graph:read`).
