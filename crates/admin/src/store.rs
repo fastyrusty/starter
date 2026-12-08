@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use laravel::db::{self, AnyRow, FromRow, Values, col};
+use laravel::db::{self, FromRow, Row as DbRow, Values, col};
 use serde_json::{Map, Value};
 
 use crate::schema::{Choice, Relation};
@@ -18,7 +18,7 @@ use crate::values::Record;
 pub struct Row(pub Record);
 
 impl FromRow for Row {
-    fn from_row(row: &AnyRow) -> laravel::Result<Self> {
+    fn from_row(row: &DbRow) -> laravel::Result<Self> {
         let mut map = Map::new();
         let names: Vec<String> = row.column_names().into_iter().map(str::to_owned).collect();
         for (index, name) in names.into_iter().enumerate() {

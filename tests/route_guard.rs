@@ -5,7 +5,7 @@
 //! - every `/admin…` and `/app…` route (except the login form) has `RequireAdmin`, and a guest
 //!   gets a redirect to `/admin/login` (or 401 when asking for JSON);
 //! - every route that changes state has CSRF protection, and a cross-site request without a
-//!   token gets 419 even from a signed-in admin;
+//!   token gets 403 with `X-CSRF-Error: token-mismatch` even from a signed-in admin;
 //! - every public POST route is throttled.
 
 use laravel::routing::RouteInfo;
@@ -137,12 +137,20 @@ async fn assert_writes_need_csrf(app: &Application) {
     for route in checked_routes(app) {
         for method in methods(route).filter(|m| WRITES.contains(m)) {
             let uri = fill(&route.uri);
-            let status = send(app, method, &uri)
+            let response = send(app, method, &uri)
                 .header("sec-fetch-site", "cross-site")
                 .with_session(json!({ "admin.id": id }))
-                .await
-                .status();
-            assert_eq!(status, 419, "{method} {uri} cross-site without a token");
+                .await;
+            assert_eq!(
+                response.status(),
+                403,
+                "{method} {uri} cross-site without a token"
+            );
+            assert_eq!(
+                response.header("x-csrf-error"),
+                Some("token-mismatch"),
+                "{method} {uri} cross-site without a token carries X-CSRF-Error"
+            );
         }
     }
 }

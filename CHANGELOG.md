@@ -15,6 +15,12 @@ any release may contain breaking changes.
 
 ### Changed
 
+- Upgraded laravel-rust from 0.2.0 to 0.3.0 (`sqlx` replaced by the framework's own driver layer). **Breaking for projects made from this starter:**
+  - Migrations take `&mut laravel::db::Transaction<'_>` instead of `&mut AnyTransaction<'_>` (the 10 migration files in `database/`, `crates/admin` and `crates/managed`). `AnyRow` is now `Row`, `AnyConnection` is `Connection`.
+  - A missing or mismatched CSRF token now gets `403 Forbidden` with the header `X-CSRF-Error: token-mismatch` instead of `419`. Clients that checked for `419` must check the header.
+  - The server closes connections that send no request for 75 s (`SERVER_IDLE_TIMEOUT`, `0` disables). `deploy/Caddyfile.example` sets Caddy's upstream `keepalive 60s` below that.
+- `docs/laravel-rust-gaps.md` re-checked for 0.3.0: the error-page CSP nonce is partial (only when the app sets a nonce), the driverless-package build still fails (now on the empty driver enums), the other gaps are unchanged.
+
 - Managed mode, `/mcp`: the tools, scopes, presets and transport come from the shared contract crate `buildy-mcp` (buildytech/mcp, git tag `v0.1.0`, allowed in `deny.toml`); tool names, arguments and scopes are unchanged. CI runs the contract's conformance suite at the pinned tag.
 - Managed mode: `update_settings` accepts an empty `description` (the Go twin's behavior).
 

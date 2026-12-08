@@ -30,7 +30,7 @@ The column conventions of the table above are two helpers in `admin::migrate`, s
 reads like a Laravel one:
 
 ```rust
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             id(table);                                   // text("id").primary()

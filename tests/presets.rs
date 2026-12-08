@@ -409,5 +409,6 @@ async fn markdown_preview_rejects_cross_site_posts(app: Application) {
         .header("accept", "application/json")
         .json(json!({"markdown": "**hi**"}))
         .await
-        .assert_status(419);
+        .assert_status(403)
+        .assert_header("x-csrf-error", "token-mismatch");
 }

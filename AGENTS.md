@@ -8,7 +8,7 @@ deviations in `docs/ui8kit.md`).
 
 ## What this is
 
-A website as **one Rust binary** (`site`): [Laravel Rust](https://laravel.com/rust) 0.2.0
+A website as **one Rust binary** (`site`): [Laravel Rust](https://laravel.com/rust) 0.3.0
 (Axum/Tokio) + SQLite + MiniJinja templates + a Filament-style admin panel. Templates and
 CSS/JS are embedded in the binary. Five presets share the code; `APP_PRESET` picks one:
 
@@ -61,7 +61,7 @@ random password in `$APP_DATA_DIR/initial-admin-password` (0600) unless `ADMIN_P
 `site --help`.
 
 Builds must work offline after `cargo fetch --locked`: never add git dependencies, keep
-`Cargo.lock` committed, prefer crates without C dependencies (SQLite is bundled by sqlx).
+`Cargo.lock` committed, prefer crates without C dependencies (SQLite is bundled by laravel-rust through rusqlite since 0.3.0).
 The toolchain is pinned in `rust-toolchain.toml`. On small machines use `JOBS=4 make verify`.
 
 ## Layout
@@ -92,7 +92,7 @@ crates/admin/          admin panel: schema.rs (Field/Column/Table), resource.rs,
 crates/managed/        BuildY managed-mode add-on: /api/v1 contract API + API tokens, registered only
                        with BUILDY_MANAGED=1 on PostgreSQL (docs/managed.md, scripts/managed-smoke.sh)
 tests/presets.rs       feature tests per preset (#[laravel::test])
-tests/route_guard.rs   walks the route table: RequireAdmin, CSRF (419), Throttle on public writes
+tests/route_guard.rs   walks the route table: RequireAdmin, CSRF (403 + `X-CSRF-Error: token-mismatch`), Throttle on public writes
 tests/permissions.rs   role × action matrix over HTTP (the spec of the policies)
 tests/snapshots.rs     insta HTML snapshots of key pages (tests/snapshots/*.snap)
 tests/assets.rs        UI asset URLs are root-relative; ASSET_URL prefix

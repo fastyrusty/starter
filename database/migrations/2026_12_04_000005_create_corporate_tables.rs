@@ -1,8 +1,8 @@
 use admin::migrate::{id, timestamps};
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 // Preset: corporate. Pages, services, team, cases, contact-form leads.
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("pages", |table| {
             id(table);

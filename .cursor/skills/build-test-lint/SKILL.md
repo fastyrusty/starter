@@ -35,5 +35,5 @@ Common failures:
 - *undefined value* in a template — strict mode; use `is defined` or `|default`.
 - *NOT NULL constraint failed* — give the field a `default_value`, or make the column nullable in a new migration.
 - *400 Bad Request* in production — the request host differs from `APP_URL`.
-- *419 / CSRF* — the form lacks `{{ csrf_field() }}` or JS lacks the `X-CSRF-TOKEN` header.
+- *403 with `X-CSRF-Error: token-mismatch` / CSRF* — the form lacks `{{ csrf_field() }}` or JS lacks the `X-CSRF-TOKEN` header.
 - *address already in use* — another process holds the port; pick another `PORT`.

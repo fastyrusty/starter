@@ -5,6 +5,13 @@ example.com {
 	reverse_proxy 127.0.0.1:8000 {
 		health_uri /healthz
 		health_interval 30s
+		# Keep idle upstream connections for less time than the app server does, so Caddy never
+		# reuses a connection the app just closed (the app closes them after 75 s on Laravel Rust
+		# 0.3.0, SERVER_IDLE_TIMEOUT; after 2 min on Laravel Go 0.2.0). Caddy's default is 2m.
+		# See deploy/README.md.
+		transport http {
+			keepalive 60s
+		}
 	}
 
 	header {

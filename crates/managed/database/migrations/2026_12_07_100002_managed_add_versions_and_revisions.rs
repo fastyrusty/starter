@@ -2,7 +2,7 @@
 // `revisions` table: one snapshot per API/MCP/Studio/agent save. A preset export lacks some of
 // the tables; those are skipped. Registered only on a managed project.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 const VERSIONED: &[&str] = &[
     "posts",
@@ -16,7 +16,7 @@ const VERSIONED: &[&str] = &[
     "settings",
 ];
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     for table in VERSIONED {
         if !tx.schema().has_table(*table).await? || tx.schema().has_column(*table, "version").await? {
             continue;

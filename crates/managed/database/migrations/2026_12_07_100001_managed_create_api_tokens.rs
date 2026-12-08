@@ -1,9 +1,9 @@
 // Managed add-on: API tokens. Hashes only (SHA-256 of the secret); `prefix` is the lookup key.
 // Registered only on a managed project, so an unmanaged SQLite database never has this table.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("api_tokens", |table| {
             table.text("id").primary();

@@ -48,6 +48,5 @@ Policies are in `crates/admin/src/auth.rs` (`ResourcePolicy`, `PanelPolicy`); ad
 there. The table above is `MATRIX` in `tests/permissions.rs`, which checks it over HTTP
 (status and whether the write really happened): change a policy and that table together.
 `tests/route_guard.rs` walks the route table: every `/admin` and `/app` route needs
-`RequireAdmin` (guests get a redirect or 401), every write needs CSRF (cross-site without a
-token is 419) and every public write a `Throttle`. App pages outside `/admin` (CRM pipeline, kanban boards) use the same
+`RequireAdmin` (guests get a redirect or 401), every write needs CSRF (cross-site without a token is 403 with `X-CSRF-Error: token-mismatch`) and every public write a `Throttle`. App pages outside `/admin` (CRM pipeline, kanban boards) use the same
 `RequireAdmin` middleware.

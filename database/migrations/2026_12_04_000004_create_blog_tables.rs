@@ -1,8 +1,8 @@
 use admin::migrate::{id, timestamps};
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 // Preset: blog. Categories, tags, posts, comments.
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("categories", |table| {
             id(table);

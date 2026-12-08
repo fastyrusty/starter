@@ -9,7 +9,7 @@
   "stack": {
     "language": "rust",
     "toolchain": "1.100.1",
-    "framework": "laravel-rust 0.2.0",
+    "framework": "laravel-rust 0.3.0",
     "database": "sqlite",
     "templates": "minijinja"
   },

@@ -11,10 +11,10 @@ Example: an `events` resource in the `corporate` preset.
    than existing files) with the schema builder, never raw SQL:
    ```rust
    use admin::migrate::{id, timestamps};
-   use laravel::db::AnyTransaction;
+   use laravel::db::Transaction;
 
    // Preset: corporate. Events.
-   pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+   pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
        tx.schema()
            .create("events", |table| {
                id(table);

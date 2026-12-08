@@ -1,8 +1,8 @@
 use admin::migrate::{id, timestamps};
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 // Preset: shop. Categories, products, orders (no real payment).
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("product_categories", |table| {
             id(table);

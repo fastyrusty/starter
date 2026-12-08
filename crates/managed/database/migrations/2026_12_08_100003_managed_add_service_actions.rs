@@ -2,7 +2,7 @@
 // call-to-action links), nullable. A site that already has them keeps its columns; a preset export
 // without services skips it. Registered only on a managed project.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 const COLUMNS: &[&str] = &[
     "stage",
@@ -12,7 +12,7 @@ const COLUMNS: &[&str] = &[
     "secondary_action_href",
 ];
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     if !tx.schema().has_table("services").await? {
         return Ok(());
     }

@@ -112,6 +112,26 @@ Caddy, so form throttling works per visitor. If Caddy runs elsewhere, put its ad
 Never set `TRUSTED_PROXIES=*`: any client could then fake `X-Forwarded-For` and get a fresh
 rate-limit bucket on every request.
 
+**Idle connections.** Since laravel-rust 0.3.0 the app closes a connection that sends no request
+for 75 seconds (`SERVER_IDLE_TIMEOUT` in seconds, `0` disables it; active requests, streams and
+upgraded connections are not affected). Caddy keeps idle upstream connections for 2 minutes by
+default, so after a quiet spell it could reuse a connection the app already closed and answer
+502, mostly on non-idempotent requests such as form POSTs. `deploy/Caddyfile.example` therefore
+sets a shorter upstream keepalive:
+
+```caddyfile
+reverse_proxy 127.0.0.1:8000 {
+	transport http {
+		keepalive 60s
+	}
+}
+```
+
+If you change `SERVER_IDLE_TIMEOUT`, keep it above Caddy's `keepalive`. The
+`Content-Security-Policy` in the example still allows `style-src 'unsafe-inline'`: the
+framework's error pages have inline `<style>`, and they only carry a CSP nonce when the app
+sets one per request, which the starter does not (`docs/laravel-rust-gaps.md`).
+
 ## 4. Every deploy
 
 ```sh

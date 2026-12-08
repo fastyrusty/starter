@@ -1,10 +1,10 @@
 // fasty-admin core schema: admin users, runtime content types and records, media library.
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
 use crate::migrate::{id, timestamps};
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("admin_users", |table| {
             id(table);
