@@ -1103,8 +1103,24 @@ async fn content_types_and_their_records_are_written_through_the_api(app: Applic
         .find(|r| r["record"]["id"] == "recipes")
         .expect("the type is in the manifest")
         .clone();
-    assert_eq!(res["content_type"]["id"], type_id.as_str());
-    assert_eq!(manifest["links"]["content_types"], "/api/v1/content-types");
+    assert_eq!(
+        res["record"]["capabilities"],
+        serde_json::json!(["read", "write"])
+    );
+    // Codex manifest.schema.json: Manifest and Resource take no other keys.
+    let keys = |v: &serde_json::Value| {
+        let mut k: Vec<String> = v.as_object().expect("object").keys().cloned().collect();
+        k.sort();
+        k
+    };
+    assert_eq!(keys(&manifest), ["name", "resources", "version"]);
+    assert_eq!(keys(&res), ["record"]);
+    let by_slug: serde_json::Value = app
+        .get("/api/v1/content-types/recipes")
+        .token(&reader)
+        .await
+        .json();
+    assert_eq!(by_slug["id"], type_id.as_str());
 
     // A record is an entry of kind = the type's slug.
     let made = app

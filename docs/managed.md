@@ -68,7 +68,7 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 
 | Route | Without a token | Notes |
 |---|---|---|
-| `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type also has `content_type: {id, href}`; `links: {content_types, openapi}` |
+| `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type's record id is its slug (`/content-types/{slug}`); no keys beyond Codex `manifest.schema.json` |
 | `GET /api/v1/openapi.json` | yes | the routes below |
 | `GET /api/v1/entries` | published only | `kind`, `status`, `q`, `locale`, `visibility`, `page`, `per_page` (max 100) |
 | `GET /api/v1/entries/{id}` | published only | |

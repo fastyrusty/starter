@@ -845,15 +845,16 @@ impl ManagedState {
                 ];
                 fs.extend(declared);
                 let name = text(&t.0, "name");
-                resources.push(serde_json::json!({
-                    "record": record(&slug, or(&name, &slug), Value::from(fs)),
-                    "content_type": {"id": text(&t.0, "id"), "href": format!("{}/content-types/{}", crate::PREFIX, text(&t.0, "id"))},
-                }));
+                resources.push(
+                    serde_json::json!({"record": record(&slug, or(&name, &slug), Value::from(fs))}),
+                );
             }
         }
+        // Codex manifest.schema.json allows no other keys (Manifest and Resource are closed): the
+        // content types API is found through openapi.json, and a runtime record type's id is
+        // the slug /content-types/{id} takes.
         Ok(
-            serde_json::json!({"name": self.site.name, "version": self.site.version, "resources": resources,
-                "links": {"content_types": format!("{}/content-types", crate::PREFIX), "openapi": format!("{}/openapi.json", crate::PREFIX)}}),
+            serde_json::json!({"name": self.site.name, "version": self.site.version, "resources": resources}),
         )
     }
 }
