@@ -24,6 +24,13 @@ Every preset also has: `/admin` (panel), `/admin/types` (runtime content types),
 `/admin/media` (uploads), `/c/{type}` + `/c/{type}/{id}` (published content-type records),
 `/media/{file}`, `/healthz`.
 
+**Headless** (Cargo feature `headless`, corporate/blog/shop only): no `/admin` routes, views or
+handlers; the public site, `/media/{file}`, the managed API and the tables stay. Build with
+`cargo build --no-default-features --features headless,blog` or `make build HEADLESS=1
+PRESET=blog`; export with `HEADLESS=1 scripts/export-preset.sh blog <out>`. A full build turns the
+panel off at run time with `ADMIN_ENABLED=false`. Panel-only code carries
+`#[cfg(not(feature = "headless"))]`; details in `docs/admin.md` ("Without the panel").
+
 ## Rust is the reference
 
 This starter is the reference for its Go twin [fastygo/laravel-starter](https://github.com/fastygo/laravel-starter).
@@ -44,6 +51,7 @@ make coverage                  # line coverage with floors (cargo-llvm-cov), as 
 make dev PRESET=blog PORT=8000 # dev server on 127.0.0.1:8000; GET /healthz = 200 when ready
 make test                      # cargo test --locked --workspace (minus the generated ui8kit crate)
 make smoke PRESET=shop         # curl end-to-end check (starts the binary on a temp data dir)
+make clippy test HEADLESS=1 PRESET=blog  # the headless build (no admin panel) of one preset
 make release                   # target/release/site, single binary
 make css                       # rebuild crates/ui/assets/ui8kit.css after class changes (CI checks it)
 make ui8px                     # ui8px 0.5.0 lint of the kit layer and every view, must be 0 violations (needs node)

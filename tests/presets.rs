@@ -80,7 +80,7 @@ async fn contact_form_validates_and_stores_a_lead(app: Application) {
     assert_eq!(app::data::text(&lead, "status"), "new");
 }
 
-#[cfg(feature = "corporate")]
+#[cfg(all(feature = "corporate", not(feature = "headless")))]
 #[laravel::test(app = corporate)]
 async fn admin_requires_login_and_creates_records(app: Application) {
     let id = seeded(Preset::Corporate).await;
@@ -128,7 +128,7 @@ async fn admin_requires_login_and_creates_records(app: Application) {
         .assert_see("$1,000.00");
 }
 
-#[cfg(feature = "corporate")]
+#[cfg(all(feature = "corporate", not(feature = "headless")))]
 #[laravel::test(app = corporate)]
 async fn admin_login_with_password_works(app: Application) {
     seeded(Preset::Corporate).await;
@@ -353,10 +353,12 @@ async fn kanban_board_adds_and_moves_tasks(app: Application) {
 
 // ---------------------------------------------------------------- markdown editor (any preset)
 
+#[cfg(not(feature = "headless"))]
 fn first_preset() -> Application {
     app::testing::configure().create()
 }
 
+#[cfg(not(feature = "headless"))]
 fn first_compiled() -> Preset {
     Preset::ALL
         .into_iter()
@@ -364,6 +366,7 @@ fn first_compiled() -> Preset {
         .expect("a compiled preset")
 }
 
+#[cfg(not(feature = "headless"))]
 #[laravel::test(app = first_preset)]
 async fn markdown_preview_requires_an_admin(app: Application) {
     seeded(first_compiled()).await;
@@ -378,6 +381,7 @@ async fn markdown_preview_requires_an_admin(app: Application) {
         .assert_redirect();
 }
 
+#[cfg(not(feature = "headless"))]
 #[laravel::test(app = first_preset)]
 async fn markdown_preview_renders_sanitized_html(app: Application) {
     let id = seeded(first_compiled()).await;
@@ -400,6 +404,7 @@ async fn markdown_preview_renders_sanitized_html(app: Application) {
     assert!(html.contains("noopener"), "{html}");
 }
 
+#[cfg(not(feature = "headless"))]
 #[laravel::test(app = first_preset)]
 async fn markdown_preview_rejects_cross_site_posts(app: Application) {
     let id = seeded(first_compiled()).await;

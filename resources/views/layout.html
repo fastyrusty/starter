@@ -18,7 +18,9 @@
     {% endcall %}
     {% call kit.box({'Class': 'ml-auto flex items-center gap-2'}) %}
       {{ ui.theme_toggle() }}
+      {%- if site.admin_url %}
       {{ ui.button("Admin", href=site.admin_url, variant="outline", size="sm") }}
+      {%- endif %}
     {% endcall %}
   {% endcall %}
 {% endcall %}

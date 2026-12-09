@@ -127,20 +127,51 @@ jobs:
           kill "$pid" 2>/dev/null || true
           if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
 
-  presets:
-    name: preset ${{ matrix.preset }} alone
+  headless:
+    name: headless (no admin panel)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        preset: [crm, kanban, blog, corporate, shop]
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
-          key: preset-${{ matrix.preset }}
+          key: headless
+      - run: cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps --no-default-features --features headless,corporate,blog,shop -- -D warnings
+      - run: cargo test --locked --workspace --exclude ui8kit_minijinja --no-default-features --features headless,corporate,blog,shop
+      - run: cargo build --locked --no-default-features --features headless,corporate,blog,shop
+      - name: Smoke test the headless presets
+        run: for p in blog corporate shop; do HEADLESS=1 scripts/smoke.sh "$p"; done
+      # crm and kanban sign in through the panel: with `headless` they must not compile.
+      - name: headless + crm / kanban is a build error
+        run: |
+          for p in crm kanban; do
+            if cargo check --locked --no-default-features --features "headless,$p" 2> "$RUNNER_TEMP/$p.log"; then
+              echo "headless,$p compiled"; exit 1
+            fi
+            grep -q "feature leaves the admin panel out" "$RUNNER_TEMP/$p.log" || { cat "$RUNNER_TEMP/$p.log"; exit 1; }
+            echo "ok   headless,$p refused"
+          done
+
+  presets:
+    name: preset ${{ matrix.preset }} alone (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [crm, kanban, blog, corporate, shop]
+        mode: [full, headless]
+        exclude:
+          - { preset: crm, mode: headless }
+          - { preset: kanban, mode: headless }
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: preset-${{ matrix.preset }}-${{ matrix.mode }}
       - name: Export the preset as BuildY would
+        env:
+          HEADLESS: ${{ matrix.mode == 'headless' && '1' || '' }}
         run: scripts/export-preset.sh ${{ matrix.preset }} "$RUNNER_TEMP/site"
       - name: Build and test the export
         working-directory: ${{ runner.temp }}/site
@@ -202,6 +233,16 @@ jobs:
           DB_CONNECTION=sqlite target/debug/site migrate --force --data-dir "$data"
           DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_parity" target/debug/site migrate --force --data-dir "$data"
           python3 scripts/schema-parity.py "$data/database.sqlite" site_parity
+      - name: Managed API in a headless build on PostgreSQL (no panel, the API writes)
+        env:
+          PGPASSWORD: site
+          HEADLESS: "1"
+        run: |
+          cargo build --locked --no-default-features --features headless,blog,corporate,laravel-rust/database-postgres,fasty-admin/postgres
+          for p in blog corporate; do
+            psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS headless_$p" -c "CREATE DATABASE headless_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/headless_$p" scripts/managed-smoke.sh "$p"
+          done
 
   mcp:
     name: MCP conformance (pinned buildytech/mcp, ${{ matrix.preset }})

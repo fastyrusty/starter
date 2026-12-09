@@ -6,7 +6,11 @@
 //!   gets a redirect to `/admin/login` (or 401 when asking for JSON);
 //! - every route that changes state has CSRF protection, and a cross-site request without a
 //!   token gets 403 with `X-CSRF-Error: token-mismatch` even from a signed-in admin;
-//! - every public POST route is throttled.
+//! - every public POST route is throttled;
+//! - the managed contract API (`/api/v1…`, `/mcp`) is the exception to the CSRF rule: it has no
+//!   cookie session and no CSRF check, by design (a Bearer token in `Authorization` is the
+//!   credential, and a browser never sends it cross-site), so a write without the token gets
+//!   401. Checked with the add-on mounted by `ManagedServiceProvider::for_tests`.
 
 use laravel::routing::RouteInfo;
 use laravel::testing::TestRequest;
@@ -18,6 +22,14 @@ const GUEST_ALLOWED: &[(&str, &str)] = &[("GET", "/admin/login"), ("POST", "/adm
 
 /// Framework routes that authenticate by other means (Laravel Rust's signed workflow URLs).
 const FRAMEWORK: &[&str] = &["/_workflow/resume"];
+
+/// The managed contract API: Bearer tokens, no session, no CSRF (see the module docs).
+const TOKEN_API: &[&str] = &["/api/v1", "/mcp"];
+
+/// Token-API writes that answer without a token: the MCP transport's DELETE (session end) is
+/// not offered and answers 405 to everyone. (Reads may be public: published entries, the
+/// manifest; `tests/managed.rs` covers which.)
+const TOKEN_API_OPEN_WRITES: &[(&str, &str)] = &[("DELETE", "/mcp")];
 
 const WRITES: &[&str] = &["POST", "PUT", "PATCH", "DELETE"];
 
@@ -64,6 +76,12 @@ fn send(app: &Application, method: &str, uri: &str) -> TestRequest {
     }
 }
 
+fn is_token_api(uri: &str) -> bool {
+    TOKEN_API
+        .iter()
+        .any(|p| uri == *p || uri.starts_with(&format!("{p}/")))
+}
+
 fn has(route: &RouteInfo, middleware: &str) -> bool {
     route.middleware.iter().any(|m| m.ends_with(middleware))
 }
@@ -72,9 +90,10 @@ fn checked_routes(app: &Application) -> Vec<&RouteInfo> {
     let routes: Vec<&RouteInfo> = app
         .routes()
         .iter()
-        .filter(|r| !FRAMEWORK.contains(&r.uri.as_str()))
+        .filter(|r| !FRAMEWORK.contains(&r.uri.as_str()) && !is_token_api(&r.uri))
         .collect();
-    assert!(routes.len() > 10, "the route table looks empty");
+    // A headless blog has few routes (public pages, /media, /healthz).
+    assert!(routes.len() > 5, "the route table looks empty");
     routes
 }
 
@@ -155,6 +174,38 @@ async fn assert_writes_need_csrf(app: &Application) {
     }
 }
 
+/// The token API: no session or CSRF middleware on any route, and no write without a token.
+async fn assert_token_api_needs_a_token(app: &Application) {
+    let routes: Vec<&RouteInfo> = app
+        .routes()
+        .iter()
+        .filter(|r| is_token_api(&r.uri))
+        .collect();
+    assert!(
+        routes.iter().any(|r| r.uri.starts_with("/api/v1/")),
+        "the managed API is not mounted"
+    );
+    for route in routes {
+        for method in methods(route) {
+            let name = format!("{method} {} ({})", route.uri, route.handler);
+            for session in ["::StartSession", "::PreventRequestForgery"] {
+                assert!(!has(route, session), "{name}: {session} on a token route");
+            }
+            if !WRITES.contains(&method)
+                || TOKEN_API_OPEN_WRITES.contains(&(method, route.uri.as_str()))
+            {
+                continue;
+            }
+            let uri = fill(&route.uri);
+            let response = send(app, method, &uri)
+                .header("accept", "application/json")
+                .header("content-type", "application/json")
+                .await;
+            assert_eq!(response.status(), 401, "{name} without a token");
+        }
+    }
+}
+
 /// One module per preset (each is its own application), compiled only with its feature.
 macro_rules! guard_tests {
     ($($feature:literal => $preset:ident),* $(,)?) => {$(
@@ -164,6 +215,22 @@ macro_rules! guard_tests {
 
             fn make() -> Application {
                 app::testing::preset($feature).create()
+            }
+
+            fn make_managed() -> Application {
+                app::testing::preset($feature)
+                    .with_providers(|providers| {
+                        providers.add(managed::ManagedServiceProvider::for_tests(
+                            app::managed_site,
+                        ));
+                    })
+                    .create()
+            }
+
+            #[laravel::test(app = make_managed)]
+            async fn managed_route_table_is_protected(app: Application) {
+                assert_route_table(&app);
+                assert_token_api_needs_a_token(&app).await;
             }
 
             #[laravel::test(app = make)]

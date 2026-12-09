@@ -3,6 +3,7 @@
 //! `docs/auth.md` shows the same one. Change a policy → change this table, in the same commit.
 //!
 //! Uses the `settings` resource, which every preset has.
+#![cfg(not(feature = "headless"))] // the panel's role matrix: no panel in a headless build
 
 use laravel::testing::prelude::*;
 

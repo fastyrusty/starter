@@ -25,6 +25,20 @@ pub fn site_name(preset: Preset) -> String {
     }
 }
 
+/// The panel link in the public header: empty (no button) in a `headless` build or with
+/// `ADMIN_ENABLED=false`, where `/admin` answers 404.
+fn admin_url() -> &'static str {
+    if cfg!(feature = "headless")
+        || !laravel::config()
+            .section::<admin::auth::AdminConfig>()
+            .enabled
+    {
+        ""
+    } else {
+        "/admin"
+    }
+}
+
 /// Render a `site::` view with the layout data every page needs: `site`, `active`, `status`.
 pub fn render(session: &Session, name: &str, active: &str, data: Value) -> View {
     let preset = Preset::current();
@@ -50,7 +64,7 @@ pub fn render(session: &Session, name: &str, active: &str, data: Value) -> View 
             "preset": preset.as_str(),
             "tagline": preset.tagline(),
             "nav": nav,
-            "admin_url": "/admin",
+            "admin_url": admin_url(),
             "year": laravel::now().strftime("%Y").to_string(),
             "cart_count": cart_count,
             "shop": preset == Preset::Shop,

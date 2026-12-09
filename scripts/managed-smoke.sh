@@ -5,6 +5,9 @@
 #
 #   cargo build --features laravel-rust/database-postgres,fasty-admin/postgres
 #   DATABASE_URL=postgres://site:site@127.0.0.1:5432/site_blog scripts/managed-smoke.sh blog
+#
+# HEADLESS=1 (a `headless` build, no admin panel) also checks that /admin… answers 404 while
+# the API works.
 set -euo pipefail
 
 PRESET="${1:?usage: DATABASE_URL=postgres://... scripts/managed-smoke.sh <blog|corporate> [port]}"
@@ -43,6 +46,9 @@ check() {
 }
 
 check 200 /healthz
+if [[ -n "${HEADLESS:-}" ]]; then
+  for path in /admin /admin/login; do check 404 "$path"; done
+fi
 check 200 /api/v1/manifest "j['resources']"
 check 200 /api/v1/settings "j['id']=='site' and j['locale']=='en'"
 check 200 /api/v1/openapi.json "'/entries' in j['paths']"

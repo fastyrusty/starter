@@ -14,6 +14,13 @@
     "templates": "minijinja"
   },
   "preset": "corporate",
+  "mode": "full",
+  "headless": {
+    "description": "No admin panel: /admin answers 404, the public site, /media and the managed API stay. Content is edited through the API or MCP.",
+    "presets": ["corporate", "blog", "shop"],
+    "features": ["headless"],
+    "export": "HEADLESS=1 scripts/export-preset.sh {preset} {out}"
+  },
   "presets": [
     { "id": "corporate", "title": "Corporate site", "description": "Pages, services, team, cases and a contact form that stores leads.", "env": { "APP_PRESET": "corporate" }, "docs": "docs/presets/corporate.md" },
     { "id": "blog", "title": "Blog", "description": "Posts with Markdown, categories, tags and moderated comments.", "env": { "APP_PRESET": "blog" }, "docs": "docs/presets/blog.md" },
@@ -59,6 +66,7 @@
     { "name": "TRUSTED_PROXIES", "default": "127.0.0.1,::1", "description": "Comma-separated proxy IPs/CIDRs whose X-Forwarded-* headers are trusted; never *" },
     { "name": "ADMIN_EMAIL", "default": "admin@example.com", "description": "First admin account" },
     { "name": "ADMIN_PASSWORD", "default": "password", "description": "First admin password. In production it must be 12+ characters and not `password`; otherwise a random one is written to $APP_DATA_DIR/initial-admin-password", "secret": true },
+    { "name": "ADMIN_ENABLED", "default": "true", "description": "false: no admin panel at run time (/admin answers 404, no Admin button); the API stays. A headless build has no panel at all" },
     { "name": "ADMIN_AUTH", "default": "local", "description": "local (built-in users) or oidc (see docs/auth.md)" }
   ]
 }

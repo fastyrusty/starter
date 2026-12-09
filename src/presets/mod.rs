@@ -2,7 +2,10 @@
 //! (`seed`). The running preset comes from `APP_PRESET` (or `--preset`). A preset's Cargo
 //! feature can be switched off; `scripts/export-preset.sh` removes the others entirely.
 
-use admin::{Column, Field, Form, Panel, RequireAdmin, Resource, Table};
+use admin::RequireAdmin;
+#[cfg(not(feature = "headless"))]
+use admin::{Column, Field, Form, Panel, Resource, Table};
+#[cfg(not(feature = "headless"))]
 use laravel::config::Config;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -183,7 +186,8 @@ impl Preset {
     }
 }
 
-/// Build the admin panel for the configured preset.
+/// Build the admin panel for the configured preset (not in a `headless` build).
+#[cfg(not(feature = "headless"))]
 pub fn panel(config: &Config) -> Panel {
     let starter = config.section::<StarterConfig>();
     let preset = Preset::from_config(starter);
@@ -210,6 +214,7 @@ pub fn panel(config: &Config) -> Panel {
     panel.resource(settings_resource())
 }
 
+#[cfg(not(feature = "headless"))]
 fn settings_resource() -> Resource {
     Resource::table("settings")
         .label("Setting", "Settings")

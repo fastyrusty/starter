@@ -1,6 +1,8 @@
 //! Corporate preset: pages, services, team, cases and contact-form leads.
 
-use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Row, Table, Widget, choices};
+use admin::Row;
+#[cfg(not(feature = "headless"))]
+use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Table, Widget, choices};
 use laravel::db::{self, col};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
@@ -11,7 +13,9 @@ use serde_json::json;
 use crate::data::{self, objects};
 use crate::site::render;
 
+#[cfg(not(feature = "headless"))]
 const PUBLISH: &[(&str, &str)] = &[("draft", "Draft"), ("published", "Published")];
+#[cfg(not(feature = "headless"))]
 const LEAD_STATUS: &[(&str, &str)] = &[
     ("new", "New"),
     ("contacted", "Contacted"),
@@ -22,6 +26,7 @@ const LEAD_STATUS: &[(&str, &str)] = &[
 // ------------------------------------------------------------------ typed inputs
 
 /// Saved by the admin "Pages" resource.
+#[cfg(not(feature = "headless"))]
 #[laravel::input]
 #[validate(anyone)]
 #[derive(Serialize)]
@@ -39,6 +44,7 @@ pub struct PageInput {
 }
 
 /// Saved by the admin "Services" resource.
+#[cfg(not(feature = "headless"))]
 #[laravel::input]
 #[validate(anyone)]
 #[derive(Serialize)]
@@ -76,6 +82,7 @@ pub struct LeadInput {
 }
 
 /// The admin "Leads" form: the contact form plus a status.
+#[cfg(not(feature = "headless"))]
 #[laravel::input]
 #[validate(anyone)]
 #[derive(Serialize)]
@@ -96,6 +103,8 @@ pub struct LeadAdminInput {
 
 // ------------------------------------------------------------------ admin
 
+/// The admin resources of this preset (not in a `headless` build).
+#[cfg(not(feature = "headless"))]
 pub fn panel(panel: Panel) -> Panel {
     panel
         .widget(Widget::count("New leads", "leads"))

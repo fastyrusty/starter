@@ -1,6 +1,8 @@
 //! Blog preset: posts, categories, tags and moderated comments.
 
-use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Row, Table, Widget, choices};
+use admin::Row;
+#[cfg(not(feature = "headless"))]
+use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Table, Widget, choices};
 use laravel::db::{self, col};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
@@ -11,11 +13,13 @@ use serde_json::{Value, json};
 use crate::data::{self, objects};
 use crate::site::render;
 
+#[cfg(not(feature = "headless"))]
 const POST_STATUS: &[(&str, &str)] = &[
     ("draft", "Draft"),
     ("published", "Published"),
     ("archived", "Archived"),
 ];
+#[cfg(not(feature = "headless"))]
 const COMMENT_STATUS: &[(&str, &str)] = &[
     ("pending", "Pending"),
     ("approved", "Approved"),
@@ -26,6 +30,7 @@ const PER_PAGE: u64 = 10;
 // ------------------------------------------------------------------ typed inputs
 
 /// Saved by the admin "Posts" resource.
+#[cfg(not(feature = "headless"))]
 #[laravel::input]
 #[validate(anyone)]
 #[derive(Serialize)]
@@ -65,6 +70,8 @@ pub struct CommentInput {
 
 // ------------------------------------------------------------------ admin
 
+/// The admin resources of this preset (not in a `headless` build).
+#[cfg(not(feature = "headless"))]
 pub fn panel(panel: Panel) -> Panel {
     panel
         .widget(Widget::count("Posts", "posts"))

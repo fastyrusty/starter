@@ -8,7 +8,9 @@
     <p class="mx-auto max-w-2xl text-lg text-muted-foreground">{{ site.tagline }}</p>
     <div class="flex flex-wrap gap-2 justify-center">
       {{ ui.button(cta.label, href=cta.url, size="lg") }}
+      {%- if site.admin_url %}
       {{ ui.button("Admin panel", href=site.admin_url, variant="outline", size="lg") }}
+      {%- endif %}
     </div>
   </div>
 </section>

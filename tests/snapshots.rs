@@ -5,6 +5,9 @@
 //! Update after an intended change, then read the diff before committing:
 //!     INSTA_UPDATE=always cargo test --test snapshots
 //! (or `cargo insta review` if cargo-insta is installed). CI never writes snapshots.
+//!
+//! Full builds only: a `headless` page has no Admin button (`tests/headless.rs` checks that).
+#![cfg(not(feature = "headless"))]
 
 use laravel::testing::prelude::*;
 

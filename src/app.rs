@@ -12,6 +12,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_providers(|providers| {
             providers.add(ui::UiServiceProvider);
             providers.add(admin::AdminCore);
+            #[cfg(not(feature = "headless"))]
             providers.add(admin::AdminPanel::new(presets::panel));
             providers.add(managed::ManagedServiceProvider::new(managed_site));
         })

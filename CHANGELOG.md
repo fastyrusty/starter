@@ -12,9 +12,13 @@ any release may contain breaking changes.
 ### Added
 
 - Managed mode: `POST /api/v1/tokens` and `DELETE /api/v1/tokens/{id}` (scope `tokens:write`), the same token create and revoke over REST as the Go twin.
+- Headless builds: the Cargo feature `headless` leaves the admin panel out (no `/admin` routes, views or handlers, no first-admin seed, no Admin button); the public site, `/media/{file}`, the managed API and the tables stay. Corporate, blog and shop only: `headless` with `crm` or `kanban` is a build error. `HEADLESS=1` for `scripts/export-preset.sh`, `scripts/smoke.sh`, `scripts/managed-smoke.sh` and the Makefile; a headless export has `"mode": "headless"` and `"admin": null` in `buildy.template.json` (the repository's template says `"mode": "full"` and describes the headless variant). CI: job `headless` (clippy, tests, smoke, and a check that `headless,crm` and `headless,kanban` do not compile), `preset <p> alone (full|headless)`, and a headless managed-API smoke in `postgres`. `tests/headless.rs`.
+- `ADMIN_ENABLED` (default `true`): `false` turns the panel off at run time in a full build (`/admin` answers 404, no Admin button; the API stays).
+- `tests/route_guard.rs` also checks the route table with the managed add-on mounted: `/api/v1…` and `/mcp` have no session or CSRF middleware (Bearer tokens instead), and every write there answers 401 without a token.
 
 ### Changed
 
+- `crates/admin`: the admin-tables migration, `GET /media/{file}` and `admin:user` moved to a new provider `admin::AdminCore`, registered in every build; `admin::AdminPanel` adds only the panel. `media_dir`, `media_file`, `query_pairs` and `urldecode` moved from `admin::http` to `admin::support`.
 - `docs/parity.md`: the managed-mode row no longer says the starters are updated "independently, Go first"; it states the Rust-first rule. Admin-save revisions and the content of `get_dictionary`, which only the Go twin has, moved to the single **Pending in Rust** row.
 - Upgraded laravel-rust from 0.2.0 to 0.3.0 (`sqlx` replaced by the framework's own driver layer). **Breaking for projects made from this starter:**
   - Migrations take `&mut laravel::db::Transaction<'_>` instead of `&mut AnyTransaction<'_>` (the 10 migration files in `database/`, `crates/admin` and `crates/managed`). `AnyRow` is now `Row`, `AnyConnection` is `Connection`.

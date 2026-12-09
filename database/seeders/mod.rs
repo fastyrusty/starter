@@ -3,7 +3,8 @@ use laravel::db::seeder;
 use crate::config::StarterConfig;
 use crate::presets::{self, Preset};
 
-/// `site db:seed`: the first admin account, then the preset's demo data. Safe to run again.
+/// `site db:seed`: the first admin account (not in a `headless` build), then the preset's demo
+/// data. Safe to run again.
 ///
 /// In production (`APP_ENV=production`) the built-in default password is never used: when
 /// `ADMIN_PASSWORD` is unset, `password` or shorter than 12 characters, the first admin gets a
@@ -11,14 +12,29 @@ use crate::presets::{self, Preset};
 /// the log. Change it with `site admin:user <email>` and delete the file.
 #[seeder(default)]
 pub async fn database() -> laravel::Result<()> {
-    let (email, password, demo, preset, production) = {
+    let (demo, preset) = {
+        let config = laravel::config();
+        let starter = config.section::<StarterConfig>();
+        (starter.seed_demo, Preset::from_config(starter))
+    };
+    // A headless build has no panel to sign in to: no first admin (`site admin:user` still
+    // creates one, e.g. for a later full build on the same database).
+    #[cfg(not(feature = "headless"))]
+    first_admin().await?;
+    if demo {
+        presets::seed(preset).await?;
+    }
+    Ok(())
+}
+
+#[cfg(not(feature = "headless"))]
+async fn first_admin() -> laravel::Result<()> {
+    let (email, password, production) = {
         let config = laravel::config();
         let starter = config.section::<StarterConfig>();
         (
             starter.admin_email.clone(),
             starter.admin_password.clone(),
-            starter.seed_demo,
-            Preset::from_config(starter),
             config.app.env.is_production(),
         )
     };
@@ -30,13 +46,11 @@ pub async fn database() -> laravel::Result<()> {
         };
         admin::auth::upsert_local_user(&email, "Admin", &password, "admin").await?;
     }
-    if demo {
-        presets::seed(preset).await?;
-    }
     Ok(())
 }
 
 /// A random first-admin password, saved next to the database for the operator to read once.
+#[cfg(not(feature = "headless"))]
 fn generated_admin_password(email: &str) -> laravel::Result<String> {
     let password = random_password(24)?;
     let dir = std::env::var_os("APP_DATA_DIR")
@@ -54,6 +68,7 @@ fn generated_admin_password(email: &str) -> laravel::Result<String> {
     Ok(password)
 }
 
+#[cfg(not(feature = "headless"))]
 fn random_password(len: usize) -> laravel::Result<String> {
     const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     let mut out = String::with_capacity(len);
@@ -72,7 +87,7 @@ fn random_password(len: usize) -> laravel::Result<String> {
     Ok(out)
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "headless")))]
 mod tests {
     #[test]
     fn random_passwords_are_long_and_unambiguous() {

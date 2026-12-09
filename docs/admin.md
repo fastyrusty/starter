@@ -77,3 +77,32 @@ max; png, jpg, gif, webp, pdf, txt, csv, zip; SVG is refused because it can carr
 `crates/admin/views/` (`admin::layout`, `admin::resources.index`, `admin::resources.form`,
 ...). They use the UI kit (`ui::components`, built on UI8Kit; see `docs/ui8kit.md`). Override by editing these files; the panel is
 part of this repository, not a dependency.
+
+## Without the panel: `ADMIN_ENABLED` and headless builds
+
+The crate has two providers. **`AdminCore`** is registered in every build: the `admin_*`
+tables migration, the public `GET /media/{file}` route (uploads, also those made through the
+managed API) and the `admin:user` command; its helpers are in `support.rs` (`media_dir`,
+`media_file`, `query_pairs`, `urldecode`). **`AdminPanel`** adds the `/admin` routes and views.
+
+- **Run time:** `ADMIN_ENABLED=false` (default `true`) makes `AdminPanel` skip its routes and
+  views: `/admin…` answers 404, the public header has no Admin button (`site.admin_url` is
+  empty), the API and `/media` stay.
+- **Build time:** the Cargo feature `headless` (negative: it removes code) leaves `AdminPanel`,
+  `admin::http`, `admin::panel`, the presets' `panel()` functions, the settings resource and the
+  admin-only typed inputs out of the binary. The seeder creates no first admin (`site admin:user`
+  still can, for a later full build on the same database). Only `corporate`, `blog` and `shop`
+  build headless: `crm` and `kanban` sign in through `/admin/login`, and `headless` with either
+  is a `compile_error!`.
+
+| Build | Command |
+|---|---|
+| Full (default) | `cargo build` |
+| Headless, one preset | `cargo build --no-default-features --features headless,blog` (or `make build HEADLESS=1 PRESET=blog`) |
+| Headless, every allowed preset | `cargo build --no-default-features --features headless,corporate,blog,shop` |
+| Headless export for BuildY | `HEADLESS=1 scripts/export-preset.sh blog /tmp/blog`: `default = ["blog", "headless"]`, `"mode": "headless"` and `"admin": null` in `buildy.template.json` |
+| Managed + headless on PostgreSQL | add `laravel-rust/database-postgres,fasty-admin/postgres` |
+
+Content of a headless site is edited through the managed API or `/mcp` (`docs/managed.md`).
+Checks: `tests/headless.rs`, `HEADLESS=1 scripts/smoke.sh <preset>`, CI jobs `headless`,
+`preset <p> alone (headless)` and the headless step of `postgres`.

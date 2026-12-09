@@ -16,6 +16,7 @@ it, and then it has a row below with the reason. Framework workarounds of each s
 | Admin | Filament-style panel: resources, forms, tables, runtime content types, media library, roles `admin` and `editor`, the same permission matrix (`docs/auth.md`) |
 | Storage | ULID `TEXT` keys, ISO-8601 UTC `TEXT` timestamps, integer money in `*_cents`, JSON as `TEXT` (`docs/contracts.md`) |
 | Schema | the framework's schema builder, never hand-written DDL; one file per migration with the same names (`database/migrations/2026_12_04_00000N_create_*`); identical tables, columns, defaults, uniques, indexes and foreign keys on SQLite and PostgreSQL (`scripts/schema-parity.py` is the same file) |
+| Headless | no admin panel at build time (corporate, blog, shop; crm/kanban + headless fails to compile with a message): no `/admin` routes, views or handlers, no first-admin seed, no Admin button; `/media/{file}`, the admin tables, the public site and the managed API stay. `ADMIN_ENABLED=false` turns the panel off at run time in a full build (`/admin` 404). `HEADLESS=1` for `scripts/{export-preset,smoke,managed-smoke}.sh` and the Makefile; a headless export has `"mode": "headless"` and `"admin": null` in `buildy.template.json`; `tests/headless.rs`; CI job `headless` and the `headless` mode of `presets` |
 | Admin accounts | `admin_users.password_hash` (bcrypt), no remember-me, generated first-admin password in production, `site admin:user` |
 | Databases | SQLite by default; PostgreSQL opt-in with `DB_CONNECTION=postgres` + `DATABASE_URL`; every preset smoke-tested on both in CI |
 | Assets | `/vendor/ui8kit/ui8kit.css?id=…` and `/vendor/ui/{theme,ui}.js?id=…`, `ASSET_URL` path prefix, Tailwind 4.3.5 standalone pinned with SHA256 (`scripts/css.sh`), ui8px 0.5.0 from commit `7e5eb9a` (`scripts/ui8px.sh`) |
@@ -23,7 +24,7 @@ it, and then it has a row below with the reason. Framework workarounds of each s
 | Export | `scripts/export-preset.sh <preset> <dir|.zip>` / `make export`, `buildy.template.json`, CI job `preset <p> alone` |
 | Tests | feature tests per preset, permission matrix, route guard, schema contract, asset URLs, HTML snapshots of the same 11 pages (`make snapshots`) |
 | Deploy | `deploy/` (systemd, Caddy, journald, `backup.sh` with `pg_dump`, `site.env.example`), optional `Dockerfile`, the same `deploy/README.md` sections |
-| CI | jobs `verify`, `ui8kit`, `deny`, `msrv`, `coverage`, `windows`, `presets`, `postgres`; `release.yml` builds five targets on a `v*` tag |
+| CI | jobs `verify`, `ui8kit`, `deny`, `msrv`, `coverage`, `windows`, `headless`, `presets` (full and headless), `postgres`; `release.yml` builds five targets on a `v*` tag |
 | OIDC | not implemented in either: `ADMIN_AUTH=oidc` answers 501 |
 | Repository | `AGENTS.md`, `.cursor/rules` and `.cursor/skills` (same recipes, plus the vendored UI8Kit contract v0.6.0 files), `skills/<name>/SKILL.md`, `docs/`, CHANGELOG, SECURITY, RELEASING, `.editorconfig` |
 
@@ -32,6 +33,7 @@ it, and then it has a row below with the reason. Framework workarounds of each s
 | Topic | Rust (reference) | Go | Why |
 |---|---|---|---|
 | Preset selection at build time | Cargo features (`--no-default-features --features blog`) | build tags (`-tags blog`; files carry `//go:build blog \|\| !(crm \|\| kanban \|\| blog \|\| corporate \|\| shop)`) | language: Go has no features; tags are its conditional compilation |
+| Headless switch | Cargo feature `headless` (`--no-default-features --features headless,blog`); `compile_error!` with crm/kanban | build tag `headless` (`-tags headless,blog`); a file with `//go:build headless && (crm \|\| kanban)` that does not compile, with the message in its error | language: features vs build tags, as for presets |
 | PostgreSQL driver | optional Cargo features `laravel-rust/database-postgres,fasty-admin/postgres` | always compiled in (pure-Go pgx), chosen at run time | framework: laravel-rust gates drivers behind features; laravel/go registers driver packages in `Options.Drivers` and both are pure Go |
 | Test suite on PostgreSQL | tests run on in-memory SQLite (`src/testing.rs`); PostgreSQL is covered by smoke + schema parity | also `TEST_DATABASE_URL=postgres://…` (`make postgres`, `scripts/postgres.sh`, CI `postgres` job); HTML snapshots are skipped there, they are SQLite renders (PostgreSQL sorts text by collation) | framework: `laraveltest.RefreshDatabase` can derive per-test PostgreSQL copies; the Rust test harness has no such option |
 | `sessions` table | the framework's sessions migration | created by the starter's migration with the same name and a `TEXT` `user_id` | framework: laravel/go's `session.CreateTable` declares `user_id BIGINT`, which ULID ids do not fit (`docs/laravel-go-gaps.md`) |

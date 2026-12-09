@@ -5,12 +5,22 @@
 #
 #   scripts/export-preset.sh blog /tmp/my-blog          # directory
 #   scripts/export-preset.sh shop /tmp/shop.zip         # zip (needs `zip`)
+#   HEADLESS=1 scripts/export-preset.sh blog /tmp/blog  # no admin panel: corporate, blog, shop
+#
+# HEADLESS=1 makes `headless` a default feature too (no /admin routes, views or handlers; the
+# managed API, /media and the tables stay), marks buildy.template.json "mode": "headless" with
+# "admin": null, and drops the panel-only HTML snapshots.
 set -euo pipefail
 
 PRESET="${1:?usage: scripts/export-preset.sh <crm|kanban|blog|corporate|shop> <out-dir|out.zip>}"
 OUT="${2:?usage: scripts/export-preset.sh <preset> <out-dir|out.zip>}"
 ALL=(crm kanban blog corporate shop)
 [[ " ${ALL[*]} " == *" $PRESET "* ]] || { echo "unknown preset: $PRESET" >&2; exit 2; }
+HEADLESS="${HEADLESS:-}"
+if [[ -n "$HEADLESS" && ( "$PRESET" == crm || "$PRESET" == kanban ) ]]; then
+  echo "$PRESET needs the admin panel (its /app screens sign in through /admin/login): no headless export" >&2
+  exit 2
+fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(realpath -m "$OUT")"
@@ -40,6 +50,12 @@ sed -i.bak -E "s/#\[env\(\"APP_PRESET\", default = \"[a-z]+\"\)\]/#[env(\"APP_PR
 sed -i.bak -E "s/^APP_PRESET=.*/APP_PRESET=$PRESET/" "$DEST/.env.example"
 sed -i.bak -E "s/^PRESET \?= .*/PRESET ?= $PRESET/" "$DEST/Makefile"
 sed -i.bak -E "s/\"preset\": \"[a-z]+\"/\"preset\": \"$PRESET\"/" "$DEST/buildy.template.json"
+if [[ -n "$HEADLESS" ]]; then
+  sed -i.bak -E "s/^default = \[\"$PRESET\"\]$/default = [\"$PRESET\", \"headless\"]/" "$DEST/Cargo.toml"
+  sed -i.bak -E 's/^HEADLESS \?=.*/HEADLESS ?= 1/' "$DEST/Makefile"
+  sed -i.bak -E 's/"mode": "full"/"mode": "headless"/; s/^  "admin": \{.*\},$/  "admin": null,/' "$DEST/buildy.template.json"
+  rm -rf "$DEST/tests/snapshots"
+fi
 find "$DEST" -name '*.bak' -delete
 
 if [[ "$OUT" == *.zip ]]; then

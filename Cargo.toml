@@ -73,6 +73,9 @@ kanban = []
 blog = []
 corporate = []
 shop = []
+# No admin panel: no /admin routes, views or handlers (the API, /media and the tables stay).
+# Not with crm or kanban (a build error): cargo build --no-default-features --features headless,blog
+headless = ["fasty-admin/headless"]
 
 # Fast edit-check-test loop: line tables only for our code, no debug info for dependencies.
 # Rust >= 1.90 already links with lld on x86_64 Linux; mold is optional (docs/architecture.md).

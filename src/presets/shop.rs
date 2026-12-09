@@ -1,7 +1,9 @@
 //! Shop preset: categories, products, a session cart and checkout that creates an order
 //! (no payment step; plug a provider into `checkout_store`).
 
-use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Row, Table, Widget, choices};
+use admin::Row;
+#[cfg(not(feature = "headless"))]
+use admin::{Action, Column, Field, Filter, Form, Panel, Resource, Table, Widget, choices};
 use laravel::db::{self, col};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
@@ -15,11 +17,13 @@ mod checkout;
 use crate::data::{self, objects};
 use crate::site::render;
 
+#[cfg(not(feature = "headless"))]
 const PRODUCT_STATUS: &[(&str, &str)] = &[
     ("draft", "Draft"),
     ("active", "Active"),
     ("archived", "Archived"),
 ];
+#[cfg(not(feature = "headless"))]
 const ORDER_STATUS: &[(&str, &str)] = &[
     ("new", "New"),
     ("paid", "Paid"),
@@ -30,6 +34,7 @@ const ORDER_STATUS: &[(&str, &str)] = &[
 const MAX_QUANTITY: i64 = 99;
 
 /// Saved by the admin "Products" resource.
+#[cfg(not(feature = "headless"))]
 #[laravel::input]
 #[validate(anyone)]
 #[derive(Serialize)]
@@ -78,6 +83,8 @@ pub struct CheckoutInput {
     pub note: Option<String>,
 }
 
+/// The admin resources of this preset (not in a `headless` build).
+#[cfg(not(feature = "headless"))]
 pub fn panel(panel: Panel) -> Panel {
     panel
         .widget(Widget::count("Products", "products"))

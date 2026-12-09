@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Smoke-test one preset end to end with curl: start the binary on a fresh data dir, wait for
 # /healthz, fetch the public pages and /ui8kit, sign in to /admin, create a record, and use a public form.
+# A headless build (HEADLESS=1, or "mode": "headless" in buildy.template.json) checks instead that
+# /admin… answers 404, the header has no Admin button and the public forms still work.
 #
 #   scripts/smoke.sh corporate            # uses target/debug/site
 #   BIN=target/release/site scripts/smoke.sh shop 18805
+#   HEADLESS=1 BIN=target/debug/site scripts/smoke.sh blog
 set -euo pipefail
 
 PRESET="${1:?usage: scripts/smoke.sh <crm|kanban|blog|corporate|shop> [port]}"
@@ -14,6 +17,9 @@ DATA="$(mktemp -d)"
 JAR="${DATA}/cookies.txt"
 LOG="${DATA}/server.log"
 FAILED=0
+HEADLESS="${HEADLESS:-}"
+if [[ -z "$HEADLESS" ]] && grep -q '"mode": "headless"' "$(dirname "$0")/../buildy.template.json" 2>/dev/null; then HEADLESS=1; fi
+if [[ -n "$HEADLESS" && ( "$PRESET" == crm || "$PRESET" == kanban ) ]]; then echo "$PRESET has no headless build" >&2; exit 2; fi
 
 cleanup() {
   [[ -n "${PID:-}" ]] && kill "$PID" 2>/dev/null || true
@@ -60,6 +66,36 @@ case "$PRESET" in
 esac
 for page in "${PAGES[@]}"; do check 200 "$page"; done
 check 404 /definitely-missing
+
+if [[ -n "$HEADLESS" ]]; then
+  # No panel: every /admin path is 404 and the public header has no link to it.
+  for path in /admin /admin/ /admin/login /admin/r/settings /admin/types /admin/media; do check 404 "$path"; done
+  check 200 / 'data-ui8kit="theme-toggle"'
+  if grep -q 'href="/admin' "$DATA/body"; then echo "FAIL / links to the panel"; FAILED=1; else echo "ok   no Admin button"; fi
+  # The contract API needs BUILDY_MANAGED=1 on PostgreSQL (scripts/managed-smoke.sh): not here.
+  check 404 /api/v1/manifest
+  case "$PRESET" in
+    corporate)
+      TOKEN="$(token /contact)"
+      post /contact "/contact" name="Smoke Test" email=smoke@example.com message="Please call me back about a site."
+      ;;
+    blog)
+      TOKEN="$(token /posts/one-binary)"
+      post /posts/one-binary/comments "/posts/one-binary" author_name="Tester" body="Nice post"
+      ;;
+    shop)
+      check 200 /products/sticker-pack
+      PRODUCT="$(grep -o 'name="product_id" value="[^"]*"' "$DATA/body" | head -n1 | sed 's/.*value="//;s/"$//')"
+      TOKEN="$(token /products/sticker-pack)"
+      post /cart/add "/cart" product_id="$PRODUCT" quantity=1
+      TOKEN="$(token /checkout)"
+      post /checkout "/orders/FR-" customer_name="Smoke Buyer" email=buyer@example.com address="1 Test street"
+      ;;
+  esac
+  if [[ "$FAILED" != 0 ]]; then echo "SMOKE FAILED: $PRESET (headless)"; exit 1; fi
+  echo "SMOKE OK: $PRESET (headless)"
+  exit 0
+fi
 
 # Admin: guests are redirected, then sign in.
 check 302 /admin
