@@ -2,6 +2,7 @@
 //! are stored generically in `content_records` with a JSON document, validated by the schema.
 
 use laravel::db::{self, col};
+use laravel::validation::InvalidInput;
 use serde_json::Value;
 
 use crate::resource::Resource;
@@ -69,8 +70,9 @@ impl ContentType {
         Ok(row.as_ref().and_then(Self::from_row))
     }
 
-    /// The panel resource for this type's records (`/admin/r/{slug}`).
-    pub fn resource(&self) -> Resource {
+    /// The fields a record of this type stores: the declared ones plus `status` (draft or
+    /// published) when the type has none.
+    pub fn record_fields(&self) -> Vec<Field> {
         let mut fields = self.fields.clone();
         if !fields.iter().any(|f| f.name == "status") {
             fields.push(
@@ -82,6 +84,12 @@ impl ContentType {
                 .required(),
             );
         }
+        fields
+    }
+
+    /// The panel resource for this type's records (`/admin/r/{slug}`).
+    pub fn resource(&self) -> Resource {
+        let fields = self.record_fields();
         let title = fields
             .iter()
             .find(|f| matches!(f.kind, FieldType::Text) && (f.name == "title" || f.name == "name"))
@@ -148,6 +156,170 @@ impl ContentType {
         resource.content_type = Some(self.id.clone());
         resource
     }
+}
+
+/// One field row of the content type form.
+#[laravel::input]
+pub struct FieldRow {
+    /// Field name.
+    #[validate(max_length(63))]
+    pub name: Option<String>,
+    /// Label.
+    #[validate(max_length(120))]
+    pub label: Option<String>,
+    /// Field type (snake_case).
+    #[serde(rename = "type")]
+    pub kind: Option<String>,
+    /// Required checkbox.
+    #[serde(default)]
+    pub required: bool,
+    /// Select options: `value:Label, ...`.
+    pub options: Option<String>,
+    /// Relation: `table.column` or `type:slug.field`.
+    pub relation: Option<String>,
+    /// Help text.
+    pub help: Option<String>,
+}
+
+/// The fields of a content type from its form rows (empty names are skipped). The panel's
+/// `/admin/types` form and the managed API (`/api/v1/content-types`) share it.
+pub fn build_fields(rows: &[FieldRow]) -> Result<Vec<Field>, InvalidInput> {
+    let mut errors = InvalidInput::new();
+    let mut fields: Vec<Field> = Vec::new();
+    for (index, row) in rows.iter().enumerate() {
+        let Some(name) = row.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) else {
+            continue;
+        };
+        if !crate::util::is_identifier(name)
+            || ["id", "type_id", "created_at", "updated_at"].contains(&name)
+        {
+            errors.add(
+                format!("fields.{index}.name"),
+                "Use lowercase letters, digits and underscores (not id/created_at/updated_at).",
+            );
+            continue;
+        }
+        if fields.iter().any(|f| f.name == name) {
+            errors.add(
+                format!("fields.{index}.name"),
+                "Each field needs a unique name.",
+            );
+            continue;
+        }
+        let Some(kind) = row.kind.as_deref().and_then(FieldType::parse) else {
+            errors.add(format!("fields.{index}.type"), "Choose a field type.");
+            continue;
+        };
+        let mut field = Field::new(name, kind);
+        if let Some(label) = row.label.as_deref().filter(|l| !l.trim().is_empty()) {
+            field.label = label.trim().to_owned();
+        }
+        field.required = row.required;
+        field.help = row.help.clone().filter(|h| !h.trim().is_empty());
+        if kind == FieldType::Select {
+            field.options = parse_options(row.options.as_deref().unwrap_or(""));
+            if field.options.is_empty() {
+                errors.add(
+                    format!("fields.{index}.options"),
+                    "A select needs options, like draft:Draft, published:Published.",
+                );
+            }
+        }
+        if matches!(kind, FieldType::Relation | FieldType::RelationMany) {
+            field.relation = row.relation.as_deref().and_then(parse_relation);
+            if field.relation.is_none() {
+                errors.add(
+                    format!("fields.{index}.relation"),
+                    "A relation needs a target like companies.name or type:authors.title.",
+                );
+            }
+        }
+        if kind == FieldType::Slug {
+            field.source = fields
+                .iter()
+                .find(|f| f.kind == FieldType::Text)
+                .map(|f| f.name.clone());
+            field.unique = true;
+        }
+        fields.push(field);
+    }
+    if fields.is_empty() {
+        errors.add("fields", "Add at least one field.");
+    }
+    if errors.is_empty() {
+        Ok(fields)
+    } else {
+        Err(errors)
+    }
+}
+
+/// Slugs a content type cannot take: the panel's own pages under `/admin`.
+pub const RESERVED_SLUGS: &[&str] = &["types", "media", "login", "logout"];
+
+/// What a content type save writes.
+#[derive(Clone, Debug)]
+pub struct TypeValues {
+    /// Display name.
+    pub name: String,
+    /// URL slug.
+    pub slug: String,
+    /// Description.
+    pub description: String,
+    /// Icon name.
+    pub icon: String,
+    /// The fields (from [`build_fields`]).
+    pub fields: Vec<Field>,
+}
+
+/// Whether another content type (not `except`) has this slug.
+pub async fn slug_taken(slug: &str, except: Option<&str>) -> laravel::Result<bool> {
+    let mut taken = db::table("content_types").filter(col("slug").eq(slug.to_owned()));
+    if let Some(id) = except {
+        taken = taken.filter(col("id").ne(id.to_owned()));
+    }
+    taken.exists().await
+}
+
+/// Inserts (`id` = `None`) or updates a content type; returns its id. Validation is the caller's.
+pub async fn save(id: Option<&str>, v: &TypeValues) -> laravel::Result<String> {
+    let fields_json = serde_json::to_string(&v.fields).unwrap_or_else(|_| "[]".into());
+    let now = crate::util::now();
+    let values = db::Values::new()
+        .set("name", v.name.clone())
+        .set("slug", v.slug.clone())
+        .set("description", v.description.clone())
+        .set("icon", v.icon.clone())
+        .set("fields_json", fields_json)
+        .set("updated_at", now.clone());
+    match id {
+        Some(id) => {
+            db::table("content_types")
+                .filter(col("id").eq(id.to_owned()))
+                .update(values)
+                .await?;
+            Ok(id.to_owned())
+        }
+        None => {
+            let id = crate::util::new_id();
+            db::table("content_types")
+                .insert(values.set("id", id.clone()).set("created_at", now))
+                .await?;
+            Ok(id)
+        }
+    }
+}
+
+/// Deletes a content type and its records.
+pub async fn delete(id: &str) -> laravel::Result<()> {
+    db::table("content_records")
+        .filter(col("type_id").eq(id.to_owned()))
+        .delete()
+        .await?;
+    db::table("content_types")
+        .filter(col("id").eq(id.to_owned()))
+        .delete()
+        .await?;
+    Ok(())
 }
 
 /// Parse an options text `draft:Draft, published:Published` (or `a, b, c`).

@@ -520,50 +520,59 @@ impl ManagedState {
                     .cmp(&text(&a.0, "created_at"))
                     .then(text(&a.0, "id").cmp(&text(&b.0, "id")))
             });
-            for r in &rows {
-                let rec = &r.0;
-                let (created_at, updated_at) = stamps(rec);
-                let id = text(rec, "id");
-                let rslug = or(&text(rec, "slug"), &id).to_owned();
-                let mut metadata = BTreeMap::new();
-                metadata.insert(
-                    "url".to_owned(),
-                    Meta {
-                        value: Value::from(format!("/c/{slug}/{rslug}")),
-                    },
-                );
-                if let Ok(Value::Object(data)) =
-                    serde_json::from_str::<Value>(&text(rec, "data_json"))
-                {
-                    for (k, v) in data {
-                        if declared.contains(&k) && !k.trim().is_empty() && !v.is_null() {
-                            metadata.insert(format!("field:{k}"), Meta { value: v });
-                        }
-                    }
-                }
-                out.push(Entry {
-                    id,
-                    locale: self.locale.clone(),
-                    kind: slug.clone(),
-                    status: entry_status(rec),
-                    visibility: PUBLIC.into(),
-                    slug: rslug,
-                    title: text(rec, "title"),
-                    version: version_of(rec),
-                    created_at,
-                    updated_at,
-                    content: None,
-                    format: String::new(),
-                    excerpt: String::new(),
-                    terms: Vec::new(),
-                    order: None,
-                    pinned: None,
-                    published_at: String::new(),
-                    metadata,
-                });
-            }
+            out.extend(
+                rows.iter()
+                    .map(|r| self.record_entry(&slug, &declared, &r.0)),
+            );
         }
         Ok(out)
+    }
+
+    /// A `content_records` row as an entry of the runtime kind `slug`: the declared fields of
+    /// its JSON document become `metadata["field:<name>"]`.
+    pub(crate) fn record_entry(
+        &self,
+        slug: &str,
+        declared: &HashSet<String>,
+        rec: &Record,
+    ) -> Entry {
+        let (created_at, updated_at) = stamps(rec);
+        let id = text(rec, "id");
+        let rslug = or(&text(rec, "slug"), &id).to_owned();
+        let mut metadata = BTreeMap::new();
+        metadata.insert(
+            "url".to_owned(),
+            Meta {
+                value: Value::from(format!("/c/{slug}/{rslug}")),
+            },
+        );
+        if let Ok(Value::Object(data)) = serde_json::from_str::<Value>(&text(rec, "data_json")) {
+            for (k, v) in data {
+                if declared.contains(&k) && !k.trim().is_empty() && !v.is_null() {
+                    metadata.insert(format!("field:{k}"), Meta { value: v });
+                }
+            }
+        }
+        Entry {
+            id,
+            locale: self.locale.clone(),
+            kind: slug.to_owned(),
+            status: entry_status(rec),
+            visibility: PUBLIC.into(),
+            slug: rslug,
+            title: text(rec, "title"),
+            version: version_of(rec),
+            created_at,
+            updated_at,
+            content: None,
+            format: String::new(),
+            excerpt: String::new(),
+            terms: Vec::new(),
+            order: None,
+            pinned: None,
+            published_at: String::new(),
+            metadata,
+        }
     }
 
     /// Whether the site has blog taxonomies.
@@ -793,7 +802,7 @@ impl ManagedState {
         let record = |id: &str, label: &str, fields: Value| {
             serde_json::json!({"id": id, "label": label, "schema_version": crate::CODEX_VERSION,
                 "owner_module": "fastyrusty-starter", "scope": "global", "fields": fields,
-                "capabilities": ["read"], "visibility": PUBLIC})
+                "capabilities": ["read", "write"], "visibility": PUBLIC})
         };
         let mut resources = Vec::new();
         for src in self.sources() {
@@ -832,16 +841,19 @@ impl ManagedState {
                     .collect();
                 let mut fs = vec![
                     serde_json::json!({"id": "title", "label": "Title", "type": "text", "required": true}),
+                    serde_json::json!({"id": "slug", "label": "Slug", "type": "string"}),
                 ];
                 fs.extend(declared);
                 let name = text(&t.0, "name");
-                resources.push(
-                    serde_json::json!({"record": record(&slug, or(&name, &slug), Value::from(fs))}),
-                );
+                resources.push(serde_json::json!({
+                    "record": record(&slug, or(&name, &slug), Value::from(fs)),
+                    "content_type": {"id": text(&t.0, "id"), "href": format!("{}/content-types/{}", crate::PREFIX, text(&t.0, "id"))},
+                }));
             }
         }
         Ok(
-            serde_json::json!({"name": self.site.name, "version": self.site.version, "resources": resources}),
+            serde_json::json!({"name": self.site.name, "version": self.site.version, "resources": resources,
+                "links": {"content_types": format!("{}/content-types", crate::PREFIX), "openapi": format!("{}/openapi.json", crate::PREFIX)}}),
         )
     }
 }

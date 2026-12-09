@@ -96,7 +96,7 @@ else
 fi
 "$BIN" managed:token-list 2>>"$LOG" | grep -q '"smoke"' && echo "ok   managed:token-list" || { echo "FAIL managed:token-list"; FAILED=1; }
 # Writes: create, update, revisions, delete (REST) with a writer token; no secret is printed.
-WISSUED="$("$BIN" managed:token-create --name smoke-writer --scopes entries:read,entries:write,revisions:read,media:write,graph:read --days 1 2>>"$LOG" | grep '^{')"
+WISSUED="$("$BIN" managed:token-create --name smoke-writer --scopes entries:read,entries:write,revisions:read,media:write,graph:read,types:write,settings:write --days 1 2>>"$LOG" | grep '^{')"
 WSECRET="$(python3 -c "import json,sys; print(json.loads(sys.argv[1])['token'])" "$WISSUED")"
 if BASE="$BASE" KIND="$KIND" WSECRET="$WSECRET" python3 - <<'PY'
 import json, os, sys, urllib.request, urllib.error
@@ -164,6 +164,28 @@ c, _ = call("DELETE", "/entries/" + eid)
 expect("DELETE /entries/{id} 204", c == 204)
 c, r = call("GET", "/revisions?entry_id=" + eid)
 expect("the delete kept a revision", c == 200 and r["total"] == 3 and r["data"][0]["reason"] == "deleted via api")
+first = r["data"][2]["id"]
+c, e = call("POST", "/revisions/" + first + "/restore")
+expect("POST /revisions/{id}/restore re-creates the entry", c == 201 and e["id"] == eid and e["version"] == 4 and e["title"] == "Smoke write")
+c, _ = call("DELETE", "/media/" + m["id"])
+expect("DELETE /media/{id} 204", c == 204)
+try:
+    urllib.request.urlopen(base + m["url"])
+    expect("the deleted file is gone", False)
+except urllib.error.HTTPError as err:
+    expect("the deleted file is gone", err.code == 404)
+c, t = call("POST", "/content-types", {"name": "Smoke types", "slug": "smoke-types", "fields": [{"name": "title", "type": "text", "required": True}, {"name": "level", "type": "select", "options": ["low", "high"]}]})
+expect("POST /content-types 201", c == 201 and t["slug"] == "smoke-types" and len(t["fields"]) == 2)
+c, e = call("POST", "/entries", {"kind": "smoke-types", "title": "Typed", "status": "published", "metadata": {"field:level": "high"}})
+expect("a runtime-type entry 201", c == 201 and e["kind"] == "smoke-types" and e["metadata"]["field:level"]["value"] == "high")
+c, _ = call("POST", "/entries", {"kind": "smoke-types", "title": "Bad", "metadata": {"field:level": "max"}})
+expect("a bad option is 422", c == 422)
+c, _ = call("DELETE", "/content-types/smoke-types")
+expect("DELETE /content-types/{id} 204", c == 204)
+c, s = call("PUT", "/settings/smoke_key", {"value": "on"})
+expect("PUT /settings/{key}", c == 200 and s["key"] == "smoke_key" and s["value"] == "on")
+c, _ = call("PUT", "/settings/title", {"value": "x"})
+expect("PUT /settings/title is 422", c == 422)
 PY
 then :; else FAILED=1; fi
 "$BIN" managed:token-revoke "$TOKEN_ID" >/dev/null 2>>"$LOG" && echo "ok   managed:token-revoke" || { echo "FAIL managed:token-revoke"; FAILED=1; }

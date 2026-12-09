@@ -141,6 +141,38 @@ impl ManagedState {
         }))
     }
 
+    /// `DELETE /media/{id}`: removes the file from the media folder and its row. Entries that
+    /// still link to `/media/<file>` are not changed (the link then answers 404).
+    pub(crate) async fn delete_media(&self, _who: &Actor, id: &str) -> Done<()> {
+        if !has_table("media").await {
+            return Ok(Err(Problem::not_found()));
+        }
+        let row: Option<Row> = db::table("media")
+            .filter(col("id").eq(id.to_owned()))
+            .first()
+            .await?;
+        let Some(row) = row else {
+            return Ok(Err(Problem::not_found()));
+        };
+        let path = text(&row.0, "path");
+        if let Some(file) = path.strip_prefix("/media/")
+            && !file.is_empty()
+            && !file.contains(['/', '\\'])
+            && !file.starts_with('.')
+        {
+            match std::fs::remove_file(admin::support::media_dir().join(file)) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(laravel::abort_with(500, e.to_string())),
+            }
+        }
+        db::table("media")
+            .filter(col("id").eq(id.to_owned()))
+            .delete()
+            .await?;
+        Ok(Ok(()))
+    }
+
     /// The uploaded images, newest first (`q`: the file name or the alt contains).
     pub(crate) async fn media_of(
         &self,

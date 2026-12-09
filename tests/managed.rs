@@ -988,3 +988,402 @@ async fn mcp_reads_a_body_without_a_json_content_type(app: Application) {
     res.assert_ok();
     assert_eq!(res.json()["result"], serde_json::json!({}));
 }
+
+// Content types, restore, media delete and settings keys (the API gaps a headless site needs:
+// everything the panel does is reachable with a token).
+
+#[cfg(feature = "blog")]
+fn revisions_of(v: &serde_json::Value) -> Vec<(String, i64, String)> {
+    v["data"]
+        .as_array()
+        .expect("data")
+        .iter()
+        .map(|r| {
+            (
+                r["id"].as_str().unwrap_or_default().to_owned(),
+                r["version"].as_i64().unwrap_or(0),
+                r["reason"].as_str().unwrap_or_default().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn content_types_and_their_records_are_written_through_the_api(app: Application) {
+    use serde_json::json;
+    let types = token(&["types:write", "entries:write", "revisions:read"]).await;
+    let reader = token(&["types:read"]).await;
+    let recipe = json!({"name": "Recipes", "slug": "recipes", "description": "Dishes",
+    "fields": [
+        {"name": "title", "type": "text", "required": true},
+        {"name": "minutes", "label": "Minutes", "type": "number"},
+        {"name": "diet", "type": "select", "options": ["vegan", "meat"]},
+    ]});
+    app.post("/api/v1/content-types")
+        .json(recipe.clone())
+        .await
+        .assert_unauthorized();
+    app.post("/api/v1/content-types")
+        .token(&reader)
+        .json(recipe.clone())
+        .await
+        .assert_forbidden();
+    app.get("/api/v1/content-types").await.assert_unauthorized();
+
+    let created = app
+        .post("/api/v1/content-types")
+        .token(&types)
+        .json(recipe.clone())
+        .await;
+    created.assert_status(201);
+    let t: serde_json::Value = created.json();
+    let type_id = t["id"].as_str().expect("id").to_owned();
+    assert_eq!(t["slug"], "recipes");
+    assert_eq!(t["url"], "/c/recipes");
+    assert_eq!(t["records"], 0);
+    assert_eq!(t["fields"][1]["label"], "Minutes");
+    assert_eq!(t["fields"][2]["options"][1]["value"], "meat");
+
+    // Taken and reserved slugs, bad fields.
+    for (body, field) in [
+        (
+            json!({"name": "Again", "slug": "recipes", "fields": [{"name": "a", "type": "text"}]}),
+            "slug",
+        ),
+        (
+            json!({"name": "Posts", "slug": "posts", "fields": [{"name": "a", "type": "text"}]}),
+            "slug",
+        ),
+        (
+            json!({"name": "Types", "slug": "types", "fields": [{"name": "a", "type": "text"}]}),
+            "slug",
+        ),
+        (
+            json!({"name": "Post", "slug": "post", "fields": [{"name": "a", "type": "text"}]}),
+            "slug",
+        ),
+        (
+            json!({"name": "Bad", "slug": "Bad Slug", "fields": [{"name": "a", "type": "text"}]}),
+            "slug",
+        ),
+        (
+            json!({"name": "X", "slug": "x-type", "fields": [{"name": "a", "type": "nope"}]}),
+            "fields.0.type",
+        ),
+        (
+            json!({"name": "X", "slug": "x-type", "fields": []}),
+            "fields",
+        ),
+        (
+            json!({"name": "X", "slug": "x-type", "fields": [{"name": "a", "type": "text"}], "nope": 1}),
+            "nope",
+        ),
+    ] {
+        let r = app
+            .post("/api/v1/content-types")
+            .token(&types)
+            .json(body)
+            .await;
+        r.assert_status(422);
+        assert_eq!(r.json()["field"], field);
+    }
+
+    let list: serde_json::Value = app.get("/api/v1/content-types").token(&reader).await.json();
+    assert_eq!(list["data"].as_array().map(Vec::len), Some(1));
+    app.get("/api/v1/content-types/recipes")
+        .token(&reader)
+        .await
+        .assert_ok();
+    let manifest: serde_json::Value = app.get("/api/v1/manifest").await.json();
+    let res = manifest["resources"]
+        .as_array()
+        .expect("resources")
+        .iter()
+        .find(|r| r["record"]["id"] == "recipes")
+        .expect("the type is in the manifest")
+        .clone();
+    assert_eq!(res["content_type"]["id"], type_id.as_str());
+    assert_eq!(manifest["links"]["content_types"], "/api/v1/content-types");
+
+    // A record is an entry of kind = the type's slug.
+    let made = app
+        .post("/api/v1/entries")
+        .token(&types)
+        .json(json!({"kind": "recipes", "title": "Soup",
+            "metadata": {"field:minutes": {"value": 20}, "field:diet": "vegan"}}))
+        .await;
+    made.assert_status(201);
+    let e: serde_json::Value = made.json();
+    let id = e["id"].as_str().expect("id").to_owned();
+    assert_eq!(e["kind"], "recipes");
+    assert_eq!(e["slug"], "soup");
+    assert_eq!(e["status"], "draft");
+    assert_eq!(e["version"], 1);
+    assert_eq!(e["metadata"]["field:diet"]["value"], "vegan");
+    assert_eq!(e["metadata"]["field:title"]["value"], "Soup");
+    for (body, field) in [
+        (
+            json!({"kind": "recipes", "title": "X", "metadata": {"field:diet": "fish"}}),
+            "metadata.field:diet",
+        ),
+        (
+            json!({"kind": "recipes", "title": "X", "metadata": {"field:nope": 1}}),
+            "metadata.field:nope",
+        ),
+        (
+            json!({"kind": "recipes", "title": "X", "content": "body"}),
+            "content",
+        ),
+        (
+            json!({"kind": "recipes", "title": "X", "status": "archived"}),
+            "status",
+        ),
+        (json!({"kind": "recipes"}), "title"),
+    ] {
+        let r = app.post("/api/v1/entries").token(&types).json(body).await;
+        r.assert_status(422);
+        assert_eq!(r.json()["field"], field);
+    }
+
+    let published: serde_json::Value = app
+        .put(format!("/api/v1/entries/{id}"))
+        .token(&types)
+        .json(json!({"status": "published", "metadata": {"field:minutes": 25}}))
+        .await
+        .json();
+    assert_eq!(published["version"], 2);
+    assert_eq!(published["status"], "published");
+    assert_eq!(published["metadata"]["field:diet"]["value"], "vegan");
+    let public: serde_json::Value = app.get("/api/v1/entries?kind=recipes").await.json();
+    assert_eq!(public["total"], 1);
+    app.put(format!("/api/v1/entries/{id}"))
+        .token(&types)
+        .json(json!({"kind": "post"}))
+        .await
+        .assert_status(422);
+
+    // Delete, then restore the first revision: re-created with the same id, a new version.
+    app.delete(format!("/api/v1/entries/{id}"))
+        .token(&types)
+        .await
+        .assert_status(204);
+    let revs = revisions_of(
+        &app.get(format!("/api/v1/revisions?entry_id={id}"))
+            .token(&types)
+            .await
+            .json(),
+    );
+    assert_eq!(revs.len(), 3);
+    let first = &revs[2];
+    assert_eq!(first.1, 1);
+    let restored = app
+        .post(format!("/api/v1/revisions/{}/restore", first.0))
+        .token(&types)
+        .await;
+    restored.assert_status(201);
+    let r: serde_json::Value = restored.json();
+    assert_eq!(r["id"], id.as_str());
+    assert_eq!(r["version"], 4);
+    assert_eq!(r["status"], "draft");
+    assert_eq!(r["metadata"]["field:minutes"]["value"], 20);
+    let revs = revisions_of(
+        &app.get(format!("/api/v1/revisions?entry_id={id}"))
+            .token(&types)
+            .await
+            .json(),
+    );
+    assert_eq!(revs[0].2, "restored via api");
+
+    // Change and delete the type.
+    let renamed: serde_json::Value = app
+        .put("/api/v1/content-types/recipes")
+        .token(&types)
+        .json(json!({"name": "Dishes"}))
+        .await
+        .json();
+    assert_eq!(renamed["name"], "Dishes");
+    assert_eq!(renamed["fields"].as_array().map(Vec::len), Some(3));
+    assert_eq!(renamed["records"], 1);
+    app.delete(format!("/api/v1/content-types/{type_id}"))
+        .token(&types)
+        .await
+        .assert_status(204);
+    app.get("/api/v1/content-types/recipes")
+        .token(&reader)
+        .await
+        .assert_not_found();
+    let gone: serde_json::Value = app
+        .get("/api/v1/entries?kind=recipes")
+        .token(&types)
+        .await
+        .json();
+    assert_eq!(gone["total"], 0);
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn a_revision_restores_a_post(app: Application) {
+    use serde_json::json;
+    let secret = token(&["entries:write", "revisions:read"]).await;
+    let reader = token(&["entries:read", "revisions:read"]).await;
+    let e: serde_json::Value = app
+        .post("/api/v1/entries")
+        .token(&secret)
+        .json(json!({"kind": "post", "title": "First", "content": "One", "excerpt": "Short"}))
+        .await
+        .json();
+    let id = e["id"].as_str().expect("id").to_owned();
+    app.put(format!("/api/v1/entries/{id}"))
+        .token(&secret)
+        .json(json!({"title": "Second", "content": "Two", "excerpt": "Longer", "status": "published"}))
+        .await
+        .assert_ok();
+    let revs = revisions_of(
+        &app.get(format!("/api/v1/revisions?entry_id={id}"))
+            .token(&secret)
+            .await
+            .json(),
+    );
+    let first = revs.last().expect("created").0.clone();
+    app.post(format!("/api/v1/revisions/{first}/restore"))
+        .token(&reader)
+        .await
+        .assert_forbidden();
+    app.post("/api/v1/revisions/nope/restore")
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let back = app
+        .post(format!("/api/v1/revisions/{first}/restore"))
+        .token(&secret)
+        .await;
+    back.assert_ok();
+    assert_eq!(back.header("etag"), Some("W/\"3\""));
+    let b: serde_json::Value = back.json();
+    assert_eq!(b["title"], "First");
+    assert_eq!(b["content"], "One");
+    assert_eq!(b["excerpt"], "Short");
+    assert_eq!(b["status"], "draft");
+    assert_eq!(b["slug"], e["slug"]);
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn an_image_is_deleted_with_its_file(app: Application) {
+    let secret = token(&["media:write", "entries:read"]).await;
+    let reader = token(&["entries:read"]).await;
+    let m: serde_json::Value = app
+        .post("/api/v1/media")
+        .token(&secret)
+        .json(serde_json::json!({"filename": "gone.png", "data": managed::encode_base64(PNG)}))
+        .await
+        .json();
+    let (id, url) = (
+        m["id"].as_str().expect("id").to_owned(),
+        m["url"].as_str().expect("url").to_owned(),
+    );
+    app.get(&url).await.assert_ok();
+    app.delete(format!("/api/v1/media/{id}"))
+        .token(&reader)
+        .await
+        .assert_forbidden();
+    app.delete(format!("/api/v1/media/{id}"))
+        .await
+        .assert_unauthorized();
+    app.delete(format!("/api/v1/media/{id}"))
+        .token(&secret)
+        .await
+        .assert_status(204);
+    app.get(&url).await.assert_not_found();
+    let file = admin::support::media_dir().join(url.trim_start_matches("/media/"));
+    assert!(!file.exists(), "{} is still there", file.display());
+    app.delete(format!("/api/v1/media/{id}"))
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let list: serde_json::Value = app.get("/api/v1/media?q=gone").token(&secret).await.json();
+    assert_eq!(list["total"], 0);
+}
+
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn one_settings_key_is_read_and_written(app: Application) {
+    use serde_json::json;
+    let secret = token(&["settings:write"]).await;
+    let reader = token(&["entries:read"]).await;
+    app.put("/api/v1/settings/contact_email")
+        .json(json!({"value": "hello@example.com"}))
+        .await
+        .assert_unauthorized();
+    app.put("/api/v1/settings/contact_email")
+        .token(&reader)
+        .json(json!({"value": "hello@example.com"}))
+        .await
+        .assert_forbidden();
+    let put = app
+        .put("/api/v1/settings/contact_email")
+        .token(&secret)
+        .json(json!({"value": "hello@example.com"}))
+        .await;
+    put.assert_ok();
+    let s: serde_json::Value = put.json();
+    assert_eq!(s["key"], "contact_email");
+    assert_eq!(s["value"], "hello@example.com");
+    let again: serde_json::Value = app
+        .put("/api/v1/settings/contact_email")
+        .token(&secret)
+        .json(json!({"value": 42}))
+        .await
+        .json();
+    assert_eq!(again["value"], "42");
+    assert_eq!(again["version"], s["version"].as_i64().unwrap_or(0) + 1);
+    let read: serde_json::Value = app
+        .get("/api/v1/settings/contact_email")
+        .token(&secret)
+        .await
+        .json();
+    assert_eq!(read["value"], "42");
+    app.get("/api/v1/settings/contact_email")
+        .await
+        .assert_unauthorized();
+    app.get("/api/v1/settings/missing_key")
+        .token(&secret)
+        .await
+        .assert_not_found();
+    for (key, body) in [
+        ("title", json!({"value": "New name"})),
+        ("site_name", json!({"value": "New name"})),
+        ("Bad-Key", json!({"value": "x"})),
+        ("ok_key", json!({"value": {"a": 1}})),
+        ("ok_key", json!({})),
+        ("ok_key", json!({"value": "x", "extra": 1})),
+    ] {
+        app.put(format!("/api/v1/settings/{key}"))
+            .token(&secret)
+            .json(body)
+            .await
+            .assert_status(422);
+    }
+    // The description row is the same one PUT /settings changes.
+    app.put("/api/v1/settings/description")
+        .token(&secret)
+        .json(json!({"value": "Set by key"}))
+        .await
+        .assert_ok();
+    let site: serde_json::Value = app.get("/api/v1/settings").await.json();
+    assert_eq!(site["description"], "Set by key");
+    let openapi: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
+    for path in [
+        "/settings/{key}",
+        "/content-types",
+        "/content-types/{id}",
+        "/media/{id}",
+        "/revisions/{id}/restore",
+    ] {
+        assert!(
+            openapi["paths"].get(path).is_some(),
+            "{path} in openapi.json"
+        );
+    }
+}

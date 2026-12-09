@@ -46,13 +46,22 @@ pub(crate) fn routes(route: &mut Router) {
         route.put("/menus/{id}", put_menu);
         route.get("/settings", settings);
         route.put("/settings", put_settings);
+        route.get("/settings/{key}", setting);
+        route.put("/settings/{key}", put_setting);
+        route.get("/content-types", content_types);
+        route.post("/content-types", store_content_type);
+        route.get("/content-types/{id}", content_type);
+        route.put("/content-types/{id}", put_content_type);
+        route.delete("/content-types/{id}", destroy_content_type);
         route.get("/graph", graph);
         route.get("/media", media_list);
         route
             .post("/media", media_store)
             .middleware(LimitBody::megabytes(8));
+        route.delete("/media/{id}", media_destroy);
         route.get("/revisions", revisions);
         route.get("/revisions/{id}", revision);
+        route.post("/revisions/{id}/restore", restore_revision);
         route.get("/dictionary", dictionary);
         route.get("/tokens", list_tokens);
         route.post("/tokens", store_token);
@@ -392,6 +401,62 @@ pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::
             "Change the site description",
             "settings:write",
         ),
+        (
+            "get",
+            "/settings/{key}",
+            "One settings row {key, value, version}",
+            "settings:read",
+        ),
+        (
+            "put",
+            "/settings/{key}",
+            "Set one settings row ({value}; not title/site_name: SITE_NAME)",
+            "settings:write",
+        ),
+        (
+            "get",
+            "/content-types",
+            "Runtime content types with their fields",
+            "types:read",
+        ),
+        (
+            "post",
+            "/content-types",
+            "Create a content type {name, slug, description, icon, fields}",
+            "types:write",
+        ),
+        (
+            "get",
+            "/content-types/{id}",
+            "One content type (id or slug)",
+            "types:read",
+        ),
+        (
+            "put",
+            "/content-types/{id}",
+            "Change a content type (only the keys sent)",
+            "types:write",
+        ),
+        (
+            "delete",
+            "/content-types/{id}",
+            "Delete a content type and its records",
+            "types:write",
+        ),
+        ("get", "/media", "Uploaded images", "entries:read"),
+        (
+            "post",
+            "/media",
+            "Upload an image (multipart file or JSON base64)",
+            "media:write",
+        ),
+        (
+            "delete",
+            "/media/{id}",
+            "Delete an image: the file and its row",
+            "media:write",
+        ),
+        ("get", "/graph", "The site graph", "graph:read"),
         ("get", "/dictionary", "UI strings", ""),
         (
             "get",
@@ -400,6 +465,12 @@ pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::
             "revisions:read",
         ),
         ("get", "/revisions/{id}", "One revision", "revisions:read"),
+        (
+            "post",
+            "/revisions/{id}/restore",
+            "Put the entry back to this snapshot (re-created when deleted)",
+            "entries:write",
+        ),
         ("get", "/tokens", "API tokens (no secrets)", "tokens:write"),
         (
             "post",
@@ -673,6 +744,102 @@ pub async fn put_settings(
     Ok(state.written(done, |s| s.version, 200))
 }
 
+pub async fn setting(
+    state: Inject<ManagedState>,
+    Params(key): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let _tok = writer!(request, "settings:read");
+    match state.setting(&key).await? {
+        Some(s) => ok(s),
+        None => Ok(not_found()),
+    }
+}
+
+pub async fn put_setting(
+    state: Inject<ManagedState>,
+    Params(key): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "settings:write");
+    let input = input!(request);
+    let done = state
+        .put_setting(&actor(&request, &tok), &key, &input, if_match(&request))
+        .await?;
+    Ok(state.written(done, |s| s.version, 200))
+}
+
+pub async fn content_types(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let _tok = writer!(request, "types:read");
+    ok(state.types_of().await?)
+}
+
+pub async fn content_type(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let _tok = writer!(request, "types:read");
+    match state.type_of(&id).await? {
+        Some(t) => ok(t),
+        None => Ok(not_found()),
+    }
+}
+
+pub async fn store_content_type(
+    state: Inject<ManagedState>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "types:write");
+    let input = input!(request);
+    let done = state.create_type(&actor(&request, &tok), &input).await?;
+    Ok(state.written(done, |_| 0, 201))
+}
+
+pub async fn put_content_type(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "types:write");
+    let input = input!(request);
+    let done = state
+        .update_type(&actor(&request, &tok), &id, &input)
+        .await?;
+    Ok(state.written(done, |_| 0, 200))
+}
+
+pub async fn destroy_content_type(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "types:write");
+    Ok(gone(state.delete_type(&actor(&request, &tok), &id).await?))
+}
+
+/// `POST /revisions/{id}/restore` (`entries:write`): 200 when the entry was changed back, 201
+/// when it was re-created.
+pub async fn restore_revision(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "entries:write");
+    let done = state
+        .restore_revision(&actor(&request, &tok), &id, if_match(&request))
+        .await?;
+    let status = if matches!(done, Ok((_, true))) {
+        201
+    } else {
+        200
+    };
+    Ok(state.written(done.map(|(e, _)| e), |e| e.version, status))
+}
+
 pub async fn revisions(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let _tok = writer!(request, "revisions:read");
     let q = query_of(&request);
@@ -703,6 +870,15 @@ pub async fn media_list(
     let _tok = writer!(request, "entries:read");
     let q = query_of(&request);
     ok(state.media_of(&q.q, q.page, q.per_page).await?)
+}
+
+pub async fn media_destroy(
+    state: Inject<ManagedState>,
+    Params(id): Params<String>,
+    request: Request,
+) -> laravel::Result<Response> {
+    let tok = writer!(request, "media:write");
+    Ok(gone(state.delete_media(&actor(&request, &tok), &id).await?))
 }
 
 /// The multipart form of `POST /media`.

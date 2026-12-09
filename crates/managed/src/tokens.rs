@@ -27,6 +27,8 @@ pub const SCOPES: &[&str] = &[
     "media:write",
     "graph:read",
     "revisions:read",
+    "types:read",
+    "types:write",
     "tokens:write",
 ];
 
@@ -45,6 +47,8 @@ pub const AGENT_SCOPES: &[&str] = &[
     "media:write",
     "graph:read",
     "revisions:read",
+    "types:read",
+    "types:write",
 ];
 
 const PREFIX: &str = "bty_";

@@ -19,6 +19,7 @@ mod http;
 mod mcp;
 mod media;
 mod reads;
+mod records;
 mod revisions;
 mod tokens;
 mod writes;

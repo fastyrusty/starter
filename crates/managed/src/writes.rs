@@ -246,7 +246,7 @@ impl ManagedState {
 
     /// A strict-mode check of the version a write names (409 with the diff). Never fails in the
     /// default last-write-wins mode.
-    fn conflict(
+    pub(crate) fn conflict(
         &self,
         current: &impl Serialize,
         current_version: i64,
@@ -548,16 +548,33 @@ impl ManagedState {
         self.sources().find(|s| s.kind == kind)
     }
 
-    /// Stores a new entry of `input.kind` (post, page, service or case).
+    /// Stores a new entry of `input.kind` (post, page, service, case or a runtime content type).
     pub(crate) async fn create_entry(
         &self,
         who: &Actor,
         input: &Map<String, Value>,
     ) -> Done<Entry> {
+        self.create_entry_as(who, input, None, "created").await
+    }
+
+    /// `create_entry` with the id and version of a restored revision (`restore`) and the reason
+    /// its revision records.
+    async fn create_entry_as(
+        &self,
+        who: &Actor,
+        input: &Map<String, Value>,
+        restore: Option<(&str, i64)>,
+        reason: &str,
+    ) -> Done<Entry> {
         let kind = input
             .get("kind")
             .and_then(Value::as_str)
             .unwrap_or_default();
+        if self.source_of_kind(kind).is_none()
+            && let Some(ct) = self.runtime_kind(kind).await?
+        {
+            return self.create_record(who, &ct, input, restore, reason).await;
+        }
         let Some(src) = self.source_of_kind(kind) else {
             refuse!(Problem::invalid(
                 "kind",
@@ -593,11 +610,14 @@ impl ManagedState {
                 refuse!(Problem::invalid("slug", "no free slug"));
             };
             let stamp = now();
-            let id = new_id();
+            let (id, version) = match restore {
+                Some((id, v)) => (id.to_owned(), v),
+                None => (new_id(), 1),
+            };
             fields.insert("slug", Cell::Text(slug));
             fields.insert("created_at", Cell::Text(stamp.clone()));
             fields.insert("updated_at", Cell::Text(stamp.clone()));
-            fields.insert("version", Cell::Int(1));
+            fields.insert("version", Cell::Int(version));
             fields
                 .entry("status")
                 .or_insert_with(|| Cell::Text("draft".into()));
@@ -618,16 +638,8 @@ impl ManagedState {
                 refuse!(Problem::not_found());
             };
             let entry = self.entry_of(src, &row.0);
-            self.revise(
-                "entry",
-                &id,
-                src.kind,
-                entry.version,
-                &entry,
-                who,
-                "created",
-            )
-            .await?;
+            self.revise("entry", &id, src.kind, entry.version, &entry, who, reason)
+                .await?;
             Ok(Ok(entry))
         })
         .await
@@ -641,6 +653,23 @@ impl ManagedState {
         input: &Map<String, Value>,
         if_match: i64,
     ) -> Done<Entry> {
+        self.update_entry_as(who, id, input, if_match, "updated")
+            .await
+    }
+
+    async fn update_entry_as(
+        &self,
+        who: &Actor,
+        id: &str,
+        input: &Map<String, Value>,
+        if_match: i64,
+        reason: &str,
+    ) -> Done<Entry> {
+        if let Some((ct, _)) = self.record_of(id).await? {
+            return self
+                .update_record(who, &ct, id, input, if_match, reason)
+                .await;
+        }
         db::transaction(async |_tx| {
             for src in self.sources() {
                 if !has_table(src.table).await {
@@ -696,7 +725,7 @@ impl ManagedState {
                     refuse!(Problem::not_found());
                 };
                 let entry = self.entry_of(src, &row.0);
-                self.revise("entry", id, src.kind, entry.version, &entry, who, "updated")
+                self.revise("entry", id, src.kind, entry.version, &entry, who, reason)
                     .await?;
                 return Ok(Ok(entry));
             }
@@ -707,6 +736,9 @@ impl ManagedState {
 
     /// Removes an entry; its last snapshot stays in the revisions.
     pub(crate) async fn delete_entry(&self, who: &Actor, id: &str, if_match: i64) -> Done<()> {
+        if let Some((ct, _)) = self.record_of(id).await? {
+            return self.delete_record(who, &ct, id, if_match).await;
+        }
         db::transaction(async |_tx| {
             for src in self.sources() {
                 if !has_table(src.table).await {
@@ -739,6 +771,64 @@ impl ManagedState {
             Ok(Err(Problem::not_found()))
         })
         .await
+    }
+
+    /// `POST /revisions/{id}/restore`: puts the entry back to the revision's snapshot (a new
+    /// version with the reason "restored"), re-creating it with the same id when it was deleted.
+    /// Answers the entry and whether it was re-created.
+    pub(crate) async fn restore_revision(
+        &self,
+        who: &Actor,
+        revision_id: &str,
+        if_match: i64,
+    ) -> Done<(Entry, bool)> {
+        let Some(rev) = self.revision(revision_id).await? else {
+            refuse!(Problem::not_found());
+        };
+        let Some(snap) = rev.snapshot.as_object() else {
+            refuse!(Problem::invalid("snapshot", "the revision has no snapshot"));
+        };
+        let kind = snap.get("kind").and_then(Value::as_str).unwrap_or_default();
+        let input = if let Some(src) = self.source_of_kind(kind) {
+            restore_input(src, snap)
+        } else if let Some(ct) = self.runtime_kind(kind).await? {
+            record_restore_input(&ct, snap)
+        } else {
+            refuse!(Problem::refused(
+                409,
+                "conflict",
+                &format!("the kind {kind} of this revision is no longer on the site"),
+                "kind",
+            ));
+        };
+        let id = rev.entry_id.clone();
+        let exists = self.record_of(&id).await?.is_some() || {
+            let mut found = false;
+            for src in self.sources() {
+                if has_table(src.table).await
+                    && db::table(src.table)
+                        .filter(col("id").eq(id.clone()))
+                        .count()
+                        .await?
+                        > 0
+                {
+                    found = true;
+                    break;
+                }
+            }
+            found
+        };
+        if exists {
+            let done = self
+                .update_entry_as(who, &id, &input, if_match, "restored")
+                .await?;
+            return Ok(done.map(|e| (e, false)));
+        }
+        let version = Self::next_version(&id).await?;
+        let done = self
+            .create_entry_as(who, &input, Some((&id, version)), "restored")
+            .await?;
+        Ok(done.map(|e| (e, true)))
     }
 
     // Terms.
@@ -1111,7 +1201,119 @@ impl ManagedState {
         .await
     }
 
-    // Settings: the description (the title is SITE_NAME, set on the server).
+    // Settings: the description (the title is SITE_NAME, set on the server), and one key.
+
+    /// One row of the settings table (`GET /settings/{key}`).
+    pub(crate) async fn setting(&self, key: &str) -> laravel::Result<Option<Setting>> {
+        if !setting_key_ok(key) || !has_table("settings").await {
+            return Ok(None);
+        }
+        let row: Option<Row> = db::table("settings")
+            .filter(col("name").eq(key.to_owned()))
+            .first()
+            .await?;
+        Ok(row.map(|r| Setting::of(&r.0)))
+    }
+
+    /// `PUT /settings/{key}` (`{value}`): sets one settings row, creating it when missing. The
+    /// title is not a row: it is `SITE_NAME`, set on the server.
+    pub(crate) async fn put_setting(
+        &self,
+        who: &Actor,
+        key: &str,
+        input: &Map<String, Value>,
+        if_match: i64,
+    ) -> Done<Setting> {
+        if !setting_key_ok(key) {
+            refuse!(Problem::invalid(
+                "key",
+                "a settings key is lowercase letters, digits and underscores, starting with a letter (at most 80)"
+            ));
+        }
+        if ["title", "site_name"].contains(&key) {
+            refuse!(Problem::invalid(
+                "key",
+                "the title is the site name (SITE_NAME), set on the server"
+            ));
+        }
+        if !has_table("settings").await {
+            refuse!(Problem::invalid("key", "this site has no settings table"));
+        }
+        for k in input.keys() {
+            if !["key", "value", "version", "updated_at"].contains(&k.as_str()) {
+                refuse!(Problem::invalid(k, format!("unknown field {k}")));
+            }
+        }
+        // null clears the value, as for the description.
+        let value = match input.get("value") {
+            None => refuse!(Problem::invalid("value", "value is required")),
+            Some(Value::Null) => String::new(),
+            Some(Value::String(s)) => s.clone(),
+            Some(v @ (Value::Number(_) | Value::Bool(_))) => v.to_string(),
+            Some(_) => refuse!(Problem::invalid(
+                "value",
+                "value is a string, a number or a boolean"
+            )),
+        };
+        if value.chars().count() > 10_000 {
+            refuse!(Problem::invalid(
+                "value",
+                "value is at most 10000 characters"
+            ));
+        }
+        db::transaction(async |_tx| {
+            let row: Option<Row> = db::table("settings")
+                .filter(col("name").eq(key.to_owned()))
+                .lock_for_update()
+                .first()
+                .await?;
+            let stamp = now();
+            match row {
+                None => {
+                    db::table("settings")
+                        .insert(
+                            Values::new()
+                                .set("id", new_id())
+                                .set("name", key.to_owned())
+                                .set("value", value.clone())
+                                .set("created_at", stamp.clone())
+                                .set("updated_at", stamp)
+                                .set("version", 1_i64),
+                        )
+                        .await?;
+                }
+                Some(r) => {
+                    let current = Setting::of(&r.0);
+                    check!(self.conflict(&current, current.version, input, if_match));
+                    db::table("settings")
+                        .filter(col("id").eq(text(&r.0, "id")))
+                        .update(
+                            Values::new()
+                                .set("value", value.clone())
+                                .set("updated_at", stamp)
+                                .set("version", current.version + 1),
+                        )
+                        .await?;
+                }
+            }
+            let Some(out) = self.setting(key).await? else {
+                refuse!(Problem::not_found());
+            };
+            let site = self.settings().await?;
+            self.revise(
+                "settings",
+                "site",
+                "settings",
+                site.version,
+                &site,
+                who,
+                "updated",
+            )
+            .await?;
+            Ok(Ok(out))
+        })
+        .await
+    }
 
     pub(crate) async fn update_settings(
         &self,
@@ -1268,6 +1470,121 @@ impl ManagedState {
 }
 
 /// The excerpt column of a source (a static name for [`Fields`]).
+/// A settings row as `PUT /settings/{key}` answers it.
+#[derive(Clone, Debug, Serialize)]
+pub struct Setting {
+    pub key: String,
+    pub value: String,
+    pub version: i64,
+    pub updated_at: String,
+}
+
+impl Setting {
+    fn of(rec: &admin::values::Record) -> Self {
+        Self {
+            key: text(rec, "name"),
+            value: text(rec, "value"),
+            version: version_of(rec),
+            updated_at: crate::adapter::stamps(rec).1,
+        }
+    }
+}
+
+/// `^[a-z][a-z0-9_]{0,79}$`.
+fn setting_key_ok(k: &str) -> bool {
+    let b = k.as_bytes();
+    !b.is_empty()
+        && b.len() <= 80
+        && b[0].is_ascii_lowercase()
+        && b.iter()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_')
+}
+
+/// The body that puts an entry back to a revision's snapshot: every field the kind has, with the
+/// snapshot's value or the cleared one, so the restored entry equals the snapshot.
+fn restore_input(src: &Source, snap: &Map<String, Value>) -> Map<String, Value> {
+    let mut m = Map::new();
+    for k in ["kind", "title", "slug", "status"] {
+        if let Some(v) = snap.get(k) {
+            m.insert(k.into(), v.clone());
+        }
+    }
+    if let Some(c) = snap.get("content") {
+        m.insert("content".into(), c.clone());
+    }
+    if !src.summary.is_empty() {
+        m.insert(
+            "excerpt".into(),
+            snap.get("excerpt")
+                .cloned()
+                .unwrap_or_else(|| Value::from("")),
+        );
+    }
+    if src.table == "posts" {
+        m.insert(
+            "published_at".into(),
+            snap.get("published_at")
+                .cloned()
+                .unwrap_or_else(|| Value::from("")),
+        );
+        m.insert(
+            "pinned".into(),
+            snap.get("pinned").cloned().unwrap_or(Value::Bool(false)),
+        );
+        m.insert(
+            "terms".into(),
+            snap.get("terms").cloned().unwrap_or_else(|| json!([])),
+        );
+    }
+    if let Some(o) = snap.get("order")
+        && (src.table == "pages" || src.table == "services")
+    {
+        m.insert("order".into(), o.clone());
+    }
+    let meta = snap.get("metadata").and_then(Value::as_object);
+    let mut out = Map::new();
+    for k in meta_columns(src.table) {
+        let v = meta
+            .and_then(|m| m.get(*k))
+            .map(|v| v.get("value").cloned().unwrap_or_else(|| v.clone()))
+            .unwrap_or(if *k == "show_in_nav" {
+                Value::Bool(false)
+            } else {
+                Value::Null
+            });
+        out.insert((*k).to_owned(), v);
+    }
+    if !out.is_empty() {
+        m.insert("metadata".into(), Value::Object(out));
+    }
+    m
+}
+
+/// The same for a record of a runtime content type.
+fn record_restore_input(
+    ct: &admin::content_types::ContentType,
+    snap: &Map<String, Value>,
+) -> Map<String, Value> {
+    let mut m = Map::new();
+    for k in ["kind", "title", "slug", "status"] {
+        if let Some(v) = snap.get(k) {
+            m.insert(k.into(), v.clone());
+        }
+    }
+    let meta = snap.get("metadata").and_then(Value::as_object);
+    let mut out = Map::new();
+    for f in ct.fields.iter().filter(|f| f.name != "status") {
+        let key = format!("field:{}", f.name);
+        let v = meta
+            .and_then(|m| m.get(&key))
+            .map(|v| v.get("value").cloned().unwrap_or_else(|| v.clone()))
+            .unwrap_or(Value::Null);
+        out.insert(key, v);
+    }
+    m.insert("metadata".into(), Value::Object(out));
+    m
+}
+
 fn summary_column(src: &Source) -> &'static str {
     match src.summary {
         "excerpt" => "excerpt",

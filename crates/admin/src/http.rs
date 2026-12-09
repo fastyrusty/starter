@@ -730,30 +730,7 @@ pub struct ContentTypeInput {
     pub icon: Option<String>,
     /// Field rows; empty rows are skipped.
     #[serde(default)]
-    pub fields: Vec<FieldRow>,
-}
-
-/// One field row of the content type form.
-#[laravel::input]
-pub struct FieldRow {
-    /// Field name.
-    #[validate(max_length(63))]
-    pub name: Option<String>,
-    /// Label.
-    #[validate(max_length(120))]
-    pub label: Option<String>,
-    /// Field type (snake_case).
-    #[serde(rename = "type")]
-    pub kind: Option<String>,
-    /// Required checkbox.
-    #[serde(default)]
-    pub required: bool,
-    /// Select options: `value:Label, ...`.
-    pub options: Option<String>,
-    /// Relation: `table.column` or `type:slug.field`.
-    pub relation: Option<String>,
-    /// Help text.
-    pub help: Option<String>,
+    pub fields: Vec<content_types::FieldRow>,
 }
 
 fn field_rows(fields: &[Field]) -> Vec<Value> {
@@ -765,79 +742,6 @@ fn field_rows(fields: &[Field]) -> Vec<Value> {
                    "help": f.help.clone().unwrap_or_default()})
         })
         .collect()
-}
-
-fn build_fields(rows: &[FieldRow]) -> Result<Vec<Field>, InvalidInput> {
-    let mut errors = InvalidInput::new();
-    let mut fields: Vec<Field> = Vec::new();
-    for (index, row) in rows.iter().enumerate() {
-        let Some(name) = row.name.as_deref().map(str::trim).filter(|n| !n.is_empty()) else {
-            continue;
-        };
-        if !crate::util::is_identifier(name)
-            || ["id", "type_id", "created_at", "updated_at"].contains(&name)
-        {
-            errors.add(
-                format!("fields.{index}.name"),
-                "Use lowercase letters, digits and underscores (not id/created_at/updated_at).",
-            );
-            continue;
-        }
-        if fields.iter().any(|f| f.name == name) {
-            errors.add(
-                format!("fields.{index}.name"),
-                "Each field needs a unique name.",
-            );
-            continue;
-        }
-        let Some(kind) = row.kind.as_deref().and_then(FieldType::parse) else {
-            errors.add(format!("fields.{index}.type"), "Choose a field type.");
-            continue;
-        };
-        let mut field = Field::new(name, kind);
-        if let Some(label) = row.label.as_deref().filter(|l| !l.trim().is_empty()) {
-            field.label = label.trim().to_owned();
-        }
-        field.required = row.required;
-        field.help = row.help.clone().filter(|h| !h.trim().is_empty());
-        if kind == FieldType::Select {
-            field.options = content_types::parse_options(row.options.as_deref().unwrap_or(""));
-            if field.options.is_empty() {
-                errors.add(
-                    format!("fields.{index}.options"),
-                    "A select needs options, like draft:Draft, published:Published.",
-                );
-            }
-        }
-        if matches!(kind, FieldType::Relation | FieldType::RelationMany) {
-            field.relation = row
-                .relation
-                .as_deref()
-                .and_then(content_types::parse_relation);
-            if field.relation.is_none() {
-                errors.add(
-                    format!("fields.{index}.relation"),
-                    "A relation needs a target like companies.name or type:authors.title.",
-                );
-            }
-        }
-        if kind == FieldType::Slug {
-            field.source = fields
-                .iter()
-                .find(|f| f.kind == FieldType::Text)
-                .map(|f| f.name.clone());
-            field.unique = true;
-        }
-        fields.push(field);
-    }
-    if fields.is_empty() {
-        errors.add("fields", "Add at least one field.");
-    }
-    if errors.is_empty() {
-        Ok(fields)
-    } else {
-        Err(errors)
-    }
 }
 
 fn field_types() -> Vec<Value> {
@@ -932,51 +836,30 @@ async fn save_type(
     user.authorize(PanelPolicy::manage_content_types, ())
         .await?;
     let input: ContentTypeInput = request.validate().await?;
-    let fields = build_fields(&input.fields).map_err(laravel::Error::from)?;
+    let fields = content_types::build_fields(&input.fields).map_err(laravel::Error::from)?;
     let mut errors = InvalidInput::new();
     if panel.find(&input.slug).is_some()
-        || ["types", "media", "login", "logout"].contains(&input.slug.as_str())
+        || content_types::RESERVED_SLUGS.contains(&input.slug.as_str())
     {
         errors.add("slug", "This slug is used by the panel.");
     }
-    let mut taken = db::table("content_types").filter(col("slug").eq(input.slug.clone()));
-    if let Some(id) = id {
-        taken = taken.filter(col("id").ne(id.to_owned()));
-    }
-    if taken.exists().await? {
+    if content_types::slug_taken(&input.slug, id).await? {
         errors.add("slug", "This slug is already taken.");
     }
     if !errors.is_empty() {
         return Err(errors.into());
     }
-    let fields_json = serde_json::to_string(&fields).unwrap_or_else(|_| "[]".into());
-    let now = crate::util::now();
-    let values = db::Values::new()
-        .set("name", input.name.clone())
-        .set("slug", input.slug.clone())
-        .set("description", input.description.clone().unwrap_or_default())
-        .set(
-            "icon",
-            input.icon.clone().unwrap_or_else(|| "database".into()),
-        )
-        .set("fields_json", fields_json)
-        .set("updated_at", now.clone());
-    match id {
-        Some(id) => {
-            db::table("content_types")
-                .filter(col("id").eq(id.to_owned()))
-                .update(values)
-                .await?;
-            Ok(id.to_owned())
-        }
-        None => {
-            let id = crate::util::new_id();
-            db::table("content_types")
-                .insert(values.set("id", id.clone()).set("created_at", now))
-                .await?;
-            Ok(id)
-        }
-    }
+    content_types::save(
+        id,
+        &content_types::TypeValues {
+            name: input.name.clone(),
+            slug: input.slug.clone(),
+            description: input.description.clone().unwrap_or_default(),
+            icon: input.icon.clone().unwrap_or_else(|| "database".into()),
+            fields,
+        },
+    )
+    .await
 }
 
 /// `POST /admin/types`.
@@ -1007,14 +890,7 @@ pub async fn types_destroy(
     let user = auth::require(&session).await?;
     user.authorize(PanelPolicy::manage_content_types, ())
         .await?;
-    db::table("content_records")
-        .filter(col("type_id").eq(id.clone()))
-        .delete()
-        .await?;
-    db::table("content_types")
-        .filter(col("id").eq(id))
-        .delete()
-        .await?;
+    content_types::delete(&id).await?;
     Ok(Redirect::to(format!("{}/types", panel.path))
         .with("status", "Content type and its records deleted."))
 }

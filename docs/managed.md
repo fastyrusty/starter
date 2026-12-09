@@ -18,8 +18,16 @@ SQLite `DATABASE_URL`, it registers nothing: `/api/v1/...` is a plain 404 and an
 database never gets the `api_tokens` table. A default `cargo run -- dev`
 stays on SQLite.
 
+A **headless** build (`--features headless`, `docs/admin.md`) has no `/admin`; everything the
+panel edits is reachable here instead: entries of every kind (also runtime content types),
+the content types themselves, terms, comments, the menu, settings, media (upload, list,
+delete) and revisions (list, restore). Build a managed headless site with
+`--no-default-features --features headless,<preset>,laravel-rust/database-postgres,fasty-admin/postgres`.
+
 The Go twin is `internal/managed` in fastygo/laravel-starter; both serve the same JSON. The Rust
-add-on covers the read API, tokens, writes with revisions, media upload and the site graph (below);
+add-on covers the read API, tokens, writes with revisions, runtime content types, media upload and
+delete, revision restore and the site graph (below).
+
 ## `/mcp`
 
 `POST /mcp` speaks JSON-RPC 2.0 (MCP "streamable HTTP", JSON replies only, no sessions) with the
@@ -60,7 +68,7 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 
 | Route | Without a token | Notes |
 |---|---|---|
-| `GET /api/v1/manifest` | yes | record types of the running preset |
+| `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type also has `content_type: {id, href}`; `links: {content_types, openapi}` |
 | `GET /api/v1/openapi.json` | yes | the routes below |
 | `GET /api/v1/entries` | published only | `kind`, `status`, `q`, `locale`, `visibility`, `page`, `per_page` (max 100) |
 | `GET /api/v1/entries/{id}` | published only | |
@@ -76,6 +84,14 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `PUT\|DELETE /api/v1/comments/{id}` | no | scope `comments:write`; `status` approved, hold or spam; `content` |
 | `PUT /api/v1/menus/primary` | no | scope `menus:write`; `{items: [{target: {kind: "page", id}}]}` sets `show_in_nav` and the order |
 | `PUT /api/v1/settings` | no | scope `settings:write`; the `description` (the title is `SITE_NAME`) |
+| `GET /api/v1/settings/{key}` | no | scope `settings:read`; one row of the settings table `{key, value, version, updated_at}`; 404 when missing |
+| `PUT /api/v1/settings/{key}` | no | scope `settings:write`; `{value}` (string, number or boolean; `null` clears); creates the row when missing; key `^[a-z][a-z0-9_]{0,79}$`; `title` and `site_name` are a 422 (the title is `SITE_NAME`); `description` is the row `PUT /settings` changes |
+| `GET /api/v1/content-types`, `/content-types/{id}` | no | scope `types:read`; the runtime content types (`/admin/types`) with their fields and record count; `{id}` is the id or the slug |
+| `POST /api/v1/content-types` | no | scope `types:write`; `{name, slug, description, icon, fields: [{name, label, type, required, options, relation, help}]}`; the panel's rules (field types, a select needs options, a relation a target); `options` is `"a:A, b:B"`, a list of strings or of `{value, label}`; the slug starts with a letter and is not a built-in kind, a table or a panel page; 201 |
+| `PUT /api/v1/content-types/{id}` | no | scope `types:write`; the keys sent change (`fields` replaces the list); records keep their documents |
+| `DELETE /api/v1/content-types/{id}` | no | scope `types:write`; the type and its records (each record's last snapshot is kept as a `deleted` revision); 204 |
+| `DELETE /api/v1/media/{id}` | no | scope `media:write`; removes the file from `$APP_DATA_DIR/media` and its row; links in entries are not changed; 204 |
+| `POST /api/v1/revisions/{id}/restore` | no | scope `entries:write`; puts the entry back to that snapshot as a new version (reason `restored`): 200, or 201 when the entry was deleted and is re-created with the same id |
 | `POST /api/v1/media` | no | scope `media:write`; multipart (`file`, `alt`) or JSON `{filename, data: base64, alt}`; PNG, JPEG or WebP sniffed from the bytes, at most 5 MB; 201 `{id, url, mime, size, alt, markdown}`; the file is stored in `$APP_DATA_DIR/media` and served at `/media/<file>` |
 | `GET /api/v1/media` | no | scope `entries:read`; `q` matches the file name or alt |
 | `GET /api/v1/graph` | no | scope `graph:read`; routes, record types, entries and terms with their links (not in Codex); drafts only with `entries:read` |
@@ -96,7 +112,20 @@ never lost. With `BUILDY_STRICT_VERSIONS=1` (Extended) a write that names a stal
 (body or `If-Match`) is a `409` `{error: "conflict", details: {current_version, your_version,
 diff, current}}`. The `version` columns and the `revisions` table come from the add-on's second
 migration (only on a managed project). Saves made in the site's own `/admin` do not write a
-revision yet (the Go twin does; pending in Rust, `docs/parity.md`); writes of runtime content types go through the admin.
+revision yet (the Go twin does; pending in Rust, `docs/parity.md`).
+
+**Runtime content types.** A record of a type made in `/admin/types` (or with
+`POST /content-types`) is an entry of `kind` = the type's slug. `POST|PUT|DELETE /entries` write
+it with `title`, `slug` (unique within the type), `status` (`draft` or `published`) and
+`metadata: {"field:<name>": {value}}` (or the bare value) for the type's fields, validated as the
+panel validates them (a select takes its options, a number a number, a required field must be
+there). Other entry fields (`content`, `excerpt`, ...) are a 422. Without a top-level `title`
+the record's `title` or `name` field is used. Versions and revisions work as for built-in kinds.
+
+**Restore.** `POST /revisions/{id}/restore` sends the snapshot's fields back through the normal
+update (so validation, the version bump and strict mode apply; `If-Match` is honoured). A deleted
+entry is re-created with its old id and the next version after its last revision; a slug taken
+meanwhile gets a suffix. A revision of a kind the site no longer has is a 409.
 
 Lists answer `{"data": [...], "page", "per_page", "total"}`. Errors answer
 `{"error", "message"}`; a malformed, unknown, revoked or expired token is a 401 with
@@ -108,7 +137,9 @@ Lists answer `{"data": [...], "page", "per_page", "total"}`. Errors answer
 stored (`api_tokens.token_hash`); the prefix is the lookup key. Tokens expire (default 90 days,
 at most 365), can be revoked at once, and record `last_used_at` at most once a minute. A `:write`
 scope grants the matching `:read`. Scopes: `entries`, `terms`, `comments`, `menus`, `settings`
-(`:read`/`:write`), `media:write`, `graph:read`, `revisions:read`, `tokens:write`.
+(`:read`/`:write`), `types` (`:read`/`:write`, the runtime content types), `media:write`,
+`graph:read`, `revisions:read`, `tokens:write`. A token created without `--scopes` gets every
+scope but `tokens:write`.
 
 ```sh
 site managed:token-create --name agent --scopes entries:read,terms:read --days 30   # {token, record}
