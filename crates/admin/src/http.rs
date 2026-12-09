@@ -18,12 +18,13 @@ use crate::panel::{PanelState, Widget};
 use crate::resource::Resource;
 use crate::schema::{ActionKind, ColumnType, Field, FieldType};
 use crate::store::{self, ListQuery, Source, display};
+use crate::support::{media_dir, query_pairs};
 use crate::values::{self, Record};
 
 /// Mount the panel under `base` (`/admin`): login, dashboard, resources, types, media, Markdown preview.
+/// The public `/media/{file}` route is not here: [`crate::support::routes`] registers it in every build.
 pub fn routes(route: &mut Router, base: &str) {
     let base = base.to_owned();
-    route.get("/media/{file}", media_file);
     route.prefix(&base).group(|route| {
         route.get("/login", login_form);
         route
@@ -138,42 +139,6 @@ async fn resolve(panel: &PanelState, slug: &str) -> laravel::Result<Arc<Resource
         return Ok(Arc::new(ct.resource()));
     }
     Err(laravel::abort_with(404, "No such resource."))
-}
-
-/// Decoded `?key=value` pairs of the request, in order.
-pub fn query_pairs(request: &Request) -> Vec<(String, String)> {
-    request
-        .uri()
-        .query()
-        .unwrap_or("")
-        .split('&')
-        .filter(|p| !p.is_empty())
-        .map(|pair| {
-            let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
-            (urldecode(k), urldecode(v))
-        })
-        .collect()
-}
-
-/// Percent-decode a query component (`+` is a space).
-pub fn urldecode(text: &str) -> String {
-    let bytes = text.replace('+', " ").into_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && i + 2 < bytes.len()
-            && let Ok(b) =
-                u8::from_str_radix(std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or(""), 16)
-        {
-            out.push(b);
-            i += 3;
-            continue;
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 // ---------------------------------------------------------------- auth
@@ -1056,12 +1021,6 @@ pub async fn types_destroy(
 
 // ---------------------------------------------------------------- media
 
-/// Where uploads live: `$APP_DATA_DIR/media` (default `storage/app/media`).
-pub fn media_dir() -> std::path::PathBuf {
-    let base = std::env::var("APP_DATA_DIR").unwrap_or_else(|_| "storage/app".into());
-    std::path::Path::new(&base).join("media")
-}
-
 async fn media_urls() -> laravel::Result<Vec<String>> {
     let rows: Vec<String> = db::table("media")
         .order_by(col("created_at").desc())
@@ -1152,20 +1111,4 @@ pub async fn media_store(panel: Inject<PanelState>, request: Request) -> laravel
         .await?;
     Ok(Redirect::to(format!("{}/media", panel.path))
         .with("status", format!("Uploaded /media/{name}")))
-}
-
-/// `GET /media/{file}`: serve an uploaded file.
-pub async fn media_file(Params(file): Params<String>) -> laravel::Result<laravel::http::File> {
-    let ok = !file.is_empty()
-        && file.len() < 64
-        && file
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
-        && !file.starts_with('.');
-    if !ok {
-        return Err(laravel::abort_with(404, "Not found."));
-    }
-    let path = media_dir().join(&file);
-    let path = std::path::absolute(&path).unwrap_or(path);
-    Ok(laravel::http::File::new(path))
 }

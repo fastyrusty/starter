@@ -284,7 +284,7 @@ async fn cart_view(lines: &[CartLine]) -> laravel::Result<(Vec<Value>, i64, Stri
 }
 
 pub async fn catalog(request: Request) -> laravel::Result<View> {
-    let selected = admin::http::query_pairs(&request)
+    let selected = admin::support::query_pairs(&request)
         .into_iter()
         .find(|(k, _)| k == "category")
         .map(|(_, v)| v);

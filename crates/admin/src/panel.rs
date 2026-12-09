@@ -1,4 +1,5 @@
 //! The panel: resources, dashboard widgets and navigation, registered as a service provider.
+//! Not compiled with the `headless` feature; register [`crate::AdminCore`] in every build.
 
 use std::sync::Arc;
 
@@ -174,20 +175,17 @@ impl AdminPanel {
     }
 }
 
-laravel::db::migrations!(fn migrations = "database/migrations");
-
 impl ServiceProvider for AdminPanel {
-    fn config(&self, config: &mut Config, env: &laravel::config::Env) {
-        config.discover(env!("CARGO_CRATE_NAME"), env);
-    }
-
     fn register(&self, app: &mut Registrar) {
+        // `ADMIN_ENABLED=false`: no panel routes or views, `/admin` is a 404. The core
+        // ([`crate::AdminCore`]: tables, `/media/{file}`, `admin:user`) stays.
+        if !app.config().section::<crate::auth::AdminConfig>().enabled {
+            return;
+        }
         let panel = (self.build)(app.config());
         let path = panel.path.clone();
         app.instance(PanelState(Arc::new(panel)));
         app.views().namespace("admin", laravel::embed!("views"));
-        app.migrations().add(migrations());
-        app.discover(env!("CARGO_CRATE_NAME"));
         app.routing()
             .web(move |route| crate::http::routes(route, &path));
     }

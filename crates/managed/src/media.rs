@@ -104,7 +104,7 @@ impl ManagedState {
         }
         let id = new_id();
         let file = format!("{}.{ext}", id.to_lowercase());
-        let dir = admin::http::media_dir();
+        let dir = admin::support::media_dir();
         std::fs::create_dir_all(&dir).map_err(|e| laravel::abort_with(500, e.to_string()))?;
         let path = dir.join(&file);
         std::fs::write(&path, data).map_err(|e| laravel::abort_with(500, e.to_string()))?;

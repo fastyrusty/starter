@@ -18,7 +18,7 @@ use crate::store::Row;
 /// Session key holding the signed-in admin's id.
 pub const SESSION_KEY: &str = "admin.id";
 
-/// Admin authentication settings (`ADMIN_AUTH`, OIDC issuer and client id).
+/// Admin settings (`ADMIN_AUTH`, OIDC issuer and client id, `ADMIN_ENABLED`).
 #[derive(Debug, Clone, Section)]
 pub struct AdminConfig {
     /// `local` (built-in users) or `oidc` (an external identity provider such as Authfly).
@@ -30,6 +30,10 @@ pub struct AdminConfig {
     /// OIDC client id, for `ADMIN_AUTH=oidc`.
     #[env("ADMIN_OIDC_CLIENT_ID")]
     pub oidc_client_id: Option<String>,
+    /// `false` turns the panel off at run time (`/admin` is a 404); the API stays. A `headless`
+    /// build has no panel at all.
+    #[env("ADMIN_ENABLED", default = true)]
+    pub enabled: bool,
 }
 
 /// A person who may use the panel, whatever driver signed them in.

@@ -211,7 +211,7 @@ pub fn routes(route: &mut Router) {
 }
 
 fn page_number(request: &Request) -> u64 {
-    admin::http::query_pairs(request)
+    admin::support::query_pairs(request)
         .into_iter()
         .find(|(k, _)| k == "page")
         .and_then(|(_, v)| v.parse().ok())

@@ -26,3 +26,6 @@ tokio = { version = "1", features = ["fs"] }
 default = ["sqlite"]
 sqlite = ["laravel-rust/database-sqlite"]
 postgres = ["laravel-rust/database-postgres"]
+# Leaves the panel out (no `/admin` routes, views or handlers); the core stays. Set by the
+# starter's own `headless` feature.
+headless = []

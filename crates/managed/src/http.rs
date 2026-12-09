@@ -128,7 +128,7 @@ macro_rules! reader {
 
 pub(crate) fn query_of(request: &Request) -> Query {
     let mut q = Query::default();
-    for (k, v) in admin::http::query_pairs(request) {
+    for (k, v) in admin::support::query_pairs(request) {
         match k.as_str() {
             "kind" => q.kind = v.trim().to_owned(),
             "status" => q.status = v,
