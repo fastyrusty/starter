@@ -323,9 +323,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: postgres
-      - name: The pinned contract tag
-        run: echo "MCP_VERSION=$(sed -n 's/^buildy-mcp = .*tag = "\([^"]*\)".*/\1/p' crates/managed/Cargo.toml)" >> "$GITHUB_ENV"
-      # The suite of the same tag the site is built with, not the contract's main.
+      - name: The pinned contract tag or commit
+        run: echo "MCP_VERSION=$(sed -n 's/^buildy-mcp = .*\(tag\|rev\) = "\([^"]*\)".*/\2/p' crates/managed/Cargo.toml)" >> "$GITHUB_ENV"
+      # The suite of the same tag or commit the site is built with, not the contract's main.
       - uses: actions/checkout@v5
         with:
           repository: buildytech/mcp

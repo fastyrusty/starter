@@ -1,6 +1,6 @@
 # Vendored ui8kit/contract files
 
-From [ui8kit/contract](https://github.com/ui8kit/contract) `public/` at commit `d865cf6738816357ddf61893294efcaaf33f31a1`
+From [ui8kit/contract](https://github.com/ui8kit/contract) `public/` at commit `da743d4ed1a626aad6f7d039bb0ad64ec473310d`
 (package 0.7.0, Codex v0.4.0, profile managed/v1). Do not edit: run
 `scripts/contract-sync.sh <commit>` to move the pin.
 

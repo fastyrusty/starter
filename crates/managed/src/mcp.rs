@@ -58,6 +58,15 @@ pub(crate) const HANDLED: &[&str] = &[
     "list_revisions",
     "get_revision",
     "get_graph",
+    "list_content_types",
+    "get_content_type",
+    "create_content_type",
+    "update_content_type",
+    "delete_content_type",
+    "restore_revision",
+    "delete_media",
+    "get_setting",
+    "set_setting",
 ];
 
 impl buildy_mcp::Token for Token {
@@ -111,6 +120,13 @@ fn done<T: Serialize>(r: laravel::Result<Result<T, Refused>>) -> Run {
         Err(p) if p.status == 404 => Err(Fail::NotFound),
         Err(p) => Err(Fail::Refused(p)),
     }
+}
+
+/// The arguments without `id` (the REST body of a `PUT /{id}`).
+fn body_of(args: &Map<String, Value>) -> Map<String, Value> {
+    let mut body = args.clone();
+    body.remove("id");
+    body
 }
 
 fn deleted(id: &str, r: laravel::Result<Result<(), Refused>>) -> Run {
@@ -185,6 +201,25 @@ impl ManagedState {
             }
             "get_revision" => found(self.revision(&id).await),
             "get_graph" => read(self.graph_of(tok.can("entries:read")).await),
+            "list_content_types" => read(self.types_of().await),
+            "get_content_type" => found(self.type_of(&id).await),
+            "create_content_type" => done(self.create_type(&who, args).await),
+            "update_content_type" => done(self.update_type(&who, &id, &body_of(args)).await),
+            "delete_content_type" => deleted(&id, self.delete_type(&who, &id).await),
+            "restore_revision" => done(
+                self.restore_revision(&who, &id, arg_int(args, "version"))
+                    .await
+                    .map(|r| r.map(|(entry, _)| entry)),
+            ),
+            "delete_media" => deleted(&id, self.delete_media(&who, &id).await),
+            "get_setting" => found(self.setting(&arg_str(args, "key")).await),
+            "set_setting" => {
+                let key = arg_str(args, "key");
+                done(
+                    self.put_setting(&who, &key, args, arg_int(args, "version"))
+                        .await,
+                )
+            }
             _ => Err(Fail::Error),
         }
     }
@@ -242,7 +277,7 @@ mod tests {
     #[test]
     fn the_handlers_cover_the_contract() {
         assert_eq!(buildy_mcp::check_handlers(HANDLED), Ok(()));
-        assert_eq!(tools().len(), 28);
+        assert_eq!(tools().len(), 37);
         for t in tools() {
             assert!(
                 t.scope.is_empty() || crate::SCOPES.contains(&t.scope.as_str()),

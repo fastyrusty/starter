@@ -1003,6 +1003,82 @@ async fn mcp_speaks_json_rpc_with_the_same_scopes_as_the_api(app: Application) {
     res.assert_forbidden();
 }
 
+// The tools of contract 0.3.0: content types, restore_revision, delete_media, one settings key.
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn mcp_serves_content_types_restore_media_and_single_settings(app: Application) {
+    use serde_json::{Value, json};
+    presets::seed(Preset::Blog).await.expect("seed");
+    let all = token(managed::SCOPES).await;
+    let mut n = 100;
+    let mut call = async |name: &str, args: Value| -> Value {
+        n += 1;
+        let (code, res) = rpc(
+            &app,
+            Some(&all),
+            json!({"jsonrpc": "2.0", "id": n, "method": "tools/call", "params": {"name": name, "arguments": args}}),
+        )
+        .await;
+        assert_eq!(code, 200, "{name}");
+        res["result"].clone()
+    };
+    let t = call(
+        "create_content_type",
+        json!({"name": "Recipes", "slug": "recipes", "fields": [{"name": "title", "type": "text", "required": true}]}),
+    )
+    .await;
+    assert_eq!(t["isError"], Value::Null, "{t}");
+    assert_eq!(t["structuredContent"]["slug"], "recipes");
+    let list = call("list_content_types", json!({})).await;
+    assert_eq!(
+        list["structuredContent"]["data"].as_array().map(Vec::len),
+        Some(1)
+    );
+    let upd = call(
+        "update_content_type",
+        json!({"id": "recipes", "name": "Dishes"}),
+    )
+    .await;
+    assert_eq!(upd["structuredContent"]["name"], "Dishes", "{upd}");
+    let got = call("get_content_type", json!({"id": "recipes"})).await;
+    assert_eq!(got["structuredContent"]["name"], "Dishes");
+    let del = call("delete_content_type", json!({"id": "recipes"})).await;
+    assert_eq!(del["structuredContent"]["deleted"], "recipes");
+    let gone = call("get_content_type", json!({"id": "recipes"})).await;
+    assert_eq!(gone["structuredContent"]["error"], "not_found");
+
+    let set = call("set_setting", json!({"key": "tagline", "value": "Fresh"})).await;
+    assert_eq!(set["structuredContent"]["value"], "Fresh", "{set}");
+    let got = call("get_setting", json!({"key": "tagline"})).await;
+    assert_eq!(got["structuredContent"]["value"], "Fresh");
+    let title = call("set_setting", json!({"key": "title", "value": "x"})).await;
+    assert_eq!(title["isError"], true);
+    let missing = call("get_setting", json!({"key": "nope"})).await;
+    assert_eq!(missing["structuredContent"]["error"], "not_found");
+
+    let e = call(
+        "create_entry",
+        json!({"entry": {"kind": "post", "title": "Restore me"}}),
+    )
+    .await;
+    let id = e["structuredContent"]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let revs = call("list_revisions", json!({"entry_id": id})).await;
+    let rev = revs["structuredContent"]["data"][0]["id"]
+        .as_str()
+        .expect("revision")
+        .to_owned();
+    call("delete_entry", json!({"id": id})).await;
+    let back = call("restore_revision", json!({"id": rev})).await;
+    assert_eq!(back["structuredContent"]["id"], id.as_str(), "{back}");
+    assert_eq!(back["structuredContent"]["title"], "Restore me");
+
+    let media = call("delete_media", json!({"id": "ghost"})).await;
+    assert_eq!(media["structuredContent"]["error"], "not_found");
+}
+
 // An agent that sends no JSON content type (urllib does that) still gets its answer.
 #[cfg(feature = "blog")]
 #[laravel::test(app = blog)]

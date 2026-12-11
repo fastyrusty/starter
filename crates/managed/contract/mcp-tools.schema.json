@@ -189,7 +189,6 @@
       "additionalProperties": false,
       "required": [
         "repo",
-        "tag",
         "commit"
       ],
       "properties": {
@@ -197,7 +196,8 @@
           "type": "string"
         },
         "tag": {
-          "type": "string"
+          "type": "string",
+          "description": "The git tag, when the commit is a release"
         },
         "commit": {
           "type": "string",

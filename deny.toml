@@ -36,7 +36,7 @@ allow-wildcard-paths = true
 
 [sources]
 # Builds must work offline after `cargo fetch`: crates.io, plus one git dependency, the shared MCP
-# contract (buildytech/mcp, pinned by tag in crates/managed/Cargo.toml). No other git sources or
+# contract (buildytech/mcp, pinned by tag or commit in crates/managed/Cargo.toml). No other git sources or
 # registries.
 unknown-registry = "deny"
 unknown-git = "deny"

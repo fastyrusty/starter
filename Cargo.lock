@@ -328,8 +328,8 @@ dependencies = [
 
 [[package]]
 name = "buildy-mcp"
-version = "0.1.0"
-source = "git+https://github.com/buildytech/mcp?tag=v0.1.0#7af5c877a63ffd29677c7ea2ae89e342beb86033"
+version = "0.3.0"
+source = "git+https://github.com/buildytech/mcp?rev=1ffefbd8990d683f55e573c879705c887e3c2bc8#1ffefbd8990d683f55e573c879705c887e3c2bc8"
 dependencies = [
  "serde",
  "serde_json",
