@@ -57,9 +57,9 @@ pub const SCOPES: &[&str] = &[
     "tokens:write",
 ];
 
-/// The scopes of a day-to-day content agent: everything but `users:read` (personal data) and
-/// `tokens:write` (ui8kit/contract `EXPLICIT_SCOPES_V1`).
-#[cfg(not(feature = "commerce"))]
+/// The scopes of a day-to-day content agent: everything but the personal data scopes
+/// (`orders:read` of a commerce build, `users:read`) and `tokens:write` (ui8kit/contract
+/// `EXPLICIT_SCOPES_V1`). A commerce token reads orders only when `orders:read` is asked for by name.
 pub const AGENT_SCOPES: &[&str] = &[
     "entries:read",
     "entries:write",
@@ -76,27 +76,6 @@ pub const AGENT_SCOPES: &[&str] = &[
     "revisions:read",
     "types:read",
     "types:write",
-];
-
-/// The agent scopes with the commerce feature: `orders:read` too (ui8kit/contract `AGENT_SCOPES_V1`).
-#[cfg(feature = "commerce")]
-pub const AGENT_SCOPES: &[&str] = &[
-    "entries:read",
-    "entries:write",
-    "terms:read",
-    "terms:write",
-    "comments:read",
-    "comments:write",
-    "menus:read",
-    "menus:write",
-    "settings:read",
-    "settings:write",
-    "media:write",
-    "graph:read",
-    "revisions:read",
-    "types:read",
-    "types:write",
-    "orders:read",
 ];
 
 const PREFIX: &str = "bty_";
@@ -316,7 +295,7 @@ pub struct TokenCreate {
     /// The token name.
     #[arg(long, default_value = "agent")]
     name: String,
-    /// Comma-separated scopes (default: every scope but users:read and tokens:write).
+    /// Comma-separated scopes (default: every scope but orders:read, users:read and tokens:write).
     #[arg(long)]
     scopes: Option<String>,
     /// Expiry in days.
@@ -404,7 +383,11 @@ mod tests {
         );
         assert!(normalize_scopes(&["nope"]).is_err());
         assert!(normalize_scopes::<&str>(&[]).is_err());
-        assert_eq!(AGENT_SCOPES.len(), SCOPES.len() - 2);
+        assert_eq!(
+            AGENT_SCOPES.len(),
+            SCOPES.len() - if cfg!(feature = "commerce") { 3 } else { 2 }
+        );
+        assert!(!AGENT_SCOPES.contains(&"orders:read") && !AGENT_SCOPES.contains(&"users:read"));
         assert!(AGENT_SCOPES.iter().all(|s| SCOPES.contains(s)));
     }
 

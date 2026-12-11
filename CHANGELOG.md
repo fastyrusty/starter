@@ -25,6 +25,7 @@ any release may contain breaking changes.
 - `ADMIN_ENABLED` (default `true`): `false` turns the panel off at run time in a full build (`/admin` answers 404, no Admin button; the API stays).
 - `tests/route_guard.rs` also checks the route table with the managed add-on mounted: `/api/v1…` and `/mcp` have no session or CSRF middleware (Bearer tokens instead), and every write there answers 401 without a token.
 
+- Managed mode, commerce: `orders:read` is never given to a token created without a scope list (`AGENT_SCOPES`, `managed:token-create` without `--scopes`), so an agent token cannot read customer emails over REST or MCP; name `orders:read` to read orders (ui8kit/contract `EXPLICIT_SCOPES_V1`).
 ### Changed
 
 - Managed mode: `GET /api/v1/manifest` gives every field a Codex field type, as ui8kit/contract `CONTENT_FIELD_MANIFEST_V1` projects the panel types (`url` is `string` + rule `fastygo.codex/uri`, `money` is `number` + rule `fastygo.codex/money`, `email`/`date`/`image`/`file`/`slug`/`color` are `string` + `ui_hint`, `relation_many` is `relation` + `ui_hint: "many"`); a select lists its `options` and a required field says so. The built-in kinds' metadata follows (`integer`, `media`, `href`, `id`, `date` were not Codex types). **Breaking for API readers** that matched the old panel type names in the manifest; the panel is unchanged.

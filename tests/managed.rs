@@ -1624,6 +1624,19 @@ async fn commerce_orders_need_orders_read(app: Application) {
         .token(&other)
         .await
         .assert_forbidden();
+    // A token created without a scope list (an agent token) never reads customer emails.
+    assert!(!managed::AGENT_SCOPES.contains(&"orders:read"));
+    let agent = token(managed::AGENT_SCOPES).await;
+    for path in ["/api/v1/orders", "/api/v1/orders/N-1"] {
+        app.get(path).token(&agent).await.assert_forbidden();
+    }
+    let (_, res) = rpc(
+        &app,
+        Some(&agent),
+        serde_json::json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}),
+    )
+    .await;
+    assert!(!res.to_string().contains("orders"));
     let secret = token(&["orders:read"]).await;
     let list: serde_json::Value = app.get("/api/v1/orders").token(&secret).await.json();
     assert_eq!(list["total"], 1);
