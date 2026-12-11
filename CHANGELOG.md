@@ -19,6 +19,7 @@ any release may contain breaking changes.
 
 ### Changed
 
+- Managed mode: `GET /api/v1/manifest` gives every field a Codex field type, as ui8kit/contract `CONTENT_FIELD_MANIFEST_V1` projects the panel types (`url` is `string` + rule `fastygo.codex/uri`, `money` is `number` + rule `fastygo.codex/money`, `email`/`date`/`image`/`file`/`slug`/`color` are `string` + `ui_hint`, `relation_many` is `relation` + `ui_hint: "many"`); a select lists its `options` and a required field says so. The built-in kinds' metadata follows (`integer`, `media`, `href`, `id`, `date` were not Codex types). **Breaking for API readers** that matched the old panel type names in the manifest; the panel is unchanged.
 - `crates/admin`: the admin-tables migration, `GET /media/{file}` and `admin:user` moved to a new provider `admin::AdminCore`, registered in every build; `admin::AdminPanel` adds only the panel. `media_dir`, `media_file`, `query_pairs` and `urldecode` moved from `admin::http` to `admin::support`.
 - `docs/parity.md`: the managed-mode row no longer says the starters are updated "independently, Go first"; it states the Rust-first rule. Admin-save revisions and the content of `get_dictionary`, which only the Go twin has, moved to the single **Pending in Rust** row.
 - Upgraded laravel-rust from 0.2.0 to 0.3.0 (`sqlx` replaced by the framework's own driver layer). **Breaking for projects made from this starter:**

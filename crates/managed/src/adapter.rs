@@ -829,16 +829,42 @@ impl ManagedState {
                 if !kind_ok(&slug) || kind_label(&slug).is_some() {
                     continue;
                 }
-                let declared: Vec<Value> = serde_json::from_str::<Vec<Value>>(&text(&t.0, "fields_json"))
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|f| {
-                        let name = f.get("name").and_then(Value::as_str)?;
-                        let label = f.get("label").and_then(Value::as_str).unwrap_or(name);
-                        let kind = f.get("type").and_then(Value::as_str).unwrap_or("text");
-                        Some(serde_json::json!({"id": format!("field:{name}"), "label": label, "type": kind}))
-                    })
-                    .collect();
+                let declared: Vec<Value> =
+                    serde_json::from_str::<Vec<Value>>(&text(&t.0, "fields_json"))
+                        .unwrap_or_default()
+                        .iter()
+                        .filter_map(|f| {
+                            let name = f.get("name").and_then(Value::as_str)?;
+                            let label = f.get("label").and_then(Value::as_str).unwrap_or(name);
+                            let kind = f.get("type").and_then(Value::as_str).unwrap_or("text");
+                            let mut field = codex_field(&format!("field:{name}"), label, kind);
+                            if f.get("required").and_then(Value::as_bool) == Some(true) {
+                                field["required"] = Value::Bool(true);
+                            }
+                            let options: Vec<Value> = f
+                                .get("options")
+                                .and_then(Value::as_array)
+                                .map(|list| {
+                                    list.iter()
+                                        .filter_map(|o| {
+                                            let value = o.get("value").and_then(Value::as_str)?;
+                                            let label = o
+                                                .get("label")
+                                                .and_then(Value::as_str)
+                                                .unwrap_or(value);
+                                            Some(
+                                                serde_json::json!({"value": value, "label": label}),
+                                            )
+                                        })
+                                        .collect()
+                                })
+                                .unwrap_or_default();
+                            if !options.is_empty() {
+                                field["options"] = Value::from(options);
+                            }
+                            Some(field)
+                        })
+                        .collect();
                 let mut fs = vec![
                     serde_json::json!({"id": "title", "label": "Title", "type": "text", "required": true}),
                     serde_json::json!({"id": "slug", "label": "Slug", "type": "string"}),
@@ -889,12 +915,55 @@ fn sort_rows(kind: &str, rows: &mut [Row]) {
     }
 }
 
-/// The metadata keys each built-in kind stores, as manifest fields with namespace `metadata` and
-/// their value types: string, boolean, integer, date (YYYY-MM-DD), media (a `/media/...` path),
-/// href (a path on this site or an http(s) URL) and id (a record id). The Go twin is
-/// `kindMetadata` in `internal/managed/discovery.go`.
+/// A manifest field of a Codex field type for a panel field type (`CONTENT_FIELD_MANIFEST_V1` of
+/// ui8kit/contract, `x-manifest-projection` of content-type.schema.json): the panel type survives
+/// as a Codex rule (`fastygo.codex/*`) or a `ui_hint`. The value types of the built-in kinds'
+/// metadata take the same way: `integer` (rule `fastygo.codex/integer`), `media` (hint `image`),
+/// `href` (hint `href`: a path on this site or an http(s) URL) and `id` (a `relation`). An unknown
+/// type is `text`. The Go twin is `codexField` in `internal/managed/discovery.go`.
+pub(crate) fn codex_field(id: &str, label: &str, panel_type: &str) -> Value {
+    let (ty, rule, hint) = match panel_type {
+        "string" => ("string", "", ""),
+        "email" => ("string", "", "email"),
+        "url" => ("string", "fastygo.codex/uri", ""),
+        "textarea" => ("textarea", "", ""),
+        "markdown" => ("markdown", "", ""),
+        "number" => ("number", "", ""),
+        "integer" => ("number", "fastygo.codex/integer", ""),
+        "money" => ("number", "fastygo.codex/money", ""),
+        "select" => ("select", "", ""),
+        "relation" | "id" => ("relation", "", ""),
+        "relation_many" => ("relation", "", "many"),
+        "boolean" => ("boolean", "", ""),
+        "date" => ("string", "", "date"),
+        "datetime" => ("datetime", "", ""),
+        "image" | "media" => ("string", "", "image"),
+        "file" => ("string", "", "file"),
+        "href" => ("string", "", "href"),
+        "slug" => ("string", "", "slug"),
+        "json" => ("json", "", ""),
+        "color" => ("string", "", "color"),
+        _ => ("text", "", ""),
+    };
+    let mut field = serde_json::json!({"id": id, "label": label, "type": ty});
+    if !rule.is_empty() {
+        field["rules"] = serde_json::json!([{"name": rule}]);
+    }
+    if !hint.is_empty() {
+        field["ui_hint"] = Value::from(hint);
+    }
+    field
+}
+
+/// The metadata keys each built-in kind stores, as manifest fields with namespace `metadata`;
+/// their value types (string, boolean, integer, date, media, href, id) become Codex field types
+/// through [`codex_field`]. The Go twin is `kindMetadata` in `internal/managed/discovery.go`.
 fn kind_metadata(kind: &str) -> Vec<Value> {
-    let f = |id: &str, label: &str, ty: &str| serde_json::json!({"id": id, "label": label, "type": ty, "namespace": "metadata"});
+    let f = |id: &str, label: &str, ty: &str| {
+        let mut field = codex_field(id, label, ty);
+        field["namespace"] = Value::from("metadata");
+        field
+    };
     match kind {
         "post" => vec![
             f("author", "Author", "string"),
@@ -942,6 +1011,23 @@ mod tests {
         assert_eq!((p.data.len(), p.per_page, p.page), (20, 100, 2));
         let p = page_of(9, 50, &all);
         assert!(p.data.is_empty());
+    }
+
+    #[test]
+    fn panel_types_become_codex_field_types() {
+        let f = codex_field("field:site", "Site", "url");
+        assert_eq!(f["type"], "string");
+        assert_eq!(f["rules"][0]["name"], "fastygo.codex/uri");
+        let f = codex_field("field:price", "Price", "money");
+        assert_eq!(
+            (f["type"].as_str(), f["rules"][0]["name"].as_str()),
+            (Some("number"), Some("fastygo.codex/money"))
+        );
+        assert_eq!(codex_field("x", "X", "relation_many")["ui_hint"], "many");
+        assert_eq!(codex_field("x", "X", "media")["ui_hint"], "image");
+        assert_eq!(codex_field("x", "X", "id")["type"], "relation");
+        assert_eq!(codex_field("x", "X", "weird")["type"], "text");
+        assert!(codex_field("x", "X", "text").get("ui_hint").is_none());
     }
 
     #[test]

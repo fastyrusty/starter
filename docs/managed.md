@@ -68,7 +68,7 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 
 | Route | Without a token | Notes |
 |---|---|---|
-| `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type's record id is its slug (`/content-types/{slug}`); no keys beyond Codex `manifest.schema.json` |
+| `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type's record id is its slug (`/content-types/{slug}`); no keys beyond Codex `manifest.schema.json`; field types are Codex field types only (below) |
 | `GET /api/v1/openapi.json` | yes | the routes below |
 | `GET /api/v1/entries` | published only | `kind`, `status`, `q`, `locale`, `visibility`, `page`, `per_page` (max 100) |
 | `GET /api/v1/entries/{id}` | published only | |
@@ -96,6 +96,26 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `GET /api/v1/media` | no | scope `entries:read`; `q` matches the file name or alt |
 | `GET /api/v1/graph` | no | scope `graph:read`; routes, record types, entries and terms with their links (not in Codex); drafts only with `entries:read` |
 | `GET /api/v1/revisions`, `/revisions/{id}` | no | scope `revisions:read`; `entry_id` narrows; newest first |
+
+**Manifest field types.** Every field of the manifest has a Codex field type (`text`, `string`,
+`textarea`, `markdown`, `number`, `boolean`, `select`, `datetime`, `json`, `relation`), as
+ui8kit/contract `CONTENT_FIELD_MANIFEST_V1` (`x-manifest-projection` of content-type.schema.json)
+projects the panel's field types; the panel type survives as a Codex rule or a `ui_hint`:
+
+| Panel type | Manifest field |
+|---|---|
+| `text`, `textarea`, `markdown`, `number`, `select`, `boolean`, `datetime`, `json`, `relation` | the same type |
+| `email`, `date`, `image`, `file`, `slug`, `color` | `string` with `ui_hint` = the panel type |
+| `url` | `string`, rule `fastygo.codex/uri` |
+| `money` | `number`, rule `fastygo.codex/money` (integer minor units) |
+| `relation_many` | `relation`, `ui_hint: "many"` |
+
+A select lists its `options` (`[{value, label}]`) and a required field has `required: true`. The
+metadata of the built-in kinds maps the same way: `integer` is `number` with rule
+`fastygo.codex/integer`, `media` is `string` with `ui_hint: "image"`, `href` (a path on this
+site or an http(s) URL) is `string` with `ui_hint: "href"`, `id` is `relation`, `date` is
+`string` with `ui_hint: "date"`. The panel keeps its own widgets (`crates/admin`); only the API
+speaks Codex types.
 
 ## Writes and revisions
 

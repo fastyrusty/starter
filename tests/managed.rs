@@ -1115,6 +1115,20 @@ async fn content_types_and_their_records_are_written_through_the_api(app: Applic
     };
     assert_eq!(keys(&manifest), ["name", "resources", "version"]);
     assert_eq!(keys(&res), ["record"]);
+    // Codex field types (CONTENT_FIELD_MANIFEST_V1), options as {value, label}.
+    let field = |id: &str| {
+        res["record"]["fields"]
+            .as_array()
+            .and_then(|l| l.iter().find(|f| f["id"] == id))
+            .cloned()
+            .unwrap_or_default()
+    };
+    assert_eq!(field("field:minutes")["type"], "number");
+    assert_eq!(field("field:diet")["type"], "select");
+    assert_eq!(
+        field("field:diet")["options"][1],
+        json!({"value": "meat", "label": "meat"})
+    );
     let by_slug: serde_json::Value = app
         .get("/api/v1/content-types/recipes")
         .token(&reader)
