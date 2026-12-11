@@ -33,6 +33,12 @@ for _ in $(seq 1 150); do
   sleep 0.2
 done
 
+# A commerce build (EXTRA_SCOPES has orders:read): one paid order with lines, payment, refund and
+# entitlement (scripts/contract-commerce.sql), so GET /orders and /orders/{id} have a record to check.
+if [[ ",${EXTRA_SCOPES:-}," == *,orders:read,* ]]; then
+  psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f scripts/contract-commerce.sql >>"$LOG" 2>&1
+fi
+
 SCOPES=entries:read,entries:write,terms:read,terms:write,comments:read,comments:write,menus:read,menus:write
 SCOPES+=,settings:read,settings:write,media:write,graph:read,revisions:read,types:read,types:write,users:read,tokens:write
 SCOPES+="${EXTRA_SCOPES:+,$EXTRA_SCOPES}"

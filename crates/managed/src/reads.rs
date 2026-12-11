@@ -17,6 +17,7 @@ pub(crate) struct Query {
     pub taxonomy: String,
     pub entry_id: String,
     pub role: String,
+    pub customer_email: String,
     pub page: usize,
     pub per_page: usize,
 }

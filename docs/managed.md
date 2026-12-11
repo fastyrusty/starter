@@ -180,7 +180,34 @@ POST   /api/v1/tokens        # {name, scopes, days} -> 201 {token, record}, Cach
 DELETE /api/v1/tokens/{id}   # 204; 404 when there is no such active token
 ```
 
+## Commerce (optional, off by default)
+
+A build with the `commerce` cargo feature (`cargo build --features commerce`, also with
+`headless`) adds the commerce records of ui8kit/contract managed/v1: the migration in
+`crates/managed/database/commerce` creates `commerce_orders`, `commerce_order_lines`,
+`commerce_payments`, `commerce_refunds` and `commerce_entitlements` (columns of `order.schema.json`,
+`payment.schema.json`, `refund.schema.json`, `entitlement.schema.json`; money in integer minor units
+`*_minor`, one ISO 4217 currency per record; `commerce_*` names because the shop preset's own
+`orders` table is a different, panel-edited record). The API serves the orders read only:
+
+| Route | Notes |
+|---|---|
+| `GET /api/v1/orders` | scope `orders:read`; newest first, with their lines; filters `status`, `customer_email` (exact, case-insensitive), `q` (part of the number), paging |
+| `GET /api/v1/orders/{id}` | scope `orders:read`; by id or number; 404 otherwise |
+
+`orders:read` exists only in such a build (customer emails are personal data); a token without a
+scope list gets it there, as ui8kit/contract `AGENT_SCOPES_V1` says. `GET /api/v1/openapi.json`
+lists the order routes only in a commerce build. Nothing writes these tables yet: payments, refunds
+and entitlements have no route, and orders come from the host (a checkout, an import). A default
+build has none of it: no tables, no routes, no scope (`crates/managed/src/commerce.rs`; CI job
+`commerce`).
+
 ## Contract check
+
+A commerce build is checked with `EXTRA_SCOPES=orders:read scripts/contract-check.sh <preset>`: the
+script loads one paid order with its lines, payment, refund and entitlement
+(`scripts/contract-commerce.sql`, amounts that pass the contract's program checks) and validates
+`GET /orders` and `/orders/{id}` (by id and by number, 404, 401 without a token).
 
 The API serves the contract's own documents, vendored from ui8kit/contract `public/` at a pinned
 commit in ``crates/managed/contract`` (`README.md` there names the commit; `scripts/contract-sync.sh <commit>`

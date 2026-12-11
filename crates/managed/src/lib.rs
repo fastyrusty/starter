@@ -14,6 +14,8 @@ use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
 mod adapter;
+#[cfg(feature = "commerce")]
+mod commerce;
 mod contract;
 mod graph;
 mod http;
@@ -36,6 +38,8 @@ pub use revisions::Revision;
 pub use tokens::{AGENT_SCOPES, SCOPES, Token, issue, list, normalize_scopes, revoke};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
+#[cfg(feature = "commerce")]
+laravel::db::migrations!(fn commerce_migrations = "database/commerce");
 
 /// Path of the contract API.
 pub const PREFIX: &str = "/api/v1";
@@ -154,6 +158,8 @@ impl ServiceProvider for ManagedServiceProvider {
             strict: switch.strict,
         });
         app.migrations().add(migrations());
+        #[cfg(feature = "commerce")]
+        app.migrations().add(commerce_migrations());
         app.commands()
             .add::<tokens::TokenCreate>()
             .add::<tokens::TokenList>()

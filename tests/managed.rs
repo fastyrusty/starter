@@ -254,9 +254,13 @@ async fn corporate_pages_services_cases_and_the_menu(app: Application) {
         .assert_not_found();
     let openapi: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
     assert!(openapi["paths"]["/entries"].is_object());
-    // The ui8kit/contract documents: servers /api/v1, no order routes, the implemented MCP tools.
+    // The ui8kit/contract documents: servers /api/v1, the order routes only with the commerce
+    // feature, the implemented MCP tools.
     assert_eq!(openapi["servers"], serde_json::json!([{"url": "/api/v1"}]));
-    assert!(openapi["paths"].get("/orders").is_none());
+    assert_eq!(
+        openapi["paths"].get("/orders").is_some(),
+        cfg!(feature = "commerce")
+    );
     assert_eq!(
         openapi["paths"]["/media"]["get"]["operationId"],
         "listMedia"
@@ -1503,4 +1507,60 @@ async fn users_and_roles_need_users_read_and_never_show_a_password_hash(app: App
         .filter_map(|r| r["id"].as_str())
         .collect();
     assert_eq!(ids, ["admin", "editor", "viewer"]);
+}
+
+// Commerce (the `commerce` feature, off by default): orders with their lines, read only, with
+// orders:read; a default build has no order routes and its openapi.json lists none.
+#[cfg(all(feature = "blog", not(feature = "commerce")))]
+#[laravel::test(app = blog)]
+async fn a_default_build_has_no_order_routes(app: Application) {
+    let secret = token(managed::SCOPES).await;
+    app.get("/api/v1/orders")
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let doc: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
+    assert!(doc["paths"].get("/orders").is_none());
+    assert!(!managed::SCOPES.contains(&"orders:read"));
+}
+
+#[cfg(all(feature = "blog", feature = "commerce"))]
+#[laravel::test(app = blog)]
+async fn commerce_orders_need_orders_read(app: Application) {
+    db::table("commerce_orders")
+        .insert(values! {
+            id: "o1", number: "N-1", status: "paid", currency: "EUR", customer_email: "b@example.com",
+            subtotal_minor: 1500, total_minor: 1500, tax_display: "inclusive",
+            paid_at: "2026-12-11T10:00:00Z", created_at: "2026-12-11T09:00:00Z", updated_at: "2026-12-11T10:00:00Z",
+        })
+        .await
+        .expect("order");
+    db::table("commerce_order_lines")
+        .insert(values! {
+            id: "l1", order_id: "o1", product_id: "p1", title: "Kit", quantity: 3,
+            unit_price_minor: 500, total_minor: 1500,
+        })
+        .await
+        .expect("line");
+    app.get("/api/v1/orders").await.assert_unauthorized();
+    let other = token(&["entries:read"]).await;
+    app.get("/api/v1/orders")
+        .token(&other)
+        .await
+        .assert_forbidden();
+    let secret = token(&["orders:read"]).await;
+    let list: serde_json::Value = app.get("/api/v1/orders").token(&secret).await.json();
+    assert_eq!(list["total"], 1);
+    let o = &list["data"][0];
+    assert_eq!(o["total_minor"], 1500);
+    assert_eq!(o["lines"][0]["quantity"], 3);
+    assert_eq!(o["lines"][0]["unit_price_minor"], 500);
+    let by_number: serde_json::Value = app.get("/api/v1/orders/N-1").token(&secret).await.json();
+    assert_eq!(by_number["id"], "o1");
+    app.get("/api/v1/orders/none")
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let doc: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
+    assert!(doc["paths"]["/orders/{id}"].is_object());
 }

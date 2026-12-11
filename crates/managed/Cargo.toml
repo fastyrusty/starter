@@ -14,6 +14,11 @@ workspace = true
 [lib]
 name = "managed"
 
+[features]
+# The commerce records (orders with lines, payments, refunds, entitlements) and GET /orders,
+# /orders/{id} with orders:read. Off by default: a default build has no commerce tables or routes.
+commerce = []
+
 [dependencies]
 fasty-admin = { path = "../admin", default-features = false }
 laravel-rust = { workspace = true, features = ["database"] }

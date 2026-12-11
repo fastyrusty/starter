@@ -70,6 +70,11 @@ pub(crate) fn routes(route: &mut Router) {
         route.get("/users", users);
         route.get("/users/{id}", user);
         route.get("/roles", roles);
+        #[cfg(feature = "commerce")]
+        {
+            route.get("/orders", orders);
+            route.get("/orders/{id}", order);
+        }
     });
 }
 
@@ -151,6 +156,7 @@ pub(crate) fn query_of(request: &Request) -> Query {
             "taxonomy" => q.taxonomy = v.trim().to_owned(),
             "entry_id" => q.entry_id = v.trim().to_owned(),
             "role" => q.role = v.trim().to_owned(),
+            "customer_email" => q.customer_email = v.trim().to_owned(),
             "page" => q.page = v.parse().unwrap_or(0),
             "per_page" => q.per_page = v.parse().unwrap_or(0),
             _ => {}
@@ -735,6 +741,24 @@ pub async fn user(Params(id): Params<String>, request: Request) -> laravel::Resu
 pub async fn roles(request: Request) -> laravel::Result<Response> {
     let _tok = writer!(request, "users:read");
     ok(serde_json::json!({ "data": crate::users::roles() }))
+}
+
+/// `GET /orders` (commerce feature): orders with their lines, newest first (`orders:read`).
+#[cfg(feature = "commerce")]
+pub async fn orders(request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "orders:read");
+    let q = query_of(&request);
+    ok(crate::commerce::orders_of(&q.status, &q.customer_email, &q.q, q.page, q.per_page).await?)
+}
+
+/// `GET /orders/{id}` (commerce feature): one order by id or number (`orders:read`).
+#[cfg(feature = "commerce")]
+pub async fn order(Params(id): Params<String>, request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "orders:read");
+    match crate::commerce::order(&id).await? {
+        Some(o) => ok(o),
+        None => Ok(not_found()),
+    }
 }
 
 pub async fn media_list(

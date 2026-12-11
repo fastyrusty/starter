@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 use crate::adapter::text;
 
 /// The token scopes. A `:write` scope implies the `:read` scope of the same resource.
+#[cfg(not(feature = "commerce"))]
 pub const SCOPES: &[&str] = &[
     "entries:read",
     "entries:write",
@@ -33,8 +34,32 @@ pub const SCOPES: &[&str] = &[
     "tokens:write",
 ];
 
+/// The token scopes with the commerce feature: `orders:read` (orders, customer emails) too.
+#[cfg(feature = "commerce")]
+pub const SCOPES: &[&str] = &[
+    "entries:read",
+    "entries:write",
+    "terms:read",
+    "terms:write",
+    "comments:read",
+    "comments:write",
+    "menus:read",
+    "menus:write",
+    "settings:read",
+    "settings:write",
+    "media:write",
+    "graph:read",
+    "revisions:read",
+    "types:read",
+    "types:write",
+    "orders:read",
+    "users:read",
+    "tokens:write",
+];
+
 /// The scopes of a day-to-day content agent: everything but `users:read` (personal data) and
 /// `tokens:write` (ui8kit/contract `EXPLICIT_SCOPES_V1`).
+#[cfg(not(feature = "commerce"))]
 pub const AGENT_SCOPES: &[&str] = &[
     "entries:read",
     "entries:write",
@@ -51,6 +76,27 @@ pub const AGENT_SCOPES: &[&str] = &[
     "revisions:read",
     "types:read",
     "types:write",
+];
+
+/// The agent scopes with the commerce feature: `orders:read` too (ui8kit/contract `AGENT_SCOPES_V1`).
+#[cfg(feature = "commerce")]
+pub const AGENT_SCOPES: &[&str] = &[
+    "entries:read",
+    "entries:write",
+    "terms:read",
+    "terms:write",
+    "comments:read",
+    "comments:write",
+    "menus:read",
+    "menus:write",
+    "settings:read",
+    "settings:write",
+    "media:write",
+    "graph:read",
+    "revisions:read",
+    "types:read",
+    "types:write",
+    "orders:read",
 ];
 
 const PREFIX: &str = "bty_";

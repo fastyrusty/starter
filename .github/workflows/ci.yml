@@ -258,6 +258,48 @@ jobs:
             DATABASE_URL="postgres://site:site@127.0.0.1:5432/headless_contract_$p" PYTHON=/tmp/cc/bin/python scripts/contract-check.sh "$p"
           done
 
+  # The optional commerce feature (off by default): orders, payments, refunds and entitlements of
+  # ui8kit/contract and the read-only GET /api/v1/orders, /orders/{id} (orders:read).
+  commerce:
+    name: Commerce feature (orders, contract check)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: site
+          POSTGRES_PASSWORD: site
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U site" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: commerce
+      - run: cargo clippy --locked --workspace --exclude ui8kit_minijinja --all-targets --no-deps --features commerce -- -D warnings
+      - run: cargo test --locked --workspace --exclude ui8kit_minijinja --features commerce
+      - name: Contract check of the commerce build on PostgreSQL (full and headless)
+        env:
+          PGPASSWORD: site
+          EXTRA_SCOPES: orders:read
+        run: |
+          python3 -m venv /tmp/cc && /tmp/cc/bin/pip install -q jsonschema==4.26.0
+          for build in "commerce" "headless,blog,corporate,commerce"; do
+            if [[ "$build" == headless* ]]; then
+              cargo build --locked --no-default-features --features "$build,laravel-rust/database-postgres,fasty-admin/postgres"
+            else
+              cargo build --locked --features "$build,laravel-rust/database-postgres,fasty-admin/postgres"
+            fi
+            for p in blog corporate; do
+              db="commerce_${p}_${build%%,*}"
+              psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS $db" -c "CREATE DATABASE $db"
+              DATABASE_URL="postgres://site:site@127.0.0.1:5432/$db" PYTHON=/tmp/cc/bin/python scripts/contract-check.sh "$p"
+            done
+          done
+
   mcp:
     name: MCP conformance (pinned buildytech/mcp, ${{ matrix.preset }})
     runs-on: ubuntu-latest

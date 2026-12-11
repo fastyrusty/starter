@@ -11,10 +11,14 @@ use crate::PREFIX;
 const OPENAPI: &str = include_str!("../contract/openapi.json");
 const MCP_TOOLS: &str = include_str!("../contract/mcp-tools.json");
 
-/// Routes of a commerce site (`orders:read`); this starter has none yet.
+/// Routes of a commerce site (`orders:read`): served only by a build with the `commerce` feature.
+#[cfg(not(feature = "commerce"))]
 const COMMERCE_PATHS: &[&str] = &["/orders", "/orders/{id}"];
+#[cfg(feature = "commerce")]
+const COMMERCE_PATHS: &[&str] = &[];
 
-/// The contract's OpenAPI document as this site serves it: `servers` = `/api/v1`, no order routes.
+/// The contract's OpenAPI document as this site serves it: `servers` = `/api/v1`; the order
+/// routes only with the `commerce` feature.
 pub(crate) fn openapi() -> &'static Value {
     static DOC: OnceLock<Value> = OnceLock::new();
     DOC.get_or_init(|| {
@@ -55,7 +59,11 @@ mod tests {
     fn the_vendored_documents_parse_and_match_the_mcp_contract() {
         let doc = super::openapi();
         assert_eq!(doc["openapi"], "3.1.0");
-        assert!(doc["paths"]["/entries"].is_object() && doc["paths"].get("/orders").is_none());
+        assert!(doc["paths"]["/entries"].is_object() && doc["paths"]["/users"].is_object());
+        assert_eq!(
+            doc["paths"].get("/orders").is_some(),
+            cfg!(feature = "commerce")
+        );
         let tools = super::mcp_tools()["tools"].as_array().map(Vec::len);
         assert_eq!(tools, Some(crate::mcp::tools().len()));
         assert!(super::mcp_tools().get("proposed").is_none());

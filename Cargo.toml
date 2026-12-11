@@ -76,6 +76,10 @@ shop = []
 # No admin panel: no /admin routes, views or handlers (the API, /media and the tables stay).
 # Not with crm or kanban (a build error): cargo build --no-default-features --features headless,blog
 headless = ["fasty-admin/headless"]
+# The commerce records of ui8kit/contract (orders, payments, refunds, entitlements; *_minor money)
+# and the read-only GET /api/v1/orders, /orders/{id} (scope orders:read) of the managed add-on.
+# Off by default: cargo build --features commerce
+commerce = ["fasty-managed/commerce"]
 
 # Fast edit-check-test loop: line tables only for our code, no debug info for dependencies.
 # Rust >= 1.90 already links with lld on x86_64 Linux; mold is optional (docs/architecture.md).

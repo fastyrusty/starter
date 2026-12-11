@@ -202,12 +202,24 @@ say(not any(w in raw for w in ("hash", "argon2", "$2y$", "bty_")), "users and ro
 code, _ = call("GET", "/api/v1/users", token=False)
 say(code == 401, "GET /users without a token: 401", f"answered {code}")
 
-# Orders (commerce sites only).
+# Orders (commerce sites only): listed in the site's openapi.json exactly when it serves them.
 code, _ = call("GET", "/api/v1/orders")
+_, own = call("GET", "/api/v1/openapi.json", token=False)
+say((code != 404) == ("/orders" in (own or {}).get("paths", {})), "orders: served exactly when the site's openapi.json lists them",
+    f"GET /orders answered {code}")
 if code != 404:
     orders = check("GET", "/orders")
     if orders and orders.get("data"):
-        check("GET", "/orders/{id}", path="/orders/" + orders["data"][0]["id"])
+        first = orders["data"][0]
+        check("GET", "/orders/{id}", path="/orders/" + first["id"])
+        check("GET", "/orders/{id}", path="/orders/" + first["number"])
+        lines = sum(l["total_minor"] for l in first["lines"])
+        say(first["subtotal_minor"] == lines and all(isinstance(l["total_minor"], int) for l in first["lines"]),
+            "orders: integer minor units, subtotal = sum of lines", json.dumps(first)[:300])
+    check("GET", "/orders", path="/orders?status=paid&customer_email=BUYER@example.com")
+    check("GET", "/orders/{id}", 404, path="/orders/contract-check-nobody")
+    code, _ = call("GET", "/api/v1/orders", token=False)
+    say(code == 401, "GET /orders without a token: 401", f"answered {code}")
 
 # The site's own description stays inside the contract.
 code, own = call("GET", "/api/v1/openapi.json", token=False)
