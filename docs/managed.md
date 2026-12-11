@@ -92,8 +92,8 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `DELETE /api/v1/content-types/{id}` | no | scope `types:write`; the type and its records (each record's last snapshot is kept as a `deleted` revision); 204 |
 | `DELETE /api/v1/media/{id}` | no | scope `media:write`; removes the file from `$APP_DATA_DIR/media` and its row; links in entries are not changed; 204 |
 | `POST /api/v1/revisions/{id}/restore` | no | scope `entries:write`; puts the entry back to that snapshot as a new version (reason `restored`): 200, or 201 when the entry was deleted and is re-created with the same id |
-| `POST /api/v1/media` | no | scope `media:write`; multipart (`file`, `alt`) or JSON `{filename, data: base64, alt}`; PNG, JPEG or WebP sniffed from the bytes, at most 5 MB; 201 `{id, url, mime, size, alt, markdown}`; the file is stored in `$APP_DATA_DIR/media` and served at `/media/<file>` |
-| `GET /api/v1/media` | no | scope `entries:read`; `q` matches the file name or alt |
+| `POST /api/v1/media` | no | scope `media:write`; multipart (`file`, `alt`) or JSON `{filename, data: base64, alt}`; PNG, JPEG or WebP sniffed from the bytes, at most 5 MB; 201 `{id, url, mime, size, alt, width, height, markdown, created_at}` (ui8kit/contract `media.schema.json`; `width` and `height` are pixels read from the file header, absent for files uploaded before they were stored); the file is stored in `$APP_DATA_DIR/media` and served at `/media/<file>` |
+| `GET /api/v1/media` | no | scope `entries:read`; `q` matches the file name or alt; the same record as `POST /media` answers, newest first |
 | `GET /api/v1/graph` | no | scope `graph:read`; routes, record types, entries and terms with their links (not in Codex); drafts only with `entries:read` |
 | `GET /api/v1/revisions`, `/revisions/{id}` | no | scope `revisions:read`; `entry_id` narrows; newest first |
 

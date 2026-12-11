@@ -10,13 +10,13 @@ use laravel::db::{self, Values, col};
 use serde::Serialize;
 
 use crate::ManagedState;
-use crate::adapter::{List, has_table, int, page_of, text};
+use crate::adapter::{List, has_table, int, page_of, stamp, text};
 use crate::writes::{Actor, Done, Problem};
 
 /// The limit of an upload (5 MB).
 pub const MAX_IMAGE_BYTES: usize = 5 << 20;
 
-/// An uploaded image.
+/// An uploaded image (ui8kit/contract media.schema.json).
 #[derive(Clone, Debug, Serialize)]
 pub struct Media {
     pub id: String,
@@ -25,7 +25,14 @@ pub struct Media {
     pub size: i64,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub alt: String,
+    /// Pixels, read from the file header on upload (absent for older uploads).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<i64>,
     pub markdown: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub created_at: String,
 }
 
 /// PNG, JPEG and WebP: the extension and MIME type of `b` (`None` = not one of them).
@@ -109,6 +116,11 @@ impl ManagedState {
         let path = dir.join(&file);
         std::fs::write(&path, data).map_err(|e| laravel::abort_with(500, e.to_string()))?;
         let url = format!("/media/{file}");
+        let (width, height) = match admin::support::image_size(data) {
+            Some((w, h)) => (Some(i64::from(w)), Some(i64::from(h))),
+            None => (None, None),
+        };
+        let created_at = now();
         let name = name.rsplit(['/', '\\']).next().unwrap_or("").trim();
         let name = if name.is_empty() || name == "." || name.len() > 200 {
             file.as_str()
@@ -124,7 +136,9 @@ impl ManagedState {
                     .set("mime", mime)
                     .set("size", i64::try_from(data.len()).unwrap_or(i64::MAX))
                     .set("alt", alt.clone())
-                    .set("created_at", now()),
+                    .set("width", width)
+                    .set("height", height)
+                    .set("created_at", created_at.clone()),
             )
             .await;
         if let Err(e) = inserted {
@@ -138,6 +152,9 @@ impl ManagedState {
             mime: mime.to_owned(),
             size: i64::try_from(data.len()).unwrap_or(i64::MAX),
             alt,
+            width,
+            height,
+            created_at: stamp(&created_at),
         }))
     }
 
@@ -204,6 +221,9 @@ impl ManagedState {
                 mime: text(&r.0, "mime"),
                 size: int(&r.0, "size").unwrap_or(0),
                 markdown: snippet(&alt, &url),
+                width: int(&r.0, "width").filter(|w| *w > 0),
+                height: int(&r.0, "height").filter(|h| *h > 0),
+                created_at: stamp(&text(&r.0, "created_at")),
                 alt,
                 url,
             });

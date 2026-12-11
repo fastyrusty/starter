@@ -650,6 +650,12 @@ async fn images_upload_as_json_or_multipart_and_are_listed(app: Application) {
     let url = m["url"].as_str().expect("url").to_owned();
     assert!(url.starts_with("/media/") && url.ends_with(".png"));
     assert_eq!(m["markdown"], format!("![A dot]({url})"));
+    // media.schema.json: the pixel size from the header, and when it was uploaded.
+    assert_eq!(
+        (m["width"].as_i64(), m["height"].as_i64()),
+        (Some(1), Some(1))
+    );
+    assert!(m["created_at"].as_str().is_some_and(|t| t.ends_with('Z')));
     // The file is served publicly.
     app.get(&url).await.assert_ok();
 
@@ -688,6 +694,8 @@ async fn images_upload_as_json_or_multipart_and_are_listed(app: Application) {
     let list: serde_json::Value = app.get("/api/v1/media?q=dot").token(&secret).await.json();
     assert_eq!(list["total"], 1);
     assert_eq!(list["data"][0]["url"], url.as_str());
+    assert_eq!(list["data"][0]["width"], 1);
+    assert_eq!(list["data"][0]["created_at"], m["created_at"]);
     let all: serde_json::Value = app.get("/api/v1/media").token(&secret).await.json();
     assert_eq!(all["total"], 2);
     app.get("/api/v1/media").await.assert_unauthorized();

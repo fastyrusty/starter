@@ -982,6 +982,14 @@ pub async fn media_store(panel: Inject<PanelState>, request: Request) -> laravel
                 )
                 .set("size", bytes.len() as i64)
                 .set("alt", upload.alt.clone().unwrap_or_default())
+                .set(
+                    "width",
+                    crate::support::image_size(&bytes).map(|(w, _)| i64::from(w)),
+                )
+                .set(
+                    "height",
+                    crate::support::image_size(&bytes).map(|(_, h)| i64::from(h)),
+                )
                 .set("created_at", crate::util::now()),
         )
         .await?;
