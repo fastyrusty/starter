@@ -983,7 +983,8 @@
   ],
   "source": {
     "repo": "https://github.com/buildytech/mcp",
-    "commit": "1ffefbd8990d683f55e573c879705c887e3c2bc8"
+    "tag": "v0.3.0",
+    "commit": "baba47d55cbaf2b08f5eb6676744cc4c7596ff4f"
   },
   "proposed": {
     "basedOn": "0.3.0",
@@ -992,7 +993,7 @@
     "scopes": [
       {
         "name": "orders:read",
-        "description": "Read the orders of a commerce site with their lines and customer emails (personal data)."
+        "description": "Read the orders of a commerce site with their lines and customer emails (personal data); never given by default."
       },
       {
         "name": "users:read",

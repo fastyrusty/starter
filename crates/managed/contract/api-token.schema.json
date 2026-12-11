@@ -160,8 +160,7 @@
     "graph:read",
     "revisions:read",
     "types:read",
-    "types:write",
-    "orders:read"
+    "types:write"
   ],
   "x-token-days": {
     "default": 90,

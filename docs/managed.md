@@ -40,9 +40,8 @@ batches work, `GET` and `DELETE` are 405, and a request from another origin is r
 
 The tools, scopes, presets (`recommended` is the default BuildY Studio preselects) and the
 transport come from the shared contract [buildytech/mcp](https://github.com/buildytech/mcp)
-(`contract/tools.json`, reference in its `docs/mcp-tools.md`): the crate `buildy-mcp`, pinned in
-`crates/managed/Cargo.toml` by commit (`rev`, contract 0.3.0, not tagged yet; a release tag
-replaces it). This add-on only implements the handlers
+(`contract/tools.json`, reference in its `docs/mcp-tools.md`): the crate `buildy-mcp`, pinned by
+tag in `crates/managed/Cargo.toml` (`v0.3.0`, contract 0.3.0). This add-on only implements the handlers
 (`crates/managed/src/mcp.rs`); a test fails when a contract tool has no handler. CI runs the
 contract's conformance suite at the pinned tag or commit against blog and corporate content.
 

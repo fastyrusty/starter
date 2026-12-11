@@ -2959,7 +2959,7 @@
                         "tokens:write"
                       ]
                     },
-                    "description": "Absent: every scope but users:read and tokens:write"
+                    "description": "Absent: every scope but orders:read, users:read and tokens:write"
                   },
                   "days": {
                     "type": "integer",
