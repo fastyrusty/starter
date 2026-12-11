@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/refund.schema.json",
+  "title": "Refund",
+  "description": "Money returned for a payment (full or partial). Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "payment_id",
+    "order_id",
+    "provider",
+    "status",
+    "reason",
+    "amount_minor",
+    "currency",
+    "version",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "payment_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Payment id"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Order id"
+    },
+    "provider": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+    },
+    "provider_refund_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "succeeded",
+        "failed"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "buyer_request",
+        "not_completable",
+        "dispute_lost",
+        "operator",
+        "provider_initiated"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "amount_minor": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Amount returned; integer minor units (1250 = 12.50)"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217, e.g. RUB, USD"
+    },
+    "requested_by": {
+      "type": "string",
+      "description": "User id of whoever asked (operator, customer)"
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "x-program-checks": [
+    "refund.amount_invalid"
+  ]
+}

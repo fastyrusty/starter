@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/role.schema.json",
+  "title": "Role",
+  "description": "A named set of API scopes (and host capabilities) given to users. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "label",
+    "scopes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "description": {
+      "type": "string"
+    },
+    "scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "entries:read",
+          "entries:write",
+          "terms:read",
+          "terms:write",
+          "comments:read",
+          "comments:write",
+          "menus:read",
+          "menus:write",
+          "settings:read",
+          "settings:write",
+          "media:write",
+          "graph:read",
+          "revisions:read",
+          "types:read",
+          "types:write",
+          "orders:read",
+          "tokens:write"
+        ]
+      },
+      "description": "API scopes the role grants (a :write scope grants the matching :read)"
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
+      },
+      "description": "Host-specific capabilities (panel pages, actions)"
+    }
+  },
+  "x-builtin-roles": [
+    "admin",
+    "editor",
+    "viewer"
+  ],
+  "x-program-checks": [
+    "role.scope_duplicated"
+  ]
+}

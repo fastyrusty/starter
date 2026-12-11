@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/api-token.schema.json",
+  "title": "API token",
+  "description": "A stored API token as the API lists it: never the secret, never its hash. The bearer secret (bty_<prefix>_<secret>) is answered once on creation; only the SHA-256 of the secret is stored. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "prefix",
+    "scopes",
+    "expires_at",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^bty_[a-z0-9]{10}$",
+      "description": "The lookup prefix: bty_ and the 10 characters after it (the first 14 characters of the secret), as the starters and fastygo/market store and list it"
+    },
+    "scopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "entries:read",
+          "entries:write",
+          "terms:read",
+          "terms:write",
+          "comments:read",
+          "comments:write",
+          "menus:read",
+          "menus:write",
+          "settings:read",
+          "settings:write",
+          "media:write",
+          "graph:read",
+          "revisions:read",
+          "types:read",
+          "types:write",
+          "orders:read",
+          "tokens:write"
+        ]
+      },
+      "minItems": 1
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_used_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Recorded at most once a minute"
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "The user the token acts for, when the host binds tokens to users"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "Scope": {
+      "enum": [
+        "entries:read",
+        "entries:write",
+        "terms:read",
+        "terms:write",
+        "comments:read",
+        "comments:write",
+        "menus:read",
+        "menus:write",
+        "settings:read",
+        "settings:write",
+        "media:write",
+        "graph:read",
+        "revisions:read",
+        "types:read",
+        "types:write",
+        "orders:read",
+        "tokens:write"
+      ]
+    },
+    "Issued": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "record"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "pattern": "^bty_[a-z0-9]{10}_[a-z0-9]{40}$",
+          "description": "The secret, shown once (Cache-Control: no-store)"
+        },
+        "record": {
+          "$ref": "#"
+        }
+      }
+    }
+  },
+  "x-scopes": [
+    "entries:read",
+    "entries:write",
+    "terms:read",
+    "terms:write",
+    "comments:read",
+    "comments:write",
+    "menus:read",
+    "menus:write",
+    "settings:read",
+    "settings:write",
+    "media:write",
+    "graph:read",
+    "revisions:read",
+    "types:read",
+    "types:write",
+    "orders:read",
+    "tokens:write"
+  ],
+  "x-agent-scopes": [
+    "entries:read",
+    "entries:write",
+    "terms:read",
+    "terms:write",
+    "comments:read",
+    "comments:write",
+    "menus:read",
+    "menus:write",
+    "settings:read",
+    "settings:write",
+    "media:write",
+    "graph:read",
+    "revisions:read",
+    "types:read",
+    "types:write",
+    "orders:read"
+  ],
+  "x-token-days": {
+    "default": 90,
+    "max": 365
+  },
+  "x-program-checks": [
+    "token.scope_duplicated",
+    "token.expiry_order",
+    "token.lifetime_exceeded"
+  ]
+}

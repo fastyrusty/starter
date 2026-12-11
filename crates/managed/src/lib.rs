@@ -14,6 +14,7 @@ use laravel::container::Registrar;
 use laravel::foundation::ServiceProvider;
 
 mod adapter;
+mod contract;
 mod graph;
 mod http;
 mod mcp;

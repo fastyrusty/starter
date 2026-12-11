@@ -254,6 +254,23 @@ async fn corporate_pages_services_cases_and_the_menu(app: Application) {
         .assert_not_found();
     let openapi: serde_json::Value = app.get("/api/v1/openapi.json").await.json();
     assert!(openapi["paths"]["/entries"].is_object());
+    // The ui8kit/contract documents: servers /api/v1, no order routes, the implemented MCP tools.
+    assert_eq!(openapi["servers"], serde_json::json!([{"url": "/api/v1"}]));
+    assert!(openapi["paths"].get("/orders").is_none());
+    assert_eq!(
+        openapi["paths"]["/media"]["get"]["operationId"],
+        "listMedia"
+    );
+    let tools: serde_json::Value = app.get("/api/v1/mcp-tools.json").await.json();
+    assert_eq!(
+        tools["tools"].as_array().map(Vec::len),
+        Some(managed::tools().len())
+    );
+    assert!(tools.get("proposed").is_none());
+    app.get("/api/v1/mcp-tools.json")
+        .token("bty_nope")
+        .await
+        .assert_unauthorized();
 }
 
 // Writes (REST): entries, terms, comments, settings, the menu and the revisions every save keeps.

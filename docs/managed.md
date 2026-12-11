@@ -69,7 +69,8 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | Route | Without a token | Notes |
 |---|---|---|
 | `GET /api/v1/manifest` | yes | record types of the running preset (`capabilities: ["read", "write"]`); a runtime content type's record id is its slug (`/content-types/{slug}`); no keys beyond Codex `manifest.schema.json`; field types are Codex field types only (below) |
-| `GET /api/v1/openapi.json` | yes | the routes below |
+| `GET /api/v1/openapi.json` | yes | the contract's OpenAPI document of these routes (below, "Contract check") |
+| `GET /api/v1/mcp-tools.json` | yes | the MCP tools `POST /mcp` serves, as the contract lists them |
 | `GET /api/v1/entries` | published only | `kind`, `status`, `q`, `locale`, `visibility`, `page`, `per_page` (max 100) |
 | `GET /api/v1/entries/{id}` | published only | |
 | `GET /api/v1/terms`, `/terms/{id}`, `/taxonomies` | yes | `taxonomy` |
@@ -174,6 +175,33 @@ Over REST, with a `tokens:write` token (the same routes and answers in the Go tw
 GET    /api/v1/tokens        # {data: [...]}, never a secret or hash
 POST   /api/v1/tokens        # {name, scopes, days} -> 201 {token, record}, Cache-Control: no-store; 422 on bad input
 DELETE /api/v1/tokens/{id}   # 204; 404 when there is no such active token
+```
+
+## Contract check
+
+The API serves the contract's own documents, vendored from ui8kit/contract `public/` at a pinned
+commit in ``crates/managed/contract`` (`README.md` there names the commit; `scripts/contract-sync.sh <commit>`
+moves the pin):
+
+- `GET /api/v1/openapi.json`: the contract's `openapi.json` (OpenAPI 3.1, every route with its
+  scope and its response schema by URL), with `servers` = `/api/v1` and without the order routes
+  (only a commerce site serves them);
+- `GET /api/v1/mcp-tools.json`: the contract's `mcp-tools.json`, only the tools `POST /mcp`
+  implements (the pinned buildytech/mcp tools), without the `proposed` part.
+
+`scripts/contract-check.sh <blog|corporate>` starts a managed build on an empty PostgreSQL
+database, issues a token with every scope and runs `scripts/contract-check.py`: each answer
+(reads, writes, media upload, content types, tokens, revisions, graph) is validated against the
+response schema the contract's `openapi.json` declares for that route and status, with the
+vendored record schemas (JSON Schema 2020-12, `jsonschema` 4.26.0, `date-time` checked). It also
+checks that every manifest field has a Codex field type, that an upload answers `width` and
+`height`, and that the site's `openapi.json` and `mcp-tools.json` stay inside the contract. CI runs
+it in the `postgres` job, on the full and the headless build. Both scripts are the same files in
+both starters.
+
+```sh
+python3 -m venv /tmp/cc && /tmp/cc/bin/pip install jsonschema==4.26.0
+DATABASE_URL=postgres://site:site@127.0.0.1:5432/contract_blog PYTHON=/tmp/cc/bin/python scripts/contract-check.sh blog
 ```
 
 ## Checking it

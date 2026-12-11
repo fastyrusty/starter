@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/media.schema.json",
+  "title": "Media file",
+  "description": "A media file as the managed API serves it (GET|POST /api/v1/media). url is the core draft's `file`; entries, settings and users point to it by id. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "url",
+    "mime",
+    "size"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Where the file is served: /media/<file> or an absolute http(s) URL"
+    },
+    "mime": {
+      "type": "string",
+      "pattern": "^[a-z]+/[a-z0-9.+-]+$",
+      "description": "MIME type sniffed from the bytes"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Bytes"
+    },
+    "alt": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "caption": {
+      "type": "string"
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attached_to": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Id of the entry that owns the file (a reference, not a hierarchy)"
+    },
+    "markdown": {
+      "type": "string",
+      "description": "![alt](url), the snippet agents paste into Markdown content"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "description": "BCP 47 tag, e.g. ru, en-US."
+    },
+    "origin": {
+      "description": "Where the record came from (migrations). Platform ids are strings here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "system",
+          "id"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "description": "Typed values: numbers stay numbers, booleans stay booleans.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {},
+          "private": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "x-upload": {
+    "mimes": [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ],
+    "maxBytes": 5242880
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/order.schema.json",
+  "title": "Order",
+  "description": "A checkout: the customer, the lines (snapshots of the offers) and the totals, in one currency. Not an entry: orders have their own lifecycle and are never edited as content. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "number",
+    "status",
+    "currency",
+    "lines",
+    "subtotal_minor",
+    "discount_minor",
+    "tax_minor",
+    "total_minor",
+    "tax_display",
+    "version",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "number": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Human order number (unique), e.g. SE-2026-000123"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "awaiting_payment",
+        "paid",
+        "fulfilled",
+        "cancelled",
+        "refund_pending",
+        "refunded",
+        "disputed"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217, e.g. RUB, USD"
+    },
+    "customer_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "User id of the customer (user.schema.json)"
+    },
+    "customer_email": {
+      "type": "string",
+      "x-ui-hint": "email",
+      "x-private": true,
+      "description": "Personal data; a guest checkout has an email and no customer_id"
+    },
+    "storefront": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "customer_country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "ISO 3166-1 alpha-2"
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Line"
+      }
+    },
+    "subtotal_minor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Sum of the lines' total_minor; integer minor units (1250 = 12.50)"
+    },
+    "discount_minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Order-level discount; integer minor units (1250 = 12.50)"
+    },
+    "tax_minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Tax of the order; integer minor units (1250 = 12.50)"
+    },
+    "total_minor": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "subtotal_minor - discount_minor (+ tax_minor when tax_display is exclusive); integer minor units (1250 = 12.50)"
+    },
+    "tax_display": {
+      "enum": [
+        "inclusive",
+        "exclusive"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "terms_version": {
+      "type": "string"
+    },
+    "paid_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cancelled_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cancel_reason": {
+      "enum": [
+        "timeout_requested",
+        "provider_canceled",
+        "buyer",
+        "operator"
+      ]
+    },
+    "origin": {
+      "description": "Where the record came from (migrations). Platform ids are strings here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "system",
+          "id"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "description": "Typed values: numbers stay numbers, booleans stay booleans.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {},
+          "private": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "Line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "product_id",
+        "title",
+        "quantity",
+        "unit_price_minor",
+        "total_minor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "product_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Entry id of the product (kind product)"
+        },
+        "offer_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Entry id of the offer (kind offer) the line was bought at"
+        },
+        "seller_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Entry id of the seller (kind seller)"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Product title at checkout (snapshot)"
+        },
+        "product_slug": {
+          "type": "string"
+        },
+        "license_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+        },
+        "license_title": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit_price_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Unit price at checkout; integer minor units (1250 = 12.50)"
+        },
+        "unit_discount_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Discount per unit; integer minor units (1250 = 12.50)"
+        },
+        "total_minor": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "quantity * (unit_price_minor - unit_discount_minor); integer minor units (1250 = 12.50)"
+        },
+        "tax_category": {
+          "type": "string"
+        },
+        "tax_rate_bp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000,
+          "description": "Tax rate in basis points (2000 = 20%)"
+        },
+        "tax_mode": {
+          "enum": [
+            "inclusive",
+            "exclusive",
+            "exempt",
+            "reverse_charge",
+            "none"
+          ]
+        },
+        "tax_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Tax of the line; integer minor units (1250 = 12.50)"
+        },
+        "sale_model": {
+          "enum": [
+            "principal",
+            "agent"
+          ],
+          "description": "principal: the shop sells; agent: the shop sells on behalf of the seller"
+        },
+        "commission_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Platform commission of the line; integer minor units (1250 = 12.50)"
+        },
+        "support_months": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "x-program-checks": [
+    "order.line_total_mismatch",
+    "order.subtotal_mismatch",
+    "order.total_mismatch",
+    "order.line_duplicated",
+    "order.paid_at_missing"
+  ]
+}

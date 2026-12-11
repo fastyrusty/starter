@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/content-type.schema.json",
+  "title": "Runtime content type",
+  "description": "A content type made at runtime (/admin/types, /api/v1/content-types). Its records are entries of kind = slug with the declared fields in metadata[\"field:<name>\"]; the manifest lists it as a record type with id = slug and fields field:<name>. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "name",
+    "description",
+    "icon",
+    "fields",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "The entry kind of the records; not a built-in kind, a table or a reserved slug"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Lucide icon name (default database)"
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Field"
+      }
+    },
+    "records": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of records (read only)"
+    },
+    "url": {
+      "type": "string",
+      "description": "Public list of the published records, e.g. /c/<slug> (read only)"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "Field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label",
+        "type",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]{0,62}$",
+          "description": "Stored as metadata[\"field:<name>\"] of the type's entries; not id, type_id, created_at, updated_at"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "email",
+            "url",
+            "textarea",
+            "markdown",
+            "number",
+            "money",
+            "select",
+            "relation",
+            "relation_many",
+            "boolean",
+            "date",
+            "datetime",
+            "image",
+            "file",
+            "slug",
+            "json",
+            "color"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Choices of a select"
+        },
+        "relation": {
+          "type": "string",
+          "pattern": "^(type:[a-z0-9]+(-[a-z0-9]+)*|[a-z_][a-z0-9_]{0,62})\\.[a-z_][a-z0-9_]{0,62}$",
+          "description": "Target of a relation: table.column or type:<slug>.<field>"
+        },
+        "help": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-field-values": {
+    "text": "string",
+    "email": "string (an email address)",
+    "url": "string (http(s) URL)",
+    "textarea": "string",
+    "markdown": "string (Markdown)",
+    "number": "number",
+    "money": "integer in minor units (1250 = 12.50; currency from the entry or settings)",
+    "select": "string, one of the options' values",
+    "relation": "string, the id of the target record",
+    "relation_many": "array of target record ids",
+    "boolean": "boolean",
+    "date": "string YYYY-MM-DD",
+    "datetime": "string RFC 3339",
+    "image": "string, a /media/ path or an http(s) URL",
+    "file": "string, a /media/ path or an http(s) URL",
+    "slug": "string of lowercase letters, digits and dashes",
+    "json": "any JSON value",
+    "color": "string #rrggbb"
+  },
+  "x-manifest-projection": {
+    "text": {
+      "type": "text"
+    },
+    "email": {
+      "type": "string",
+      "hint": "email"
+    },
+    "url": {
+      "type": "string",
+      "rules": [
+        "fastygo.codex/uri"
+      ]
+    },
+    "textarea": {
+      "type": "textarea"
+    },
+    "markdown": {
+      "type": "markdown"
+    },
+    "number": {
+      "type": "number"
+    },
+    "money": {
+      "type": "number",
+      "rules": [
+        "fastygo.codex/money"
+      ]
+    },
+    "select": {
+      "type": "select"
+    },
+    "relation": {
+      "type": "relation"
+    },
+    "relation_many": {
+      "type": "relation",
+      "hint": "many"
+    },
+    "boolean": {
+      "type": "boolean"
+    },
+    "date": {
+      "type": "string",
+      "hint": "date"
+    },
+    "datetime": {
+      "type": "datetime"
+    },
+    "image": {
+      "type": "string",
+      "hint": "image"
+    },
+    "file": {
+      "type": "string",
+      "hint": "file"
+    },
+    "slug": {
+      "type": "string",
+      "hint": "slug"
+    },
+    "json": {
+      "type": "json"
+    },
+    "color": {
+      "type": "string",
+      "hint": "color"
+    }
+  },
+  "x-reserved-slugs": [
+    "types",
+    "media",
+    "login",
+    "logout"
+  ],
+  "x-reserved-field-names": [
+    "id",
+    "type_id",
+    "created_at",
+    "updated_at"
+  ],
+  "x-program-checks": [
+    "content_type.slug_reserved",
+    "content_type.field_duplicated",
+    "content_type.field_reserved",
+    "content_type.options_missing",
+    "content_type.relation_missing"
+  ]
+}

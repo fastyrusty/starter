@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.buildy.tw/entitlement.schema.json",
+  "title": "Entitlement",
+  "description": "What a paid order line gives the customer: a licence to download and get support for a digital product. Codex v0.4.0 draft, profile managed/v1 (docs/core-draft.md section 8 in github.com/ui8kit/contract). Structural check; the rules a schema cannot say are the program checks of src/managed-v1.ts (x-program-checks).",
+  "x-codex-version": "0.4.0",
+  "x-profile": "managed/v1",
+  "x-profile-version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "customer_id",
+    "order_id",
+    "order_line_id",
+    "product_id",
+    "code",
+    "status",
+    "granted_at",
+    "version",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "customer_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "User id"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Order id"
+    },
+    "order_line_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Line id within the order"
+    },
+    "product_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Entry id of the product"
+    },
+    "offer_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Entry id of the offer"
+    },
+    "license_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,62}$"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "Purchase code shown to the buyer (unique)"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "revoked",
+        "refunded",
+        "disputed"
+      ]
+    },
+    "support_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "granted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

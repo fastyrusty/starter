@@ -24,6 +24,7 @@ pub(crate) fn routes(route: &mut Router) {
     route.prefix(PREFIX).group(|route| {
         route.get("/manifest", manifest);
         route.get("/openapi.json", openapi);
+        route.get("/mcp-tools.json", mcp_tools);
         route.get("/entries", entries);
         route.post("/entries", store_entry);
         route.get("/entries/{id}", entry);
@@ -328,172 +329,19 @@ pub async fn destroy_token(
     }
 }
 
-/// `GET /openapi.json`: the routes this add-on serves (OpenAPI 3.1).
-pub async fn openapi(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
+/// `GET /openapi.json`: the contract's OpenAPI 3.1 document of these routes (ui8kit/contract
+/// `openapi.json`, vendored in `crates/managed/contract`), with `servers` = `/api/v1` and without
+/// the order routes, which only a commerce site serves.
+pub async fn openapi(request: Request) -> laravel::Result<Response> {
     let _ = reader!(request);
-    let mut paths = serde_json::Map::new();
-    for (method, path, summary, scope) in [
-        ("get", "/manifest", "The record types", ""),
-        ("get", "/entries", "Entries (drafts with entries:read)", ""),
-        ("post", "/entries", "Create an entry", "entries:write"),
-        ("get", "/entries/{id}", "One entry", ""),
-        (
-            "put",
-            "/entries/{id}",
-            "Change an entry (only the fields sent)",
-            "entries:write",
-        ),
-        (
-            "patch",
-            "/entries/{id}",
-            "Change an entry (only the fields sent)",
-            "entries:write",
-        ),
-        (
-            "delete",
-            "/entries/{id}",
-            "Delete an entry (its last snapshot stays in the revisions)",
-            "entries:write",
-        ),
-        ("get", "/terms", "Terms", ""),
-        ("post", "/terms", "Create a term", "terms:write"),
-        ("get", "/terms/{id}", "One term", ""),
-        ("put", "/terms/{id}", "Change a term", "terms:write"),
-        ("delete", "/terms/{id}", "Delete a term", "terms:write"),
-        ("get", "/taxonomies", "Taxonomies with their terms", ""),
-        (
-            "get",
-            "/comments",
-            "Comments (every status with comments:read)",
-            "",
-        ),
-        (
-            "post",
-            "/comments",
-            "Add a comment as the site owner (approved at once)",
-            "comments:write",
-        ),
-        ("get", "/comments/{id}", "One comment", ""),
-        (
-            "put",
-            "/comments/{id}",
-            "Moderate or edit a comment",
-            "comments:write",
-        ),
-        (
-            "delete",
-            "/comments/{id}",
-            "Delete a comment",
-            "comments:write",
-        ),
-        ("get", "/menus", "Menus", ""),
-        ("get", "/menus/{id}", "One menu", ""),
-        (
-            "put",
-            "/menus/{id}",
-            "Set the primary menu (pages, in order)",
-            "menus:write",
-        ),
-        ("get", "/settings", "Site settings", ""),
-        (
-            "put",
-            "/settings",
-            "Change the site description",
-            "settings:write",
-        ),
-        (
-            "get",
-            "/settings/{key}",
-            "One settings row {key, value, version}",
-            "settings:read",
-        ),
-        (
-            "put",
-            "/settings/{key}",
-            "Set one settings row ({value}; not title/site_name: SITE_NAME)",
-            "settings:write",
-        ),
-        (
-            "get",
-            "/content-types",
-            "Runtime content types with their fields",
-            "types:read",
-        ),
-        (
-            "post",
-            "/content-types",
-            "Create a content type {name, slug, description, icon, fields}",
-            "types:write",
-        ),
-        (
-            "get",
-            "/content-types/{id}",
-            "One content type (id or slug)",
-            "types:read",
-        ),
-        (
-            "put",
-            "/content-types/{id}",
-            "Change a content type (only the keys sent)",
-            "types:write",
-        ),
-        (
-            "delete",
-            "/content-types/{id}",
-            "Delete a content type and its records",
-            "types:write",
-        ),
-        ("get", "/media", "Uploaded images", "entries:read"),
-        (
-            "post",
-            "/media",
-            "Upload an image (multipart file or JSON base64)",
-            "media:write",
-        ),
-        (
-            "delete",
-            "/media/{id}",
-            "Delete an image: the file and its row",
-            "media:write",
-        ),
-        ("get", "/graph", "The site graph", "graph:read"),
-        ("get", "/dictionary", "UI strings", ""),
-        (
-            "get",
-            "/revisions",
-            "Entry revisions, newest first (entry_id)",
-            "revisions:read",
-        ),
-        ("get", "/revisions/{id}", "One revision", "revisions:read"),
-        (
-            "post",
-            "/revisions/{id}/restore",
-            "Put the entry back to this snapshot (re-created when deleted)",
-            "entries:write",
-        ),
-        ("get", "/tokens", "API tokens (no secrets)", "tokens:write"),
-        (
-            "post",
-            "/tokens",
-            "Issue a token (the secret is in this answer only)",
-            "tokens:write",
-        ),
-        ("delete", "/tokens/{id}", "Revoke a token", "tokens:write"),
-    ] {
-        let mut op = json!({"summary": summary, "responses": {"200": {"description": "OK"}}});
-        if !scope.is_empty() {
-            op["security"] = json!([{"bearer": [scope]}]);
-        }
-        let entry = paths.entry(path.to_owned()).or_insert_with(|| json!({}));
-        entry[method] = op;
-    }
-    ok(json!({
-        "openapi": "3.1.0",
-        "info": {"title": format!("{} API", state.site.name), "version": crate::CODEX_VERSION},
-        "servers": [{"url": PREFIX}],
-        "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
-        "paths": Value::Object(paths),
-    }))
+    ok(crate::contract::openapi().clone())
+}
+
+/// `GET /mcp-tools.json`: the MCP tools `POST /mcp` serves (ui8kit/contract `mcp-tools.json`,
+/// only the tools this site implements, without the `proposed` part).
+pub async fn mcp_tools(request: Request) -> laravel::Result<Response> {
+    let _ = reader!(request);
+    ok(crate::contract::mcp_tools().clone())
 }
 
 // ---------------------------------------------------------------- writes

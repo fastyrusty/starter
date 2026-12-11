@@ -220,6 +220,18 @@ jobs:
             psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS managed_$p" -c "CREATE DATABASE managed_$p"
             DATABASE_URL="postgres://site:site@127.0.0.1:5432/managed_$p" scripts/managed-smoke.sh "$p"
           done
+      # The real answers of a managed site against the vendored ui8kit/contract schemas
+      # (crates/managed/contract, JSON Schema 2020-12): every route's response schema of the
+      # contract's openapi.json, Codex field types in the manifest, media width/height.
+      - name: Contract check (ui8kit/contract schemas) on PostgreSQL
+        env:
+          PGPASSWORD: site
+        run: |
+          python3 -m venv /tmp/cc && /tmp/cc/bin/pip install -q jsonschema==4.26.0
+          for p in blog corporate; do
+            psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS contract_$p" -c "CREATE DATABASE contract_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/contract_$p" PYTHON=/tmp/cc/bin/python scripts/contract-check.sh "$p"
+          done
       - name: SQLite and PostgreSQL schemas built by the migrations are equivalent
         env:
           DB_CONNECTION: postgres
@@ -242,6 +254,8 @@ jobs:
           for p in blog corporate; do
             psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS headless_$p" -c "CREATE DATABASE headless_$p"
             DATABASE_URL="postgres://site:site@127.0.0.1:5432/headless_$p" scripts/managed-smoke.sh "$p"
+            psql -h 127.0.0.1 -U site -d postgres -c "DROP DATABASE IF EXISTS headless_contract_$p" -c "CREATE DATABASE headless_contract_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/headless_contract_$p" PYTHON=/tmp/cc/bin/python scripts/contract-check.sh "$p"
           done
 
   mcp:
