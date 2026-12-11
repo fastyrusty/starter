@@ -78,6 +78,8 @@ Codex v0.4.0 records (<https://schema.buildy.tw/>). The starter's tables stay th
 | `GET /api/v1/menus`, `/menus/{id}` | yes | `primary` only |
 | `GET /api/v1/settings`, `/dictionary` | yes | |
 | `GET /api/v1/tokens` | no | scope `tokens:write`; never secrets or hashes |
+| `GET /api/v1/users`, `/users/{id}` | no | scope `users:read`; the panel accounts (`admin_users`) as ui8kit/contract `user.schema.json`: `display_name`, `email`, `roles`, `status`, `identities` (`password` with the login, or `oidc` with the subject); filters `role`, `q`; never a password hash |
+| `GET /api/v1/roles` | no | scope `users:read`; `{data: [role]}`: `admin`, `editor`, `viewer` with the API scopes and panel capabilities each grants (`crates/managed/src/users.rs`) |
 | `POST /api/v1/entries` | no | scope `entries:write`; body `{kind, title, ...}`; 201, a draft unless `status` is sent |
 | `PUT\|PATCH /api/v1/entries/{id}` | no | scope `entries:write`; only the fields sent change |
 | `DELETE /api/v1/entries/{id}` | no | scope `entries:write`; 204 |
@@ -159,8 +161,9 @@ stored (`api_tokens.token_hash`); the prefix is the lookup key. Tokens expire (d
 at most 365), can be revoked at once, and record `last_used_at` at most once a minute. A `:write`
 scope grants the matching `:read`. Scopes: `entries`, `terms`, `comments`, `menus`, `settings`
 (`:read`/`:write`), `types` (`:read`/`:write`, the runtime content types), `media:write`,
-`graph:read`, `revisions:read`, `tokens:write`. A token created without `--scopes` gets every
-scope but `tokens:write`.
+`graph:read`, `revisions:read`, `users:read` (users and roles: emails and identities are personal
+data), `tokens:write`. A token created without `--scopes` gets every scope but `users:read` and
+`tokens:write` (ui8kit/contract `EXPLICIT_SCOPES_V1`): those two are given only by name.
 
 ```sh
 site managed:token-create --name agent --scopes entries:read,terms:read --days 30   # {token, record}

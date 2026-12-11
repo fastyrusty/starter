@@ -8,7 +8,8 @@ vendored copies in the contract folder, never fetched. Also checks that the site
 
     BASE=http://127.0.0.1:18760 TOKEN=bty_... scripts/contract-check.py <blog|corporate|shop> [contract dir]
 
-TOKEN needs every scope (`managed:token-create --scopes` with all of them). Needs
+TOKEN needs every scope (`managed:token-create --scopes` with all of them; contract-check.sh adds
+$EXTRA_SCOPES, e.g. orders:read on a commerce build). Needs
 `pip install jsonschema==4.26.0`. The same file in fastyrusty/starter and fastygo/laravel-starter.
 """
 import base64
@@ -96,10 +97,14 @@ def check(method, template, status=200, path=None, body=None, token=True):
     if resp is None:
         say(False, label, f"status {status} is not declared for {method} {template}")
         return got
+    where = ["paths", template, method.lower(), "responses", str(status)]
+    if "$ref" in resp:  # a shared response: #/components/responses/<name>
+        where = resp["$ref"].removeprefix("#/").split("/")
+        resp = openapi["components"]["responses"][where[-1]]
     if "content" not in resp:
         say(got is None, label, "the contract declares no body")
         return got
-    ref = OPENAPI_URI + "#/" + pointer("paths", template, method.lower(), "responses", str(status), "content", "application/json", "schema")
+    ref = OPENAPI_URI + "#/" + pointer(*where, "content", "application/json", "schema")
     v = Draft202012Validator({"$ref": ref}, registry=registry, format_checker=formats)
     errors = sorted(v.iter_errors(got), key=lambda e: list(e.absolute_path))
     say(not errors, label, "; ".join(f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message[:200]}" for e in errors[:5]))
@@ -185,6 +190,17 @@ if issued:
     say(issued["token"].startswith("bty_") and "token_hash" not in json.dumps(toks), "tokens: bty_ secret once, no hash")
     check("DELETE", "/tokens/{id}", 204, path="/tokens/" + issued["record"]["id"])
 check("GET", "/graph")
+
+# Users and roles (users:read): never a password, a hash or a token secret.
+users = check("GET", "/users")
+if users and users.get("data"):
+    check("GET", "/users/{id}", path="/users/" + users["data"][0]["id"])
+check("GET", "/users/{id}", 404, path="/users/contract-check-nobody")
+roles = check("GET", "/roles")
+raw = json.dumps([users, roles]).lower()
+say(not any(w in raw for w in ("hash", "argon2", "$2y$", "bty_")), "users and roles: no password hash or secret")
+code, _ = call("GET", "/api/v1/users", token=False)
+say(code == 401, "GET /users without a token: 401", f"answered {code}")
 
 # Orders (commerce sites only).
 code, _ = call("GET", "/api/v1/orders")

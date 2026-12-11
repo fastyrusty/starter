@@ -29,10 +29,12 @@ pub const SCOPES: &[&str] = &[
     "revisions:read",
     "types:read",
     "types:write",
+    "users:read",
     "tokens:write",
 ];
 
-/// The scopes of a day-to-day content agent: everything but `tokens:write`.
+/// The scopes of a day-to-day content agent: everything but `users:read` (personal data) and
+/// `tokens:write` (ui8kit/contract `EXPLICIT_SCOPES_V1`).
 pub const AGENT_SCOPES: &[&str] = &[
     "entries:read",
     "entries:write",
@@ -268,7 +270,7 @@ pub struct TokenCreate {
     /// The token name.
     #[arg(long, default_value = "agent")]
     name: String,
-    /// Comma-separated scopes (default: every scope but tokens:write).
+    /// Comma-separated scopes (default: every scope but users:read and tokens:write).
     #[arg(long)]
     scopes: Option<String>,
     /// Expiry in days.
@@ -356,7 +358,7 @@ mod tests {
         );
         assert!(normalize_scopes(&["nope"]).is_err());
         assert!(normalize_scopes::<&str>(&[]).is_err());
-        assert_eq!(AGENT_SCOPES.len(), SCOPES.len() - 1);
+        assert_eq!(AGENT_SCOPES.len(), SCOPES.len() - 2);
         assert!(AGENT_SCOPES.iter().all(|s| SCOPES.contains(s)));
     }
 

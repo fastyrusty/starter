@@ -47,6 +47,7 @@
           "types:read",
           "types:write",
           "orders:read",
+          "users:read",
           "tokens:write"
         ]
       },

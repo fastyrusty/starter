@@ -760,6 +760,10 @@
       {
         "name": "orders:read",
         "description": "Read the orders of a commerce site with their lines and customer emails (personal data)."
+      },
+      {
+        "name": "users:read",
+        "description": "Read the site's users and roles with emails and sign-in identities (personal data); never given by default."
       }
     ],
     "tools": [

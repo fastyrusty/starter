@@ -23,6 +23,7 @@ mod reads;
 mod records;
 mod revisions;
 mod tokens;
+mod users;
 mod writes;
 
 pub use adapter::{Comment, Entry, Menu, MenuItem, Settings, Term};

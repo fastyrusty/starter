@@ -67,6 +67,9 @@ pub(crate) fn routes(route: &mut Router) {
         route.get("/tokens", list_tokens);
         route.post("/tokens", store_token);
         route.delete("/tokens/{id}", destroy_token);
+        route.get("/users", users);
+        route.get("/users/{id}", user);
+        route.get("/roles", roles);
     });
 }
 
@@ -147,6 +150,7 @@ pub(crate) fn query_of(request: &Request) -> Query {
             "q" => q.q = v.trim().to_owned(),
             "taxonomy" => q.taxonomy = v.trim().to_owned(),
             "entry_id" => q.entry_id = v.trim().to_owned(),
+            "role" => q.role = v.trim().to_owned(),
             "page" => q.page = v.parse().unwrap_or(0),
             "per_page" => q.per_page = v.parse().unwrap_or(0),
             _ => {}
@@ -709,6 +713,28 @@ pub async fn revision(
 pub async fn graph(state: Inject<ManagedState>, request: Request) -> laravel::Result<Response> {
     let tok = writer!(request, "graph:read");
     ok(state.graph_of(tok.can("entries:read")).await?)
+}
+
+/// `GET /users`: the site's users (`users:read`; emails and identities are personal data).
+pub async fn users(request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "users:read");
+    let q = query_of(&request);
+    ok(crate::users::users_of(&q.role, &q.q, q.page, q.per_page).await?)
+}
+
+/// `GET /users/{id}`: one user (`users:read`).
+pub async fn user(Params(id): Params<String>, request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "users:read");
+    match crate::users::user(&id).await? {
+        Some(u) => ok(u),
+        None => Ok(not_found()),
+    }
+}
+
+/// `GET /roles`: the built-in roles with their scopes and panel capabilities (`users:read`).
+pub async fn roles(request: Request) -> laravel::Result<Response> {
+    let _tok = writer!(request, "users:read");
+    ok(serde_json::json!({ "data": crate::users::roles() }))
 }
 
 pub async fn media_list(

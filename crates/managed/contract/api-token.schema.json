@@ -53,6 +53,7 @@
           "types:read",
           "types:write",
           "orders:read",
+          "users:read",
           "tokens:write"
         ]
       },
@@ -101,6 +102,7 @@
         "types:read",
         "types:write",
         "orders:read",
+        "users:read",
         "tokens:write"
       ]
     },
@@ -140,6 +142,7 @@
     "types:read",
     "types:write",
     "orders:read",
+    "users:read",
     "tokens:write"
   ],
   "x-agent-scopes": [

@@ -34,7 +34,8 @@ for _ in $(seq 1 150); do
 done
 
 SCOPES=entries:read,entries:write,terms:read,terms:write,comments:read,comments:write,menus:read,menus:write
-SCOPES+=,settings:read,settings:write,media:write,graph:read,revisions:read,types:read,types:write,tokens:write
+SCOPES+=,settings:read,settings:write,media:write,graph:read,revisions:read,types:read,types:write,users:read,tokens:write
+SCOPES+="${EXTRA_SCOPES:+,$EXTRA_SCOPES}"
 TOKEN="$("$BIN" managed:token-create --name contract-check --scopes "$SCOPES" --days 1 2>>"$LOG" | grep '^{' |
   "$PYTHON" -c 'import json,sys; print(json.load(sys.stdin)["token"])')"
 BASE="http://127.0.0.1:$PORT" TOKEN="$TOKEN" "$PYTHON" scripts/contract-check.py "$PRESET" "$CONTRACT_DIR"

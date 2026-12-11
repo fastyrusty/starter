@@ -1442,3 +1442,65 @@ async fn one_settings_key_is_read_and_written(app: Application) {
         );
     }
 }
+
+// Users and roles (ui8kit/contract user.schema.json, role.schema.json): users:read only, which a
+// token without a scope list does not get; never a password hash.
+#[cfg(feature = "blog")]
+#[laravel::test(app = blog)]
+async fn users_and_roles_need_users_read_and_never_show_a_password_hash(app: Application) {
+    db::table("admin_users")
+        .insert(values! {
+            id: "01TESTUSER0000000000000000",
+            email: "ann@example.com",
+            name: "Ann",
+            role: "editor",
+            provider: "local",
+            password_hash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA",
+            created_at: "2026-01-01T00:00:00Z",
+            updated_at: "2026-01-02T00:00:00Z",
+        })
+        .await
+        .expect("user");
+    for path in [
+        "/api/v1/users",
+        "/api/v1/users/01TESTUSER0000000000000000",
+        "/api/v1/roles",
+    ] {
+        app.get(path).await.assert_unauthorized();
+    }
+    let default = token(managed::AGENT_SCOPES).await;
+    app.get("/api/v1/users")
+        .token(&default)
+        .await
+        .assert_forbidden();
+
+    let secret = token(&["users:read"]).await;
+    let list = app.get("/api/v1/users?role=editor").token(&secret).await;
+    list.assert_ok();
+    let text = list.text();
+    assert!(!text.contains("argon2") && !text.contains("hash"), "{text}");
+    let body: serde_json::Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(body["total"], 1);
+    let ann = &body["data"][0];
+    assert_eq!(ann["display_name"], "Ann");
+    assert_eq!(ann["email"], "ann@example.com");
+    assert_eq!(ann["roles"], serde_json::json!(["editor"]));
+    assert_eq!(ann["identities"][0]["provider"], "password");
+    assert_eq!(ann["updated_at"], "2026-01-02T00:00:00Z");
+    app.get("/api/v1/users/01TESTUSER0000000000000000")
+        .token(&secret)
+        .await
+        .assert_ok();
+    app.get("/api/v1/users/nobody")
+        .token(&secret)
+        .await
+        .assert_not_found();
+    let roles: serde_json::Value = app.get("/api/v1/roles").token(&secret).await.json();
+    let ids: Vec<&str> = roles["data"]
+        .as_array()
+        .expect("data")
+        .iter()
+        .filter_map(|r| r["id"].as_str())
+        .collect();
+    assert_eq!(ids, ["admin", "editor", "viewer"]);
+}
