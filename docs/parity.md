@@ -1,61 +1,50 @@
-# Parity between the Rust and Go starters
+# Parity: fastyrusty/starter (Rust) ↔ fastygo/laravel-starter (Go)
 
-[fastyrusty/starter](https://github.com/fastyrusty/starter) (Laravel for Rust) is the
-**reference**; [fastygo/laravel-starter](https://github.com/fastygo/laravel-starter) (Laravel for
-Go) repeats it. Every change lands in the Rust starter first and is mirrored in the Go starter in
-the same session; this file is the same in both repositories and changes in the same commit as
-the change it describes. A difference is allowed only when the language or the framework forces
-it, and then it has a row below with the reason. Framework workarounds of each side live in
-`docs/laravel-rust-gaps.md` (Rust) and `docs/laravel-go-gaps.md` (Go).
+**Source of truth:** `smarty-cab/entity` v3 (`urn:smarty-cab:entity:3`, embedded `entity/starter-cms.entity.json`).
+**Canonical fingerprint v3:** `3:ce34d2f6db625210ab7b8acc4fdfc582e0b1d0e87eef3dd11f999340be3c8b7f`
+**Reference implementation:** `fastyrusty/starter` (Rust). Every change lands in Rust first and is mirrored 1:1 in `fastygo/laravel-starter` (Go) in the same session. This file is kept **byte-identical** in both repositories.
 
-## What is the same
+---
 
-| Area | Both starters |
-|---|---|
-| Presets | `corporate`, `blog`, `shop`, `crm`, `kanban`; same routes, data model, demo seeds and snapshot pages |
-| Admin | Filament-style panel: resources, forms, tables, runtime content types, media library, roles `admin` and `editor`, the same permission matrix (`docs/auth.md`) |
-| Storage | ULID `TEXT` keys, ISO-8601 UTC `TEXT` timestamps, integer money in `*_cents`, JSON as `TEXT` (`docs/contracts.md`) |
-| Schema | the framework's schema builder, never hand-written DDL; one file per migration with the same names (`database/migrations/2026_12_04_00000N_create_*`); identical tables, columns, defaults, uniques, indexes and foreign keys on SQLite and PostgreSQL (`scripts/schema-parity.py` is the same file) |
-| Headless | no admin panel at build time (corporate, blog, shop; crm/kanban + headless fails to compile with a message): no `/admin` routes, views or handlers, no first-admin seed, no Admin button; `/media/{file}`, the admin tables, the public site and the managed API stay. `ADMIN_ENABLED=false` turns the panel off at run time in a full build (`/admin` 404). `HEADLESS=1` for `scripts/export-preset.sh`, `scripts/smoke.sh` and the Makefile; a headless export has `"mode": "headless"` and `"admin": null` in `buildy.template.json` and a plain build of it is headless; `tests/headless.rs` / `tests/feature/headless_test.go` (both builds, and `ADMIN_ENABLED=false`); CI job `headless`, the `headless` mode of `presets` and a headless managed smoke in `postgres` |
-| Admin accounts | `admin_users.password_hash` (bcrypt), no remember-me, generated first-admin password in production, `site admin:user` |
-| Databases | SQLite by default; PostgreSQL opt-in with `DB_CONNECTION=postgres` + `DATABASE_URL`; every preset smoke-tested on both in CI |
-| Assets | `/vendor/ui8kit/ui8kit.css?id=…` and `/vendor/ui/{theme,ui}.js?id=…`, `ASSET_URL` path prefix, Tailwind 4.3.5 standalone pinned with SHA256 (`scripts/css.sh`), ui8px 0.5.0 from commit `7e5eb9a` (`scripts/ui8px.sh`) |
-| Scripts and targets | `scripts/{smoke,export-preset,css,ui8px,verify,coverage,schema-parity}`, `scripts/contract-{check.sh,check.py,sync.sh}` (the same three files), `make help dev build release check test test-preset snapshots coverage fmt fmt-check lint verify smoke smoke-all export css css-check ui8px clean-data` |
-| Export | `scripts/export-preset.sh <preset> <dir|.zip>` / `make export`, `buildy.template.json`, CI job `preset <p> alone` |
-| Tests | feature tests per preset, permission matrix, route guard, schema contract, asset URLs, HTML snapshots of the same 11 pages (`make snapshots`) |
-| Deploy | `deploy/` (systemd, Caddy, journald, `backup.sh` with `pg_dump`, `site.env.example`), optional `Dockerfile`, the same `deploy/README.md` sections |
-| CI | jobs `verify`, `ui8kit`, `deny`, `msrv`, `coverage`, `windows`, `headless`, `presets` (full and headless), `postgres`; `release.yml` builds five targets on a `v*` tag |
-| OIDC | not implemented in either: `ADMIN_AUTH=oidc` answers 501 |
-| Repository | `AGENTS.md`, `.cursor/rules` and `.cursor/skills` (same recipes, plus the vendored UI8Kit contract v0.6.0 files), `skills/<name>/SKILL.md`, `docs/`, CHANGELOG, SECURITY, RELEASING, `.editorconfig` |
+## Shared Database Compatibility (Zero-Migration Handoff)
 
-## Differences and why
+Both starters run over the **exact same SQLite or PostgreSQL database** without any migration or conversion step:
 
-| Topic | Rust (reference) | Go | Why |
+| Layer | SQLite | PostgreSQL | Parity |
 |---|---|---|---|
-| Preset selection at build time | Cargo features (`--no-default-features --features blog`) | build tags (`-tags blog`; files carry `//go:build blog \|\| !(crm \|\| kanban \|\| blog \|\| corporate \|\| shop)`) | language: Go has no features; tags are its conditional compilation |
-| Headless switch | Cargo feature `headless` (`--no-default-features --features headless,blog`), `#[cfg(not(feature = "headless"))]` on panel code; `compile_error!` with crm/kanban; a headless export adds `headless` to the default features | build tag `headless` (`-tags headless,blog`), panel files carry `//go:build !headless`; `internal/admin/headless_guard.go` (`headless` with crm, kanban or no preset tag) names an undefined identifier that spells the message; a headless export deletes the panel files and untags the headless ones | language: features vs build tags, as for presets; Go has no default build tags, so the export rewrites the files for BuildY's plain `go build` |
-| PostgreSQL driver | optional Cargo features `laravel-rust/database-postgres,fasty-admin/postgres` | always compiled in (pure-Go pgx), chosen at run time | framework: laravel-rust gates drivers behind features; laravel/go registers driver packages in `Options.Drivers` and both are pure Go |
-| Test suite on PostgreSQL | tests run on in-memory SQLite (`src/testing.rs`); PostgreSQL is covered by smoke + schema parity | also `TEST_DATABASE_URL=postgres://…` (`make postgres`, `scripts/postgres.sh`, CI `postgres` job); HTML snapshots are skipped there, they are SQLite renders (PostgreSQL sorts text by collation) | framework: `laraveltest.RefreshDatabase` can derive per-test PostgreSQL copies; the Rust test harness has no such option |
-| `sessions` table | the framework's sessions migration | created by the starter's migration with the same name and a `TEXT` `user_id` | framework: laravel/go's `session.CreateTable` declares `user_id BIGINT`, which ULID ids do not fit (`docs/laravel-go-gaps.md`) |
-| Auth model fields | panel's own `AdminUser` in the session | `models.AdminUser` keeps `Password` (`db:"password_hash"`) and `RememberToken` (`db:"-"`) fields | framework: the Go auth guard reads those struct fields by name; the columns stay identical |
-| Migrate before serve | `boot.rs` re-runs the binary (`migrate --force`, `db:seed --force`) and re-execs with flags as env vars | `main.go` calls the commands in process (`app.Call`) and sets env vars directly | framework + language: laravel-rust has no in-process command call and setting env vars in a running multi-threaded Rust process is unsafe |
-| Framework routes | `route:list` also shows laravel-rust's `/_workflow/resume`; `/healthz` is served outside the route table | `/healthz` is a registered route | framework: built-in routes of each framework; the app routes are identical (`route:list`, every preset) |
-| Templates | MiniJinja (`{% %}`), `crates/ui` macros | Go `html/template`, the UI8Kit Go kit in `internal/ui8kit` | framework: each framework's view engine |
-| ui8px scope | `scripts/ui8px-extract.py` lifts class literals out of the `crates/ui` macro dicts into `.ui8px/extract/`; lints that, `crates/ui8kit` (ui8px reads no class tokens in the generated MiniJinja crate) and every view | lints `resources/views` (every view; there are no app macros, components are kit primitives) | engine: ui8px cannot read classes inside MiniJinja dict literals; the generated Go kit (`internal/ui8kit`) is Go code whose recipe classes ui8px does read and flags, and the kit must not be edited (`docs/ui8kit.md`) |
-| Admin builder names | `label()`, `required()`, `sortable()`, `Resource::table()` | `WithLabel()`, `Req()`, `Sort()`, `admin.NewResource()` | language: a Go struct cannot have a method and a field with the same name |
-| Markdown pipeline | pulldown-cmark + ammonia | goldmark + bluemonday | language: the standard libraries of each ecosystem; same output rules (raw HTML as text, unsafe schemes removed, `rel`/`target` on links) |
-| Code layout | `src/`, `crates/admin`, `crates/managed`, `crates/ui`, `crates/ui8kit` | `main.go`, `bootstrap/`, `internal/{admin,site,presets,ui8kit,boot}`, `resources/` | language: Cargo workspace crates vs Go packages |
-| Tool cache | `target/tools/` | `.tools/` | language: `target/` is Cargo's output directory |
-| Lint and test tools | rustfmt, clippy, nextest, llvm-cov, cargo-deny + machete, MSRV from `rust-version` | gofmt, vet, staticcheck, `go test` (race in coverage), govulncheck + `go mod tidy -diff`, minimum Go from the `go` directive | language |
-| Snapshot files | insta `tests/snapshots/*.snap`, `INSTA_UPDATE=always` | golden `tests/snapshots/*.html`, `UPDATE_SNAPSHOTS=1` | language: insta is Rust-only; same pages and redactions |
-| Docker build stage | `rust:1.100.1-bookworm`, `strip` | `golang:1.27-bookworm`, `CGO_ENABLED=0 -ldflags "-s -w"` | language |
-| Version source | `Cargo.toml` `version` | `internal/version/version.go` | language: Go modules carry no package version |
-| Windows smoke wait | 30 s | 120 s | the first start of a new Go binary on the Windows runner is held by Defender scanning |
-| Starter name in data | `FR-` order numbers, "FastyRusty", Rust tag and code sample in the blog seed | `FG-`, "FastyGo", Go tag and code sample | name of each starter, nothing else differs in the seeds |
-| BuildY managed-mode add-on | `crates/managed`: read-only `/api/v1` contract API (manifest, entries, terms, taxonomies, comments, menus, settings, dictionary, openapi) and API tokens (`managed:token-create\|list\|revoke`, `GET\|POST /api/v1/tokens`, `DELETE /api/v1/tokens/{id}`), users and roles read only (`GET /api/v1/users`, `/users/{id}`, `/roles`, scope `users:read`, never given by default), writes with versions and revisions (entries, terms, comments, menu, settings and one settings key; strict mode), runtime content types (`/api/v1/content-types`, scopes `types:read\|write`) and their records as entries, a manifest of Codex field types only (ui8kit/contract `CONTENT_FIELD_MANIFEST_V1`; the panel type kept as a rule or `ui_hint`), revision restore, media upload and delete (records of ui8kit/contract `media.schema.json` with `width`, `height` and `created_at`; migration `0001_01_01_000101_add_media_dimensions` adds the two nullable `BIGINT` columns, filled by the panel and the API upload from the PNG, JPEG or WebP header), the site graph, `POST /mcp` (37 tools of the shared contract buildytech/mcp 0.3.0, pinned by tag `v0.3.0`), `/api/v1/openapi.json` and `/api/v1/mcp-tools.json` an optional commerce build (Rust cargo feature `commerce`, Go build tag `commerce`; off by default: `commerce_*` tables of the contract's order, payment, refund and entitlement records with `*_minor` money, read-only `GET /api/v1/orders`, `/orders/{id}` with `orders:read`, the order routes in `openapi.json` only there, CI job `commerce`), served from the vendored ui8kit/contract files (`crates/managed/contract` / `internal/managed/contract`, the same files at the same commit) and the contract check of real answers against its schemas (`scripts/contract-check.sh`, CI `postgres`, full and headless), only with `BUILDY_MANAGED=1` and PostgreSQL; `scripts/managed-smoke.sh` in CI `postgres` | `internal/managed`: the same read API, the same users and roles, the same optional commerce build, the same API tokens with `GET\|POST /api/v1/tokens` and `DELETE /api/v1/tokens/{id}`, the same writes, content types, restore, media upload and delete, site graph and `/mcp` | Rust is the reference: every managed change lands in the Rust starter first and is mirrored in the Go starter in the same session, and this file is updated in the same commit. Token create/revoke over REST is in both. Two things exist only in Go so far and are listed in the **Pending in Rust** row: revisions for saves made in the site's own `/admin`, and the content of `get_dictionary` |
-| CSRF failure status | `403` with `X-CSRF-Error: token-mismatch` (laravel-rust 0.3.0); `tests/route_guard.rs` and `tests/presets.rs` assert both | `419` without that header (laravel/go 0.2.0); `tests/feature/corporate_test.go` asserts 419 | framework: laravel-rust 0.3.0 dropped the non-standard 419; laravel/go 0.2.0 still returns 419 (verified with a cross-site `POST /admin/login` on both) |
-| Server idle timeout | 75 s by default, `SERVER_IDLE_TIMEOUT` in seconds (`0` disables), documented in `deploy/site.env.example` | fixed 2 minutes in laravel/go 0.2.0 (`serve.go`), no env var | framework. The shared `deploy/Caddyfile.example` sets Caddy's upstream `transport http { keepalive 60s }`, below both |
-| Unknown URI with a non-GET/HEAD method | `404` with `Allow: GET,HEAD`; fallbacks never run for other methods, so no CSRF 403 (laravel-rust 0.3.0) | `404` without `Allow` | framework. Neither starter registers a fallback; both answer 404 (verified with `POST /definitely-missing`) |
-| **Pending in Rust** | app screens keep their own HTML with token classes; texts are written in the templates (`crates/ui/src/text.rs` covers only kit macros); kit `ui8kit_minijinja` 3.6.1; managed mode: saves made in the site's own `/admin` write no revision, and `get_dictionary` answers an empty `messages` | every app screen is drawn with kit primitives, every text comes from the `DictionaryV04` dictionary `resources/lang/en.json` (checked by `internal/text` tests); `ui.js` reads its strings from data attributes; Go kit 3.7.1; managed mode: admin saves write a revision through the `admin.Revise` hook (author `admin`), and `get_dictionary` answers the `resources/lang` strings | not a necessity: the Go starter did this before the Rust-first rule. The screens need a rewrite of every MiniJinja screen; the dictionary content follows from that. Admin-save revisions need a hook in `crates/admin` for every panel write (create, update, delete). These are the items left to port to Rust |
+| System table `users` | `id TEXT PRIMARY KEY` (ULID), `email TEXT UNIQUE`, `name`, `role`, `provider`, `external_id`, `password_hash`, `created_at`, `updated_at` | Identical column names & `TEXT` types | 1:1 |
+| System table `sessions` | `id TEXT PRIMARY KEY`, `user_id TEXT NULL` (indexed), `ip_address`, `user_agent`, `payload`, `last_activity` (indexed) | Identical (`user_id TEXT NULL`, no `BIGINT` vs `TEXT` mismatch) | 1:1 |
+| System table `api_tokens` | `id TEXT PRIMARY KEY`, `name`, `token_hash TEXT UNIQUE`, `scopes`, `user_id`, `last_used_at`, `expires_at`, `created_at` | Identical | 1:1 |
+| Entity v3 metadata `_entity_meta` | Singleton row `id = 1`: `model_name`, `version`, `fingerprint`, `model_json`, `applied_at` | Identical | 1:1 |
+| Entity v3 domain tables | 14 collection tables + 1 join table (`post_tags`), 98 typed fields, deterministic index names `entity_idx_<sha256[:24]>`, SQLite `typeof(...) = 'integer'` CHECKs | 14 collection tables + 1 join table (`post_tags`), `ALTER TABLE ... ADD FOREIGN KEY`, identical column names & constraints | 1:1 |
 
-Update this file in the same commit as any change to either starter.
+---
+
+## Feature & Endpoint Matrix
+
+| Area | Rust (`fastyrusty/starter`) | Go (`fastygo/laravel-starter`) |
+|---|---|---|
+| Framework | `laravel-rust 0.3.0` (Axum/Tokio, MiniJinja, SQLite/PostgreSQL) | `go.laravel.com v0.2.0` (`net/http`, `html/template`, SQLite/PostgreSQL) |
+| Entity v3 Engine | `crates/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) | `internal/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) |
+| Embedded Model | `entity/starter-cms.entity.json` (`include_str!`) | `entity/starter-cms.entity.json` (`//go:embed`) |
+| `bind()` + Drift Check | Verifies `_entity_meta.fingerprint` + live tables & columns; `/healthz` returns `503` on drift | Identical |
+| Health & Entity API | `GET /healthz`, `GET /api/v1/entity/model`, `GET /api/v1/entity/status` | Identical |
+| Collections REST API | `GET/POST /api/v1/collections/{collection}`, `GET/PUT/PATCH/DELETE /api/v1/collections/{collection}/{id}` with `If-Match` optimistic locking (`409 Conflict`) | Identical |
+| Users & Tokens API | `GET /api/v1/users`, `GET /api/v1/users/{id}` (`users:read`, never exposes `password_hash`); `POST/DELETE /api/v1/tokens` (`tokens:write`) | Identical |
+| Native MCP Endpoint | `POST /mcp` (JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call` for `entity_model`, `entity_status`, `collection_*`) | Identical |
+| Scope Security | Default agent scopes: `collections:read`, `collections:write`. Explicit-only PII/privileged scopes: `orders:read`, `users:read`, `tokens:write`, `leads:read`, `leads:write`, `orders:write` | Identical |
+| Public SSR Views | `/`, `/blog`, `/blog/{slug}`, `/pages/{slug}`, `/shop`, `/shop/{slug}`, `/contact` (`POST /contact` → `leads`) | Identical |
+| Schema-Driven Admin | `/admin` (dashboard with `bind()` + fingerprint + 14 collection counts, CRUD forms for all collections) | Identical |
+| Headless Build | `cargo build --features headless` (compiles out `/admin`) | `go build -tags headless` (compiles out `/admin`) |
+| CLI Commands | `entity:fingerprint`, `entity:ddl [sqlite\|postgres]`, `entity:bind`, `admin:user`, `token:create`, `migrate`, `seed` | `entity:fingerprint`, `entity:ddl [sqlite\|postgres]`, `entity:bind`, `admin:user`, `token:create`, `migrate`, `db:seed` |
+| UI Kit | UI8Kit CSS/JS (8+4 spacing), MiniJinja templates | UI8Kit CSS/JS (8+4 spacing), `html/template` |
+
+---
+
+## Removed Legacy Dependencies
+
+Both repositories have completely dropped:
+- `ui8kit/contract` (replaced by `smarty-cab/entity` v3)
+- `fastygo/codex`
+- `buildytech/mcp` / `buildy-mcp` (replaced by native Entity v3 JSON-RPC 2.0 `/mcp`)
+- Legacy `content_types` / `content_records` EAV tables and compile-time presets

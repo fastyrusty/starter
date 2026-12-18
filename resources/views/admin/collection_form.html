@@ -1,0 +1,40 @@
+{% extends "site::admin/layout" %}
+{% block title %}{{ collection.title | default(collection.name) }} Form — Admin{% endblock %}
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-bold">{{ collection.title | default(collection.name) }}</h1>
+  <a href="/admin/collections/{{ collection.name }}" class="text-sm underline">Back to list</a>
+</div>
+{% if error %}
+<div class="p-3 mb-4 rounded border border-destructive text-destructive text-sm">{{ error }}</div>
+{% endif %}
+<form method="post" action="{{ action }}" class="space-y-4 max-w-2xl">
+  <input type="hidden" name="_token" value="{{ csrf_token() }}">
+  {% if record and collection.versioned %}
+  <input type="hidden" name="_version" value="{{ record.version | default(1) }}">
+  {% endif %}
+  {% for f in collection.fields %}
+  {% set key = f.foreignKey | default(f.name) %}
+  {% set val = record[key] if record else (f.default if f.default is defined else "") %}
+  <div>
+    <label class="block text-sm font-medium mb-1" for="f_{{ key }}">
+      {{ f.title | default(f.name) }} <span class="text-xs text-muted-foreground">({{ f.type }})</span>
+    </label>
+    {% if f.type == "text" or f.type == "json" %}
+    <textarea id="f_{{ key }}" name="{{ key }}" rows="4" class="w-full px-3 py-2 rounded border border-border bg-background font-mono text-sm">{{ val if val is string else (val | tojson if val else "") }}</textarea>
+    {% elif f.type == "boolean" %}
+    <input id="f_{{ key }}" name="{{ key }}" type="checkbox" value="true" {% if val %}checked{% endif %}>
+    {% elif f.type == "enum" %}
+    <select id="f_{{ key }}" name="{{ key }}" class="w-full px-3 py-2 rounded border border-border bg-background">
+      {% for opt in f.options %}
+      <option value="{{ opt.value }}" {% if val == opt.value %}selected{% endif %}>{{ opt.label | default(opt.value) }}</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <input id="f_{{ key }}" name="{{ key }}" value="{{ val | default('') }}" class="w-full px-3 py-2 rounded border border-border bg-background">
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="px-4 py-2 rounded bg-primary text-primary-foreground text-sm font-medium">Save</button>
+</form>
+{% endblock %}

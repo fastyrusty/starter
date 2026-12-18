@@ -1,104 +1,197 @@
-use laravel::db::seeder;
+//! Idempotent seeder for the Entity v3 starter CMS model and default admin user.
 
-use crate::config::StarterConfig;
-use crate::presets::{self, Preset};
+use serde_json::{Map, Value, json};
 
-/// `site db:seed`: the first admin account (not in a `headless` build), then the preset's demo
-/// data. Safe to run again.
-///
-/// In production (`APP_ENV=production`) the built-in default password is never used: when
-/// `ADMIN_PASSWORD` is unset, `password` or shorter than 12 characters, the first admin gets a
-/// random password, written to `$APP_DATA_DIR/initial-admin-password` (mode 0600) instead of
-/// the log. Change it with `site admin:user <email>` and delete the file.
-#[seeder(default)]
-pub async fn database() -> laravel::Result<()> {
-    let (demo, preset) = {
-        let config = laravel::config();
-        let starter = config.section::<StarterConfig>();
-        (starter.seed_demo, Preset::from_config(starter))
-    };
-    // A headless build has no panel to sign in to: no first admin (`site admin:user` still
-    // creates one, e.g. for a later full build on the same database).
-    #[cfg(not(feature = "headless"))]
-    first_admin().await?;
-    if demo {
-        presets::seed(preset).await?;
+pub async fn seed_all() -> laravel::Result<()> {
+    let loaded = entity::embedded_model();
+
+    let admin_email = std::env::var("ADMIN_EMAIL").unwrap_or_else(|_| "admin@example.com".into());
+    let admin_password = std::env::var("ADMIN_PASSWORD").unwrap_or_else(|_| "password".into());
+    if crate::auth::User::find_by_email(&admin_email).await?.is_none() {
+        crate::auth::upsert_local_user(&admin_email, "Admin", &admin_password, "admin").await?;
     }
-    Ok(())
-}
 
-#[cfg(not(feature = "headless"))]
-async fn first_admin() -> laravel::Result<()> {
-    let (email, password, production) = {
-        let config = laravel::config();
-        let starter = config.section::<StarterConfig>();
-        (
-            starter.admin_email.clone(),
-            starter.admin_password.clone(),
-            config.app.env.is_production(),
+    if let Some(col) = loaded.collection("siteSettings")
+        && entity::count(col).await? == 0
+    {
+        let _ = entity::create(
+            loaded,
+            col,
+            &obj(json!({
+                "siteName": "Fasty Starter",
+                "tagline": "Entity v3 portable CMS — Rust & Go over one SQL database.",
+                "homeUrl": "https://example.com",
+                "defaultLocale": "en",
+                "contactEmail": "hello@example.com",
+                "currency": "USD",
+                "shopEnabled": true
+            })),
         )
-    };
-    if !crate::data::has_rows("admin_users").await? {
-        let password = if production && !admin::auth::strong_enough(&password) {
-            generated_admin_password(&email)?
-        } else {
-            password
-        };
-        admin::auth::upsert_local_user(&email, "Admin", &password, "admin").await?;
+        .await
+        .map_err(laravel::Error::msg)?;
     }
-    Ok(())
-}
 
-/// A random first-admin password, saved next to the database for the operator to read once.
-#[cfg(not(feature = "headless"))]
-fn generated_admin_password(email: &str) -> laravel::Result<String> {
-    let password = random_password(24)?;
-    let dir = std::env::var_os("APP_DATA_DIR")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(crate::boot::data_dir);
-    let path = dir.join("initial-admin-password");
-    crate::boot::write_private(&path, &format!("{email}\n{password}\n"))
-        .map_err(|e| laravel::Error::msg(format!("could not write {}: {e}", path.display())))?;
-    eprintln!(
-        "ADMIN_PASSWORD is not set to a strong value, so the first admin {email} got a random \
-         password. Read it from {} (owner-only), then change it with \
-         `site admin:user {email}` and delete the file.",
-        path.display()
-    );
-    Ok(password)
-}
-
-#[cfg(not(feature = "headless"))]
-fn random_password(len: usize) -> laravel::Result<String> {
-    const ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-    let mut out = String::with_capacity(len);
-    while out.len() < len {
-        let mut bytes = [0u8; 64];
-        getrandom::fill(&mut bytes)
-            .map_err(|e| laravel::Error::msg(format!("no random source: {e}")))?;
-        // Rejection sampling keeps every character equally likely.
-        let limit = 256 - 256 % ALPHABET.len();
-        for byte in bytes {
-            if usize::from(byte) < limit && out.len() < len {
-                out.push(char::from(ALPHABET[usize::from(byte) % ALPHABET.len()]));
-            }
+    let mut cat_id = String::new();
+    if let Some(col) = loaded.collection("categories") {
+        if entity::count(col).await? == 0 {
+            let rec = entity::create(
+                loaded,
+                col,
+                &obj(json!({
+                    "name": "Engineering",
+                    "slug": "engineering",
+                    "position": 1
+                })),
+            )
+            .await
+            .map_err(laravel::Error::msg)?;
+            cat_id = rec
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+        } else if let Some(rec) = entity::find_by(col, "slug", "engineering").await? {
+            cat_id = rec
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
         }
     }
-    Ok(out)
+
+    let mut tag_id = String::new();
+    if let Some(col) = loaded.collection("tags") {
+        if entity::count(col).await? == 0 {
+            let rec = entity::create(
+                loaded,
+                col,
+                &obj(json!({
+                    "name": "Entity v3",
+                    "slug": "entity-v3"
+                })),
+            )
+            .await
+            .map_err(laravel::Error::msg)?;
+            tag_id = rec
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+        } else if let Some(rec) = entity::find_by(col, "slug", "entity-v3").await? {
+            tag_id = rec
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+        }
+    }
+
+    if let Some(col) = loaded.collection("pages")
+        && entity::count(col).await? == 0
+    {
+        let _ = entity::create(
+            loaded,
+            col,
+            &obj(json!({
+                "title": "About",
+                "slug": "about",
+                "bodyMd": "# About\n\nBuilt on **smarty-cab/entity v3** — real SQL tables, canonical fingerprint v3, and 1:1 Rust/Go parity.",
+                "status": "published",
+                "publishedAt": entity::now_utc(),
+                "seo": { "title": "About", "description": "Entity v3 starter CMS" }
+            })),
+        )
+        .await
+        .map_err(laravel::Error::msg)?;
+    }
+
+    if let Some(col) = loaded.collection("posts")
+        && entity::count(col).await? == 0
+    {
+        let tags_arr = if tag_id.is_empty() {
+            json!([])
+        } else {
+            json!([tag_id])
+        };
+        let cat_val = if cat_id.is_empty() {
+            Value::Null
+        } else {
+            Value::String(cat_id)
+        };
+        let _ = entity::create(
+            loaded,
+            col,
+            &obj(json!({
+                "title": "Welcome to Entity v3 Starter",
+                "slug": "welcome-to-entity-v3",
+                "excerpt": "One portable SQL model shared natively between Rust and Go with zero migrations.",
+                "bodyMd": "## Single Source of Truth\n\nEvery collection in starter-cms.entity.json is a real SQL table with portable CHECK constraints and canonical fingerprint v3.",
+                "categoryId": cat_val,
+                "tags": tags_arr,
+                "status": "published",
+                "featured": true,
+                "publishedAt": entity::now_utc()
+            })),
+        )
+        .await
+        .map_err(laravel::Error::msg)?;
+    }
+
+    let mut pcat_id = String::new();
+    if let Some(col) = loaded.collection("productCategories")
+        && entity::count(col).await? == 0
+    {
+            let rec = entity::create(
+                loaded,
+                col,
+                &obj(json!({
+                    "name": "Templates",
+                    "slug": "templates",
+                    "position": 1
+                })),
+            )
+            .await
+            .map_err(laravel::Error::msg)?;
+            pcat_id = rec
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+    }
+    if let Some(col) = loaded.collection("products")
+        && entity::count(col).await? == 0
+    {
+        let cat_val = if pcat_id.is_empty() {
+            Value::Null
+        } else {
+            Value::String(pcat_id)
+        };
+        let _ = entity::create(
+            loaded,
+            col,
+            &obj(json!({
+                "sku": "ENT-V3-001",
+                "name": "Entity v3 Starter Kit",
+                "slug": "entity-v3-starter-kit",
+                "descriptionMd": "Portable CMS + Shop starter powered by urn:smarty-cab:entity:3.",
+                "categoryId": cat_val,
+                "currency": "USD",
+                "priceMinor": 4900,
+                "stock": 100,
+                "weightKg": "0.250",
+                "status": "active"
+            })),
+        )
+        .await
+        .map_err(laravel::Error::msg)?;
+    }
+
+    Ok(())
 }
 
-#[cfg(all(test, not(feature = "headless")))]
-mod tests {
-    #[test]
-    fn random_passwords_are_long_and_unambiguous() {
-        let a = super::random_password(24).unwrap();
-        let b = super::random_password(24).unwrap();
-        assert_eq!(a.len(), 24);
-        assert_ne!(a, b);
-        assert!(
-            a.chars()
-                .all(|c| c.is_ascii_alphanumeric() && !"0O1lI".contains(c))
-        );
-        assert!(admin::auth::strong_enough(&a));
+fn obj(v: Value) -> Map<String, Value> {
+    match v {
+        Value::Object(m) => m,
+        _ => Map::new(),
     }
 }

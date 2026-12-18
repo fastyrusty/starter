@@ -1,0 +1,16 @@
+{% extends "site::layout" %}
+{% block title %}Shop — {{ settings.siteName | default("Fasty Starter") }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Shop</h1>
+<div class="grid gap-4 md:grid-cols-3">
+  {% for product in products %}
+  <article class="p-4 rounded border border-border bg-card">
+    <h2 class="font-semibold"><a href="/shop/{{ product.slug }}" class="hover:underline">{{ product.name }}</a></h2>
+    <p class="text-xs text-muted-foreground">SKU: {{ product.sku }}</p>
+    <p class="text-sm font-medium mt-2">{{ product.priceMinor | money(product.currency) }}</p>
+  </article>
+  {% else %}
+  <p class="text-sm text-muted-foreground">No active products yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

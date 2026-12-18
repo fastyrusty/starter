@@ -1,0 +1,27 @@
+[package]
+name = "fasty-entity"
+version = "0.3.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Entity v3 (urn:smarty-cab:entity:3) runtime engine: portable JSON, canonical fingerprint v3, SQLite/PostgreSQL DDL, bind() drift check, typed CRUD."
+
+[lints]
+workspace = true
+
+[lib]
+name = "entity"
+
+[dependencies]
+laravel-rust = { workspace = true, features = ["database"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ulid.workspace = true
+
+[features]
+default = ["sqlite"]
+sqlite = ["laravel-rust/database-sqlite"]
+postgres = ["laravel-rust/database-postgres"]

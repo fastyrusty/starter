@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin — Entity v3{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset_path('ui8kit', 'ui8kit.css') }}">
+  <script src="{{ ui_asset('theme.js') }}" defer></script>
+</head>
+<body class="bg-background text-foreground min-h-screen flex flex-col">
+  <header class="border-b border-border bg-card">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="/admin" class="font-semibold">Entity v3 Admin</a>
+        <a href="/" class="text-sm text-muted-foreground hover:underline">View Site</a>
+      </div>
+      {% if user %}
+      <div class="flex items-center gap-4 text-sm">
+        <span class="text-muted-foreground">{{ user.email }} ({{ user.role }})</span>
+        <form method="post" action="/admin/logout">
+          <input type="hidden" name="_token" value="{{ csrf_token() }}">
+          <button type="submit" class="px-3 py-1 rounded border border-border hover:bg-muted">Logout</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

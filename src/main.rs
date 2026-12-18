@@ -1,9 +1,4 @@
-//! `site` — one binary: web server, admin panel, migrations and console commands.
-//!
-//! Extra flags understood before the Laravel command line (they become environment variables):
-//! `--preset <crm|kanban|blog|corporate|shop>`, `--port <n>`, `--host <ip>`, `--data-dir <path>`.
-//! `site dev --port 4000` serves on 127.0.0.1:4000 for previews; `/healthz` answers when ready.
-//! With no command (double-clicking the binary), the site migrates, seeds once, and serves.
+//! `site` — one binary: Entity v3 CMS, REST API, MCP, Admin Panel, migrations and CLI.
 
 use std::process::ExitCode;
 
@@ -19,6 +14,9 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    if let Some(code) = app::commands::try_run(&rest) {
+        return code;
+    }
     if let Some(code) = app::boot::reexec_if_needed(&args, &rest) {
         return code;
     }

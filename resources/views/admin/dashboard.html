@@ -1,0 +1,25 @@
+{% extends "site::admin/layout" %}
+{% block title %}Dashboard — Entity v3 Admin{% endblock %}
+{% block content %}
+<div class="p-4 mb-6 rounded border border-border bg-card space-y-1">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold">Model: {{ report.model_name }} (v{{ report.version }})</h1>
+    <span class="px-2 py-1 rounded text-xs font-medium border border-border">
+      {% if report.ok %}bind() OK · {{ report.engine }}{% else %}SCHEMA DRIFT{% endif %}
+    </span>
+  </div>
+  <p class="text-xs text-muted-foreground">Fingerprint v3: <code>{{ report.fingerprint }}</code></p>
+</div>
+
+<div class="grid gap-4 md:grid-cols-3">
+  {% for col in collections %}
+  <a href="/admin/collections/{{ col.name }}" class="block p-4 rounded border border-border bg-card hover:bg-muted">
+    <div class="flex items-center justify-between mb-1">
+      <span class="font-semibold">{{ col.title }}</span>
+      <span class="text-xs px-2 py-0.5 rounded bg-muted">{{ col.count }}</span>
+    </div>
+    <div class="text-xs text-muted-foreground">table: <code>{{ col.table }}</code> · {{ col.fields }} fields</div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,29 +1,18 @@
-//! FastyRusty starter: a Laravel Rust site with an embedded admin panel and five presets.
-//!
-//! Read `AGENTS.md` first. Layout:
-//! - `app.rs` wires providers, views and routes; `boot.rs` prepares the process (flags, data dir).
-//! - `presets/` holds one module per preset: admin resources, public routes, seed data.
-//! - `site.rs` has the shared public pages (layout data, `/c/{type}` content pages).
-//! - `ui8kit.rs` serves `/ui8kit`, a showcase of the UI8Kit registry blocks.
+//! fastyrusty/starter — Entity v3 (urn:smarty-cab:entity:3) CMS starter.
 
-// The dashboard presets are apps behind the panel's login (`/app/...`); a headless build has no
-// panel, so it cannot serve them.
-#[cfg(all(feature = "headless", any(feature = "crm", feature = "kanban")))]
-compile_error!(
-    "the `headless` feature leaves the admin panel out, and the crm and kanban presets need it \
-     (their /app screens sign in through /admin/login). Build headless with corporate, blog or \
-     shop only: cargo build --no-default-features --features headless,blog"
-);
-
-mod app;
+#[cfg(not(feature = "headless"))]
+pub mod admin;
+pub mod api;
+pub mod app;
+pub mod auth;
 pub mod boot;
+pub mod commands;
 pub mod config;
-pub mod data;
-pub mod presets;
+pub mod http_util;
+pub mod tokens;
+pub mod web;
+
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
-pub mod site;
-pub mod testing;
-pub mod ui8kit;
 
-pub use app::{configure, create, managed_site};
+pub use app::{configure, create};

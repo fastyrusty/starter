@@ -1,0 +1,8 @@
+{% extends "site::layout" %}
+{% block title %}{{ page.title }} — {{ settings.siteName | default("Fasty Starter") }}{% endblock %}
+{% block content %}
+<article class="space-y-4">
+  <h1 class="text-3xl font-bold">{{ page.title }}</h1>
+  <div class="prose max-w-none">{{ page.bodyMd | markdown }}</div>
+</article>
+{% endblock %}

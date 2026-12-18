@@ -1,0 +1,44 @@
+{% extends "site::layout" %}
+{% block content %}
+<section class="mb-10">
+  <h1 class="text-3xl font-bold mb-2">{{ settings.siteName | default("Fasty Starter") }}</h1>
+  <p class="text-muted-foreground mb-4">{{ settings.tagline | default("") }}</p>
+  <p class="text-xs text-muted-foreground">Fingerprint v3: <code>{{ fingerprint }}</code></p>
+</section>
+
+<section class="mb-10">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Latest Posts</h2>
+    <a href="/blog" class="text-sm underline">All posts</a>
+  </div>
+  <div class="grid gap-4 md:grid-cols-2">
+    {% for post in posts %}
+    <article class="p-4 rounded border border-border bg-card">
+      <h3 class="font-semibold mb-1"><a href="/blog/{{ post.slug }}" class="hover:underline">{{ post.title }}</a></h3>
+      <p class="text-sm text-muted-foreground">{{ post.excerpt | default("") }}</p>
+    </article>
+    {% else %}
+    <p class="text-sm text-muted-foreground">No published posts yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if settings.shopEnabled %}
+<section>
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-xl font-semibold">Products</h2>
+    <a href="/shop" class="text-sm underline">All products</a>
+  </div>
+  <div class="grid gap-4 md:grid-cols-3">
+    {% for product in products %}
+    <article class="p-4 rounded border border-border bg-card">
+      <h3 class="font-semibold mb-1"><a href="/shop/{{ product.slug }}" class="hover:underline">{{ product.name }}</a></h3>
+      <p class="text-sm font-medium">{{ product.priceMinor | money(product.currency) }}</p>
+    </article>
+    {% else %}
+    <p class="text-sm text-muted-foreground">No active products yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

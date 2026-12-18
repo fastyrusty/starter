@@ -1,0 +1,15 @@
+{% extends "site::layout" %}
+{% block title %}Blog — {{ settings.siteName | default("Fasty Starter") }}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Blog</h1>
+<div class="space-y-4">
+  {% for post in posts %}
+  <article class="p-4 rounded border border-border bg-card">
+    <h2 class="text-lg font-semibold"><a href="/blog/{{ post.slug }}" class="hover:underline">{{ post.title }}</a></h2>
+    <p class="text-sm text-muted-foreground mt-1">{{ post.excerpt | default("") }}</p>
+  </article>
+  {% else %}
+  <p class="text-sm text-muted-foreground">No posts published yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,9 +1,0 @@
-{% import "ui::components" as ui %}
-<div class="rounded-lg border border-border bg-card text-card-foreground overflow-hidden"><div class="p-6 flex items-start gap-4">
-  {{ ui.avatar(member.name, member.photo or "") }}
-  <div class="space-y-2 min-w-0">
-    <h3 class="font-semibold">{{ member.name }}</h3>
-    <p class="text-sm text-muted-foreground">{{ member.role }}</p>
-    {% if member.bio %}<p class="text-sm">{{ member.bio }}</p>{% endif %}
-  </div>
-</div></div>

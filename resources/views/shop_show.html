@@ -1,0 +1,10 @@
+{% extends "site::layout" %}
+{% block title %}{{ product.name }} — {{ settings.siteName | default("Fasty Starter") }}{% endblock %}
+{% block content %}
+<article class="space-y-4">
+  <h1 class="text-3xl font-bold">{{ product.name }}</h1>
+  <p class="text-sm text-muted-foreground">SKU: {{ product.sku }} · Stock: {{ product.stock }}</p>
+  <p class="text-xl font-semibold">{{ product.priceMinor | money(product.currency) }}</p>
+  <div class="prose max-w-none">{{ product.descriptionMd | markdown }}</div>
+</article>
+{% endblock %}
