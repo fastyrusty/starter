@@ -1,60 +1,66 @@
-# Laravel Rust 0.3.0: gaps and workarounds
+# Laravel Rust 0.5.0: gaps and workarounds
 
 Things the starter works around. Re-check them when upgrading `laravel-rust`.
 
-Last re-check: upgrade 0.2.0 → **0.3.0** (2026-12-09). 0.3.0 changes CSRF failures (403 instead of 419), replaces
-`sqlx` and the `Any*` database types with one driver layer, closes a session-fixation hole, adds a 75 s server idle
-timeout, limits fallbacks to GET/HEAD and puts CSP nonces on its error pages (`docs/upgrade.md` of `laravel/rust-framework`
-at `v0.3.0`). None of the gaps below is closed by it; the error-page CSP nonce is **partial**, and the driverless-package
-gap still fails to compile, now inside the new driver layer. The *Status in 0.3.0* column records how each one was checked.
+Last re-check: upgrade 0.3.0 → **0.5.0** (2026-12-22). Between 0.3.0 and 0.5.0, `laravel-rust` made `laravel::str::Ulid`
+its own lowercase type (0.4.0), moved `#[validate]` list rules to array syntax, added `locale`/`fallback_locale` to
+`config::app::App`, changed `queue::dispatch/bulk/chain` to return `Option`, removed `Query::retry_on_lost_connection`
+(reconnect-and-retry is now on by default), switched IPv6 rate limits to `/64`, replaced the `array` cache store name
+with `memory`, and added `lock_for_update()`/`shared_lock()` to `db::table`. The *Status in 0.5.0* column records how
+each gap was checked against the `laravel-rust 0.5.0` crate source and live builds/tests.
 
-| Gap | Workaround here | Status in 0.3.0 |
+| Gap | Workaround here | Status in 0.5.0 |
 |---|---|---|
-| App views (`resources/views`) and `public/` are read from disk by default | Templates and CSS/JS are embedded with `laravel::embed!`: view namespaces (`site::`, `admin::`, `ui::`) and `routing().assets("ui", ..)` served at `/vendor/ui/...` | still present (embed docs unchanged) |
-| The CLI has no hook to run migrations before `serve` | `boot.rs` re-runs the binary with `migrate --force` and `db:seed --force` before serving (`AUTO_MIGRATE=false` to skip; `deploy/site.service` does that and runs `site migrate --force` as an explicit `ExecStartPre` release step) | still present (no serve-time migrate option in 0.2.0) |
-| `Application::run()` parses `std::env::args` itself, so custom flags would be rejected | `boot.rs` turns `--preset/--port/--host/--data-dir` and `dev` into environment variables, then `exec`s itself with the remaining Laravel arguments (Unix; a child process on Windows) | still present (`src/foundation/console.rs` unchanged) |
-| No default data directory or generated `APP_KEY` for a downloaded binary | `boot.rs` picks a per-OS data dir, derives `DATABASE_URL`, and stores a random key in `$APP_DATA_DIR/app.key` | still present |
-| The builder's typed columns (`ulid`, `timestamp`, `id`, `string`) do not match the starter's storage contract (ULID `TEXT` keys, ISO-8601 `TEXT` timestamps) | Migrations use `text(..)`, `big_integer(..)` and explicit foreign keys; `admin::migrate::{id, timestamps}` hold the two conventions (`docs/contracts.md`). The old `run_sql` helper is gone: the schema builder (`tx.schema()`) generates the DDL for SQLite and PostgreSQL, and no migration uses raw SQL | resolved in 0.2.0 by moving to the builder (it needs no workaround); `foreign_ulid` has no `text` variant, hence `table.foreign([..]).references(..)` |
-| The model layer expects integer ids and its own auth guard | Generic `db::table` builder + a JSON `Row` (`FromRow`) with ULID text ids; the panel has its own session-based `AdminUser` with `Authorizable` policies | still present |
-| A package built without a database driver feature does not compile (the driver enums are empty) | `fasty-admin` has a default `sqlite` feature (`postgres` optional) | still present, **re-tested on 0.3.0**: `cargo check -p fasty-admin --no-default-features` fails with 36 errors in `laravel-rust-database` (non-exhaustive matches on the empty `DriverRow`, `DriverConn`, `DriverOptions`). `AnyTransaction` is gone, but its replacement `Transaction` wraps the same per-driver enums |
-| `laravel::config()` returns a temporary; `section()` borrows it | Bind it first: `let config = laravel::config(); let s = config.section::<T>();` | still present |
+| App views (`resources/views`) and `public/` are read from disk by default | Templates and CSS/JS are embedded with `laravel::embed!`: view namespaces (`site::`, `ui::`) and `routing().assets("ui", ..)` served at `/vendor/ui/...` | still present (embed model unchanged) |
+| The CLI has no hook to run migrations before `serve` | `boot.rs` re-runs the binary with `migrate` and `seed` before serving when invoked with no subcommand; `deploy/site.service` runs `site migrate --force` as an explicit `ExecStartPre` release step | still present (`Serve` in `src/foundation/commands.rs` only accepts `--host` and `--port`) |
+| `Application::run()` parses `std::env::args` itself, so custom flags would be rejected | `boot.rs` turns `--port/--host/--data-dir` into environment variables, then runs Laravel with the remaining arguments | still present (`src/foundation/console.rs:43` reads `std::env::args_os()` directly) |
+| No default data directory or generated `APP_KEY` for a downloaded binary | `boot.rs` picks a per-OS data dir, derives `DATABASE_URL`, and stores a random key in `$APP_DATA_DIR/app.key` | still present (`App.key` is `Option<String>` from `APP_KEY`, no default data dir) |
+| The builder's typed columns (`ulid`, `timestamp`, `id`, `string`) do not match the starter's storage contract (ULID `TEXT` keys, ISO-8601 `TEXT` timestamps) | System tables use `text(..)` and Entity v3 (`crates/entity/src/ddl.rs`) generates deterministic SQLite/PostgreSQL DDL with `TEXT` ULID keys and ISO-8601 `TEXT` timestamps | still present in blueprint (`ulid()`/`foreign_ulid()` emit `varchar(26)` on PG, `text` on SQLite); Entity v3 DDL handles domain tables directly |
+| The model layer expects integer ids / its own auth guard | Entity v3 uses generic SQL (`crates/entity/src/store.rs`) with uppercase Crockford Base32 ULID `TEXT` ids (`ulid` crate, 1:1 with Go) and its own session/token auth (`src/auth.rs`, `src/tokens.rs`) | **partial in 0.4.0–0.5.0**: `Model::Key` supports `laravel::str::Ulid` (lowercase since 0.4.0), but the starter stays on schema-driven Entity v3 + uppercase ULID `TEXT` keys for Go parity |
+| A package built without a database driver feature does not compile (the driver enums are empty) | `fasty-entity` has a default `sqlite` feature (`postgres` optional) | still present, **re-tested on 0.5.0**: `cargo check -p fasty-entity --no-default-features` fails with **39 errors** in `laravel-rust-database 0.5.0` (non-exhaustive matches on the empty `DriverRow`, `DriverConn`, `DriverOptions`) |
+| `laravel::config()` returns a temporary; `section()` borrows it | Bind it first: `let config = laravel::config(); let s = config.section::<T>();` | still present (`laravel-rust-core-0.5.0/src/config/mod.rs:167`: `pub fn config() -> std::sync::Arc<Config>`) |
 | View names must use dots (`site::blog.show`), not slashes | Documented in `AGENTS.md` and rules | still present |
 | A view data key named `attributes` hides the `attributes()` helper and fails rendering | Renamed (`specs`) and documented | still present |
 | MiniJinja imports are per template | Every template and include imports `ui::components` itself | still present |
-| Production rejects hosts other than `APP_URL` with 400 | `boot.rs` sets `APP_URL=http://localhost:<port>` when unset; deploy docs say to set it | still present, **re-tested on 0.3.0** (`APP_ENV=production`): `Host: evil.test` → 400, `Host: example.com` → 200, `/healthz` → 200 for any host |
-| Content-type records cannot be filtered in SQL without JSON functions | Filtering/sorting of runtime content types happens in Rust (fine for thousands of records); use a real table for more | still present |
+| Production rejects hosts other than `APP_URL` with 400 | `boot.rs` defaults `APP_ENV=local` for local runs; deploy docs say to set `APP_URL` in production | still present, **re-tested on 0.5.0** (`APP_ENV=production`, `APP_URL=http://example.com`): `Host: evil.test` → `400` on `/` and `/healthz`, `Host: example.com` → `200` |
+| Content-type records cannot be filtered in SQL without JSON functions | Superseded by Entity v3: domain collections are real SQL tables with typed columns and deterministic indexes (`crates/entity/src/ddl.rs`) | **superseded in starter** (legacy EAV `content_records` removed in Entity v3) |
 | No built-in image processing | Media are stored as uploaded | still present |
-| Framework error pages (404, 500) carry inline `<style>` | `deploy/Caddyfile.example` allows `style-src 'unsafe-inline'`; own pages use only the embedded CSS | **partial in 0.3.0**: the error pages put `nonce="…"` on their inline `<style>`/`<script>` only when the request registered a nonce with `view::use_csp_nonce` (middleware that also sends the matching CSP header). The starter sets no nonce and its CSP is a static Caddy header, so **re-tested on 0.3.0**: a 404 still has `<style>` without a nonce. Closing it means moving the CSP header into app middleware that generates a per-request nonce |
+| Framework error pages (404, 500) carry inline `<style>` | `deploy/Caddyfile.example` allows `style-src 'unsafe-inline'`; own pages use only the embedded CSS | **partial in 0.5.0**: `view::use_csp_nonce` / `view::csp_nonce` unchanged; error pages add `nonce="…"` only when app middleware registers a per-request nonce. Note: with `.api_prefix("")` in Entity v3, unknown URIs return JSON `{"message":"Not Found"}` (`404`) |
 | The `web` group starts a session (cookie) on every public page | Accepted; documented in `deploy/README.md` | still present |
-| `vendor_asset()` returns an absolute URL with the request host (`http://<host>/vendor/…?id=…`) | Templates use `ui_asset()` / `asset_path()`, which keep only path and query and prepend `ASSET_URL` when set | still present in 0.3.0 (`url::vendor_asset` uses `context.origin()`; `Assets::hash` is `pub(crate)`; no path-only API). Workaround added. |
-| `APP_ENV` defaults to `production` when unset | A plain `site serve` (double-clicked binary, Docker, systemd) is production. `db:seed` never uses the default admin password there (random one in `$APP_DATA_DIR/initial-admin-password`, 0600); the login refuses `password`; `site dev` sets `APP_ENV=local` | framework default (`config/app.rs`); found in the December 2026 update |
+| `vendor_asset()` returns an absolute URL with the request host (`http://<host>/vendor/…?id=…`) | Templates use `ui_asset()` / `asset_path()`, which keep only path and query and prepend `ASSET_URL` when set | still present in 0.5.0 (`laravel-rust-http-0.5.0/src/routing/url.rs:100` still uses `context.origin()`; `Assets::hash` is still `pub(crate)`) |
+| `APP_ENV` defaults to `production` when unset | `boot.rs` sets `APP_ENV=local` when unset for local CLI runs; production deploys set `APP_ENV=production` explicitly | still present (`laravel-rust-core-0.5.0/src/config/app.rs:22`: `default = Environment::Production`) |
 | No HTML sanitizer for user Markdown | `ui::markdown` = pulldown-cmark (raw HTML → text) + `ammonia` (safe tags, `http/https/mailto/tel` only, `rel="nofollow noopener noreferrer"`, `target="_blank"` on absolute links) | not provided by the framework |
-| `console.password()` needs a terminal; there is no "read a secret from stdin" for scripts | `admin:user` prompts when interactive, otherwise reads the first stdin line; passwords are never arguments | still present |
-| The test app's `refresh_database()` refuses to run unless `APP_ENV=testing` | Production-only behaviour (default password refused, seeding rules) is unit-tested as pure functions (`admin::auth::default_password_refused`, `strong_enough`) instead of feature tests | still present |
-| `db::table` has no row locking (`SELECT … FOR UPDATE`) | Checkout runs in `db::transaction` and decrements with `stock = stock - n WHERE stock >= n` (`decrement` + filter), checking the affected-row count | still present |
-| The route table lists middleware as type-name strings (`RouteInfo.middleware`), not values | `tests/route_guard.rs` matches name suffixes (`::RequireAdmin`, `::PreventRequestForgery`, `::Throttle`); a rename in the framework fails that test loudly rather than silently passing | found in the December 2026 checklist |
-| The framework registers `/_workflow/resume` (GET/POST) with no web middleware | Allow-listed in `tests/route_guard.rs` as a framework route (signed workflow URLs; the starter defines no workflows) | found in the December 2026 checklist |
-| `std::env::set_var` is `unsafe` in edition 2024 | The only `unsafe` in the starter, in `boot.rs` before any thread starts, `#[expect(unsafe_code)]`; workspace `unsafe_code = "deny"`, the crates `forbid` | language rule, not the framework |
+| `console.password()` needs a terminal; there is no "read a secret from stdin" for scripts | `admin:user` prompts when interactive, otherwise reads from stdin/env; passwords are never CLI arguments | still present (`laravel-rust-console-0.5.0/src/console/prompt.rs:918`) |
+| The test app's `refresh_database()` refuses to run unless `APP_ENV=testing` | Production-only behaviour is unit-tested as pure functions instead of feature tests | still present |
+| `db::table` has no row locking (`SELECT … FOR UPDATE`) | Atomic conditional updates (`WHERE stock >= n`) or `lock_for_update()` in transactions | **resolved in 0.5.0**: `laravel-rust-database 0.5.0` (`src/db/builder.rs:662,668`) now provides `lock_for_update()` and `shared_lock()` (omitted automatically on SQLite, which has no row locks) |
+| The route table lists middleware as type-name strings (`RouteInfo.middleware`), not values | Route tests match type-name suffixes if inspecting `RouteInfo` | still present (`laravel-rust-http-0.5.0/src/routing/table.rs:168`) |
+| The framework registers `/_workflow/resume` (GET/POST) with no web middleware | Allow-listed as a framework route (signed workflow URLs; the starter defines no workflows) | still present (`laravel-rust-workflow-0.5.0/src/workflow/url.rs:23`) |
+| `std::env::set_var` is `unsafe` in edition 2024 | The only `unsafe` in the starter, in `boot.rs` before any thread starts, `#[expect(unsafe_code)]`; workspace `unsafe_code = "deny"` | language rule, not the framework |
 
-## Not a gap anymore, but changed in 0.2.0
+## Changed in 0.4.0–0.5.0 (not gaps, but visible to starter users)
 
 | Change | What the starter did |
 |---|---|
-| `laravel::db::migrations!("dir")` is now a module-level declaration `laravel::db::migrations!(fn migrations = "dir");` | `src/app.rs` and `crates/admin/src/panel.rs` declare `migrations()` at module level (rust-analyzer can index the migration files). Agents must use the new form. |
-| Sticky connections default to `true` | No effect: the starter uses one connection without read replicas. |
-| Zero `Decimal` keeps its scale (`0.00`) | No effect: money is stored as integer minor units (`BIGINT`) and formatted by `ui::money`. |
-| JSON key budget (10× `LimitBody`) and 256 KB cap on validation errors; faster typed input decoding | Transparent; all typed `#[laravel::input]` forms and tests pass unchanged. |
-| SQLite `REAL` decimals decoded without float noise | Not used. |
-| `jobs` queue index is now `(queue, id)` | The starter has no database queue. |
-| Upgrade guide `docs/upgrade.md` and an `upgrading-laravel-rust` agent skill ship with the framework | Our own `.cursor/skills/upgrade-laravel-rust/SKILL.md` wraps the steps with this repo's checks. |
+| Default in-memory cache store name `array` is rejected on boot (`use memory for the in-memory store`) | Updated `src/boot.rs` default `CACHE_STORE` from `"array"` to `"memory"` (matching `.env.example`, `deploy/site.env.example`, and `tests/entity_v3.rs`). |
+| `laravel::str::Ulid` is now its own lowercase type (0.4.0), no longer a re-export of `ulid::Ulid` | No migration needed here: Entity v3 (`crates/entity/src/store.rs`) uses the `ulid` crate directly and stores uppercase Crockford Base32 `TEXT` keys (1:1 with `fastygo/laravel-starter`). Projects adopting `laravel-rust` ORM models with `laravel::str::Ulid` must normalize existing uppercase keys to lowercase. |
+| `#[validate]` `one_of`/`not_one_of`/`contains`/`doesnt_contain` require array syntax (0.4.0); `RequestGuard::user` takes `&mut Request` | Not used by the starter (validation lives in `crates/entity/src/validate.rs`). |
+| `config::app::App` adds `locale` and `fallback_locale` (0.5.0) | No effect: the starter does not construct `App` struct literals. |
+| `queue::dispatch/bulk/chain` return `Option` (0.5.0); `Query::retry_on_lost_connection` removed (reconnect/retry is default); IPv6 rate limits use `/64` | No effect: the starter does not dispatch queue jobs or call `retry_on_lost_connection`. |
 
 ## Changed in 0.3.0 (not gaps, but visible to starter users)
 
 | Change | What the starter did |
 |---|---|
-| CSRF token mismatches return `403` with `X-CSRF-Error: token-mismatch` instead of `419` | Tests assert 403 and the header (`tests/route_guard.rs`, `tests/presets.rs`); docs updated. The Go twin still gets 419 from laravel/go 0.2.0 (`docs/parity.md`). |
-| `AnyTransaction` → `Transaction`, `AnyRow` → `Row`, `sqlx` removed | The 10 migration files take `&mut Transaction<'_>`; `crates/admin/src/store.rs` imports `Row as DbRow` (it has its own `Row`). |
-| Session fixation: a store-backed session no longer adopts an ID from the cookie that is not in the store | Nothing to change: the admin login already calls `session.regenerate()`. |
+| CSRF token mismatches return `403` with `X-CSRF-Error: token-mismatch` instead of `419` | Documented; the Go twin still gets 419 from laravel/go 0.2.0. |
+| `AnyTransaction` → `Transaction`, `AnyRow` → `Row`, `sqlx` removed | Migrations take `&mut Transaction<'_>`. |
+| Session fixation: a store-backed session no longer adopts an ID from the cookie that is not in the store | Admin login calls `session.regenerate()`. |
 | The server closes idle connections after 75 s (`SERVER_IDLE_TIMEOUT`, `0` disables) | `deploy/Caddyfile.example` sets `transport http { keepalive 60s }`; `deploy/site.env.example` documents the variable. |
-| Fallbacks answer only GET and HEAD; other methods on an unknown URI get 404 (`Allow: GET,HEAD`) without CSRF | Nothing to change: the starter registers no fallback. |
-| JSON `404`/`405` for unknown API URIs | Only for framework API routes; the managed add-on registers its own `/api/v1` routes and is covered by its tests and smoke. |
+| Fallbacks answer only GET and HEAD; other methods on an unknown URI get 404 (`Allow: GET,HEAD`) without CSRF | The starter registers no fallback. |
+
+## Not a gap anymore, but changed in 0.2.0
+
+| Change | What the starter did |
+|---|---|
+| `laravel::db::migrations!("dir")` is a module-level declaration `laravel::db::migrations!(fn migrations = "dir");` | `src/app.rs` declares `migrations()` at module level. |
+| Sticky connections default to `true`; zero `Decimal` keeps scale; JSON key budget & 256 KB validation cap | Transparent; money is stored as integer minor units (`BIGINT`) and formatted by `ui::money`. |
+| Upgrade guide `docs/upgrade.md` and an `upgrading-laravel-rust` agent skill ship with the framework | Our own `.cursor/skills/upgrade-laravel-rust/SKILL.md` wraps the steps with this repo's checks. |

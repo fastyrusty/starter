@@ -12,7 +12,7 @@ Both starters run over the **exact same SQLite or PostgreSQL database** without 
 
 | Layer | SQLite | PostgreSQL | Parity |
 |---|---|---|---|
-| System table `users` | `id TEXT PRIMARY KEY` (ULID), `email TEXT UNIQUE`, `name`, `role`, `provider`, `external_id`, `password_hash`, `created_at`, `updated_at` | Identical column names & `TEXT` types | 1:1 |
+| System table `users` | `id TEXT PRIMARY KEY` (uppercase Crockford Base32 ULID), `email TEXT UNIQUE`, `name`, `role`, `provider`, `external_id`, `password_hash`, `created_at`, `updated_at` | Identical column names & `TEXT` types | 1:1 |
 | System table `sessions` | `id TEXT PRIMARY KEY`, `user_id TEXT NULL` (indexed), `ip_address`, `user_agent`, `payload`, `last_activity` (indexed) | Identical (`user_id TEXT NULL`, no `BIGINT` vs `TEXT` mismatch) | 1:1 |
 | System table `api_tokens` | `id TEXT PRIMARY KEY`, `name`, `token_hash TEXT UNIQUE`, `scopes`, `user_id`, `last_used_at`, `expires_at`, `created_at` | Identical | 1:1 |
 | Entity v3 metadata `_entity_meta` | Singleton row `id = 1`: `model_name`, `version`, `fingerprint`, `model_json`, `applied_at` | Identical | 1:1 |
@@ -24,7 +24,7 @@ Both starters run over the **exact same SQLite or PostgreSQL database** without 
 
 | Area | Rust (`fastyrusty/starter`) | Go (`fastygo/laravel-starter`) |
 |---|---|---|
-| Framework | `laravel-rust 0.3.0` (Axum/Tokio, MiniJinja, SQLite/PostgreSQL) | `go.laravel.com v0.2.0` (`net/http`, `html/template`, SQLite/PostgreSQL) |
+| Framework | `laravel-rust 0.5.0` (Axum/Tokio, MiniJinja, SQLite/PostgreSQL) | `go.laravel.com v0.2.0` (`net/http`, `html/template`, SQLite/PostgreSQL) |
 | Entity v3 Engine | `crates/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) | `internal/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) |
 | Embedded Model | `entity/starter-cms.entity.json` (`include_str!`) | `entity/starter-cms.entity.json` (`//go:embed`) |
 | `bind()` + Drift Check | Verifies `_entity_meta.fingerprint` + live tables & columns; `/healthz` returns `503` on drift | Identical |

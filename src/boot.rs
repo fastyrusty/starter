@@ -113,7 +113,7 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
 
     set_default("APP_ENV", "local");
     set_default("SESSION_DRIVER", "database");
-    set_default("CACHE_STORE", "array");
+    set_default("CACHE_STORE", "memory");
     if std::env::var("DATABASE_URL").unwrap_or_default().is_empty() {
         let db_path = dir.join("database.sqlite");
         if !db_path.exists() {

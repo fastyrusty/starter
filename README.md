@@ -1,6 +1,6 @@
 # fastyrusty/starter
 
-Single-binary CMS & API starter built on **Laravel Rust** (`laravel-rust 0.3.0`) and **`smarty-cab/entity` v3** (`urn:smarty-cab:entity:3`).
+Single-binary CMS & API starter built on **Laravel Rust** (`laravel-rust 0.5.0`) and **`smarty-cab/entity` v3** (`urn:smarty-cab:entity:3`).
 
 `fastyrusty/starter` is the **reference implementation**; `fastygo/laravel-starter` mirrors it 1:1 over the **exact same SQLite or PostgreSQL database** without migration. See [`docs/parity.md`](docs/parity.md).
 
