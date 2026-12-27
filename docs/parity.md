@@ -24,7 +24,7 @@ Both starters run over the **exact same SQLite or PostgreSQL database** without 
 
 | Area | Rust (`fastyrusty/starter`) | Go (`fastygo/laravel-starter`) |
 |---|---|---|
-| Framework | `laravel-rust 0.5.0` (Axum/Tokio, MiniJinja, SQLite/PostgreSQL) | `go.laravel.com v0.2.0` (`net/http`, `html/template`, SQLite/PostgreSQL) |
+| Framework | `laravel-rust 0.7.0` (Axum/Tokio, MiniJinja, SQLite/PostgreSQL) | `go.laravel.com v0.2.0` (`net/http`, `html/template`, SQLite/PostgreSQL) |
 | Entity v3 Engine | `crates/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) | `internal/entity/` (`portable`, `model`, `ddl`, `validate`, `store`) |
 | Embedded Model | `entity/starter-cms.entity.json` (`include_str!`) | `entity/starter-cms.entity.json` (`//go:embed`) |
 | `bind()` + Drift Check | Verifies `_entity_meta.fingerprint` + live tables & columns; `/healthz` returns `503` on drift | Identical |

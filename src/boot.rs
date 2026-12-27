@@ -1,4 +1,4 @@
-//! Process setup before Laravel starts: flags -> env, data dir, app key, SQLite default.
+//! Process setup before Laravel starts: .env -> flags -> env, data dir, app key, SQLite default.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -21,6 +21,31 @@ fn set_default(key: &str, value: impl AsRef<str>) {
 fn set(key: &str, value: impl AsRef<str>) {
     // SAFETY: called from main before any thread is started.
     unsafe { std::env::set_var(key, value.as_ref()) };
+}
+
+/// Load the working directory's .env before applying starter defaults.
+/// Existing process variables win, and the first assignment of a key in the file wins,
+/// matching Laravel. Only the binary's startup calls this; in-process tests do not.
+fn load_dotenv() -> Result<(), String> {
+    let contents = match std::fs::read_to_string(".env") {
+        Ok(contents) => contents,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(format!(".env can't be read: {e}")),
+    };
+    let contents = contents.strip_prefix('\u{feff}').unwrap_or(&contents);
+    let mut vars = Vec::new();
+    for item in dotenvy::from_read_iter(contents.as_bytes()) {
+        // Do not include parser details: they can contain the original line and its secrets.
+        let (key, value) = item.map_err(|_| ".env can't be parsed: invalid syntax".to_owned())?;
+        if key.is_empty() || key.contains(['=', '\0']) || value.contains('\0') {
+            return Err(".env contains an invalid environment variable".to_owned());
+        }
+        vars.push((key, value));
+    }
+    for (key, value) in vars {
+        set_default(&key, value);
+    }
+    Ok(())
 }
 
 pub fn data_dir() -> PathBuf {
@@ -77,6 +102,7 @@ fn base64_encode(bytes: &[u8]) -> String {
 
 /// Parse starter flags (--port, --host, --data-dir) into environment variables.
 pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
+    load_dotenv()?;
     let mut rest = Vec::new();
     if let Some(first) = args.first() {
         rest.push(first.clone());
@@ -120,7 +146,8 @@ pub fn prepare(args: &[String]) -> Result<Vec<String>, String> {
             let _ = std::fs::File::create(&db_path);
         }
         set_default("DB_CONNECTION", "sqlite");
-        set_default("DATABASE_URL", format!("sqlite://{}", db_path.display()));
+        // An empty DATABASE_URL (as in .env.example) also means "use the default SQLite file".
+        set("DATABASE_URL", format!("sqlite://{}", db_path.display()));
     }
 
     Ok(rest)
