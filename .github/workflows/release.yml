@@ -60,7 +60,7 @@ jobs:
       - name: Smoke test
         if: matrix.os != 'windows-latest'
         shell: bash
-        run: BIN=target/${{ matrix.target }}/release/site scripts/smoke.sh corporate
+        run: scripts/release-smoke.sh target/${{ matrix.target }}/release/site
       - name: Package
         shell: bash
         run: |
