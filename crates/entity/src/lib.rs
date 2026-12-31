@@ -75,4 +75,17 @@ mod tests {
             assert!(sql.contains("CREATE TABLE \"post_tags\""));
         }
     }
+    #[test]
+    fn postgres_boolean_columns_use_bigint() {
+        let loaded = embedded_model();
+        let pg = project(&loaded.model, Engine::Postgres).expect("postgres projection");
+        let sql = pg.to_sql(Engine::Postgres);
+        assert!(
+            !sql.contains("SMALLINT"),
+            "postgres boolean columns must use BIGINT per v3/field-types.json, not SMALLINT"
+        );
+        assert!(sql.contains("\"shop_enabled\" BIGINT NOT NULL DEFAULT 0 CHECK (\"shop_enabled\" IN (0,1))"));
+        assert!(sql.contains("\"featured\" BIGINT NOT NULL DEFAULT 0 CHECK (\"featured\" IN (0,1))"));
+        assert!(sql.contains("\"open_in_new_tab\" BIGINT NOT NULL DEFAULT 0 CHECK (\"open_in_new_tab\" IN (0,1))"));
+    }
 }

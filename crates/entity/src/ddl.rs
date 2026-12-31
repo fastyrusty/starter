@@ -72,16 +72,9 @@ pub fn entity_meta_ddl(engine: Engine) -> &'static str {
 fn sql_type(field_type: &str, engine: Engine) -> &'static str {
     let pg = engine == Engine::Postgres;
     match field_type {
-        "integer" | "money" => {
+        "integer" | "money" | "boolean" => {
             if pg {
                 "BIGINT"
-            } else {
-                "INTEGER"
-            }
-        }
-        "boolean" => {
-            if pg {
-                "SMALLINT"
             } else {
                 "INTEGER"
             }
