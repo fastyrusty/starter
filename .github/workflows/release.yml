@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compare
         env:
-          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
         run: |
           version="$(sed -n '/^\[package\]/,/^\[/ s/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)"
           echo "Cargo.toml version: $version, tag: ${TAG:-<none>}"
