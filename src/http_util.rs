@@ -23,7 +23,13 @@ pub fn form_map(req: &Request) -> HashMap<String, String> {
         let s = match v {
             Value::String(s) => s,
             Value::Number(n) => n.to_string(),
-            Value::Bool(b) => if b { "true".to_owned() } else { "false".to_owned() },
+            Value::Bool(b) => {
+                if b {
+                    "true".to_owned()
+                } else {
+                    "false".to_owned()
+                }
+            }
             Value::Null => String::new(),
             other => other.to_string(),
         };

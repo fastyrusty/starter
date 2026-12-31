@@ -5,7 +5,9 @@ use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::portable::{MAX_SAFE_INT, MIN_SAFE_INT, check_portable, digest_json, parse_portable_json};
+use crate::portable::{
+    MAX_SAFE_INT, MIN_SAFE_INT, check_portable, digest_json, parse_portable_json,
+};
 use crate::validate::validate_scalar_value;
 
 /// The Entity v3 schema URI.
@@ -328,7 +330,10 @@ pub fn validate_model(model: &Model) -> Result<(), String> {
                     let prec = f.precision.ok_or("decimal missing precision")?;
                     let scale = f.scale.ok_or("decimal missing scale")?;
                     if prec < 1 || scale < 0 || scale > prec {
-                        return Err(format!("invalid decimal precision/scale on {}.{}", c.name, f.name));
+                        return Err(format!(
+                            "invalid decimal precision/scale on {}.{}",
+                            c.name, f.name
+                        ));
                     }
                 }
                 "enum" => {
@@ -352,7 +357,10 @@ pub fn validate_model(model: &Model) -> Result<(), String> {
                     }
                 }
                 "belongsTo" => {
-                    let fk = f.foreign_key.as_deref().ok_or("belongsTo missing foreignKey")?;
+                    let fk = f
+                        .foreign_key
+                        .as_deref()
+                        .ok_or("belongsTo missing foreignKey")?;
                     reserve(&mut used, fk)?;
                     let on_delete = f.on_delete.as_deref().ok_or("belongsTo missing onDelete")?;
                     if !matches!(on_delete, "setNull" | "cascade" | "restrict") {
@@ -439,8 +447,14 @@ fn validate_json_subschema(schema: &Value) -> Result<(), String> {
         if obj.get("type").and_then(Value::as_str) != Some("integer") {
             return Err("JSON bounds require type=integer".into());
         }
-        let lo = obj.get("minimum").and_then(Value::as_i64).unwrap_or(MIN_SAFE_INT);
-        let hi = obj.get("maximum").and_then(Value::as_i64).unwrap_or(MAX_SAFE_INT);
+        let lo = obj
+            .get("minimum")
+            .and_then(Value::as_i64)
+            .unwrap_or(MIN_SAFE_INT);
+        let hi = obj
+            .get("maximum")
+            .and_then(Value::as_i64)
+            .unwrap_or(MAX_SAFE_INT);
         if lo > hi {
             return Err("inverted JSON bounds".into());
         }

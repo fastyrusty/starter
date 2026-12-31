@@ -19,7 +19,10 @@ pub fn routes(route: &mut Router) {
     route.post("/admin/collections/{collection}", collection_create);
     route.get("/admin/collections/{collection}/{id}/edit", collection_edit);
     route.post("/admin/collections/{collection}/{id}", collection_update);
-    route.post("/admin/collections/{collection}/{id}/delete", collection_delete);
+    route.post(
+        "/admin/collections/{collection}/{id}/delete",
+        collection_delete,
+    );
 }
 
 async fn require_admin_session(session: &Session) -> laravel::Result<Option<User>> {
@@ -43,10 +46,11 @@ async fn login_submit(session: Session, req: Request) -> laravel::Result<Respons
             session.put(auth::SESSION_KEY, user.id);
             Ok(Redirect::to("/admin").into_response())
         }
-        None => Ok(
-            view("site::admin/login", json!({ "error": "Invalid email or password." }))
-                .into_response(),
-        ),
+        None => Ok(view(
+            "site::admin/login",
+            json!({ "error": "Invalid email or password." }),
+        )
+        .into_response()),
     }
 }
 
@@ -111,7 +115,9 @@ async fn collection_index(
     let summary_fields: Vec<Value> = col
         .fields
         .iter()
-        .filter(|f| f.field_type != "text" && f.field_type != "json" && f.field_type != "manyToMany")
+        .filter(|f| {
+            f.field_type != "text" && f.field_type != "json" && f.field_type != "manyToMany"
+        })
         .take(5)
         .map(|f| json!({ "name": f.wire_name(), "title": f.display_title() }))
         .collect();
@@ -264,14 +270,20 @@ async fn collection_delete(
     Ok(Redirect::to(format!("/admin/collections/{}", col.name)).into_response())
 }
 
-fn form_to_entity_map(col: &entity::Collection, form: &HashMap<String, String>) -> Map<String, Value> {
+fn form_to_entity_map(
+    col: &entity::Collection,
+    form: &HashMap<String, String>,
+) -> Map<String, Value> {
     let mut out = Map::new();
     for f in &col.fields {
         let wire = f.wire_name().to_owned();
         let raw = form.get(&wire).map(String::as_str).unwrap_or("").trim();
         match f.field_type.as_str() {
             "boolean" => {
-                out.insert(wire, Value::Bool(raw == "on" || raw == "true" || raw == "1"));
+                out.insert(
+                    wire,
+                    Value::Bool(raw == "on" || raw == "true" || raw == "1"),
+                );
             }
             "integer" | "money" => {
                 if raw.is_empty() && f.nullable {

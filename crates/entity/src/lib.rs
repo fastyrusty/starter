@@ -12,7 +12,9 @@ use std::sync::OnceLock;
 
 pub use ddl::{Engine, Projection, entity_meta_ddl, project};
 pub use model::{Collection, EnumOption, Field, Index, LoadedModel, Model, SCHEMA_URI, snake_case};
-pub use portable::{MAX_SAFE_INT, MIN_SAFE_INT, canonical_json, check_portable, digest_json, parse_portable_json};
+pub use portable::{
+    MAX_SAFE_INT, MIN_SAFE_INT, canonical_json, check_portable, digest_json, parse_portable_json,
+};
 pub use store::{
     BindReport, DynamicRow, ListParams, ListResult, active_engine, bind, count, create, delete,
     find_by, get, get_singleton, list, migrate_in_tx, new_ulid, now_utc, patch,

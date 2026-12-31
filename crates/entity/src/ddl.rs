@@ -175,7 +175,10 @@ pub fn project(model: &Model, engine: Engine) -> Result<Projection, String> {
                     "cascade" => "CASCADE",
                     _ => "RESTRICT",
                 };
-                fk_ref = format!("REFERENCES \"{}\"(id) ON DELETE {action}", snake_case(target));
+                fk_ref = format!(
+                    "REFERENCES \"{}\"(id) ON DELETE {action}",
+                    snake_case(target)
+                );
                 if pg {
                     constraints.push(format!(
                         "ALTER TABLE {table} ADD FOREIGN KEY ({key}) {fk_ref};"
@@ -203,7 +206,9 @@ pub fn project(model: &Model, engine: Engine) -> Result<Projection, String> {
                 let hi = f.maximum.unwrap_or(MAX_SAFE_INT);
                 col.push_str(&format!(" CHECK ({key} BETWEEN {lo} AND {hi})"));
                 if !pg {
-                    col.push_str(&format!(" CHECK ({key} IS NULL OR typeof({key}) = 'integer')"));
+                    col.push_str(&format!(
+                        " CHECK ({key} IS NULL OR typeof({key}) = 'integer')"
+                    ));
                 }
             }
             if t == "enum"

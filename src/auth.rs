@@ -86,11 +86,10 @@ impl User {
             .first()
             .await?;
         Ok(row.and_then(|r| {
-            let hash = r
-                .0
-                .get("password_hash")
-                .and_then(|v| v.as_str())
-                .map(str::to_owned);
+            let hash =
+                r.0.get("password_hash")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_owned);
             Self::from_row(&r).map(|u| (u, hash))
         }))
     }

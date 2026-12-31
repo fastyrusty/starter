@@ -22,7 +22,7 @@ jobs:
     name: tag matches Cargo.toml version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Compare
         env:
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -47,7 +47,7 @@ jobs:
           - { os: macos-15-intel, target: x86_64-apple-darwin, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Toolchain
         shell: bash
         run: rustup toolchain install && rustup target add ${{ matrix.target }}
@@ -71,7 +71,7 @@ jobs:
           cp -r deploy "dist-zip/$name/deploy"
           cd dist-zip
           if [[ "${{ matrix.archive }}" == zip ]]; then 7z a -tzip "$name.zip" "$name" >/dev/null; else tar -czf "$name.tar.gz" "$name"; fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: site-${{ matrix.target }}
           path: dist-zip/site-${{ matrix.target }}.${{ matrix.archive }}
@@ -81,7 +81,7 @@ jobs:
     if: github.event_name == 'push' || github.event.inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true

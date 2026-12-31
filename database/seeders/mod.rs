@@ -7,7 +7,10 @@ pub async fn seed_all() -> laravel::Result<()> {
 
     let admin_email = std::env::var("ADMIN_EMAIL").unwrap_or_else(|_| "admin@example.com".into());
     let admin_password = std::env::var("ADMIN_PASSWORD").unwrap_or_else(|_| "password".into());
-    if crate::auth::User::find_by_email(&admin_email).await?.is_none() {
+    if crate::auth::User::find_by_email(&admin_email)
+        .await?
+        .is_none()
+    {
         crate::auth::upsert_local_user(&admin_email, "Admin", &admin_password, "admin").await?;
     }
 
@@ -141,22 +144,22 @@ pub async fn seed_all() -> laravel::Result<()> {
     if let Some(col) = loaded.collection("productCategories")
         && entity::count(col).await? == 0
     {
-            let rec = entity::create(
-                loaded,
-                col,
-                &obj(json!({
-                    "name": "Templates",
-                    "slug": "templates",
-                    "position": 1
-                })),
-            )
-            .await
-            .map_err(laravel::Error::msg)?;
-            pcat_id = rec
-                .get("id")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned();
+        let rec = entity::create(
+            loaded,
+            col,
+            &obj(json!({
+                "name": "Templates",
+                "slug": "templates",
+                "position": 1
+            })),
+        )
+        .await
+        .map_err(laravel::Error::msg)?;
+        pcat_id = rec
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
     }
     if let Some(col) = loaded.collection("products")
         && entity::count(col).await? == 0

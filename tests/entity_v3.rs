@@ -24,7 +24,9 @@ fn test_app() -> Application {
 
 #[laravel::test(app = test_app)]
 async fn bind_and_healthz_and_drift_detection(app: Application) {
-    if let Err(e) = app::seeders::seed_all().await { panic!("seed_all failed: {e}"); }
+    if let Err(e) = app::seeders::seed_all().await {
+        panic!("seed_all failed: {e}");
+    }
 
     let res = app.get("/healthz").await;
     res.assert_ok();
@@ -56,7 +58,9 @@ async fn bind_and_healthz_and_drift_detection(app: Application) {
 
 #[laravel::test(app = test_app)]
 async fn rest_api_crud_versioning_and_pii_scopes(app: Application) {
-    if let Err(e) = app::seeders::seed_all().await { panic!("seed_all failed: {e}"); }
+    if let Err(e) = app::seeders::seed_all().await {
+        panic!("seed_all failed: {e}");
+    }
 
     let Ok((_, default_tok)) = app::tokens::create_token("agent", &[], None).await else {
         panic!("create default token");
@@ -78,7 +82,9 @@ async fn rest_api_crud_versioning_and_pii_scopes(app: Application) {
     };
 
     // Unauthenticated API call -> 401
-    app.get("/api/v1/collections/posts").await.assert_status(401);
+    app.get("/api/v1/collections/posts")
+        .await
+        .assert_status(401);
 
     let auth_default = format!("Bearer {default_tok}");
     let auth_pii = format!("Bearer {pii_tok}");
@@ -138,10 +144,10 @@ async fn rest_api_crud_versioning_and_pii_scopes(app: Application) {
     // Stale version -> 409 Conflict
     app.patch(format!("/api/v1/collections/posts/{id}"))
         .json(json!({ "title": "Stale" }))
-    .header("authorization", &auth_default)
-    .header("if-match", "99")
-    .await
-    .assert_status(409);
+        .header("authorization", &auth_default)
+        .header("if-match", "99")
+        .await
+        .assert_status(409);
 
     // Matching version -> 200 and version increments to 2
     let patched = app
@@ -163,7 +169,9 @@ async fn rest_api_crud_versioning_and_pii_scopes(app: Application) {
 
 #[laravel::test(app = test_app)]
 async fn mcp_and_public_ssr_pages(app: Application) {
-    if let Err(e) = app::seeders::seed_all().await { panic!("seed_all failed: {e}"); }
+    if let Err(e) = app::seeders::seed_all().await {
+        panic!("seed_all failed: {e}");
+    }
 
     let Ok((_, tok)) = app::tokens::create_token("mcp-agent", &[], None).await else {
         panic!("create token");

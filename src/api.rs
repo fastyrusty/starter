@@ -457,7 +457,9 @@ async fn dispatch_mcp_tool(token: &ApiToken, params: &Value) -> Result<Value, (i
             if !token.has_scope("users:read") {
                 return Err((-32001, "missing required scope: users:read".to_owned()));
             }
-            let users = User::list_all().await.map_err(|e| (-32603, e.to_string()))?;
+            let users = User::list_all()
+                .await
+                .map_err(|e| (-32603, e.to_string()))?;
             json!({ "items": users })
         }
         other => return Err((-32602, format!("unknown tool: {other}"))),

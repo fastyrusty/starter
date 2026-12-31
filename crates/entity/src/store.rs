@@ -123,10 +123,7 @@ fn engine_from_name(name: &str) -> Engine {
 }
 
 /// Apply the full Entity v3 DDL and record `_entity_meta` inside a migration transaction.
-pub async fn migrate_in_tx(
-    tx: &mut Transaction<'_>,
-    loaded: &LoadedModel,
-) -> laravel::Result<()> {
+pub async fn migrate_in_tx(tx: &mut Transaction<'_>, loaded: &LoadedModel) -> laravel::Result<()> {
     let engine = match format!("{:?}", tx.driver()).to_ascii_lowercase().as_str() {
         s if s.contains("postgres") => Engine::Postgres,
         _ => Engine::Sqlite,
@@ -153,9 +150,11 @@ pub async fn migrate_in_tx(
     let applied_at = now_utc();
 
     // Upsert singleton row id = 1 in _entity_meta.
-    tx.query(AssertSqlSafe("DELETE FROM \"_entity_meta\" WHERE id = 1".to_owned()))
-        .statement()
-        .await?;
+    tx.query(AssertSqlSafe(
+        "DELETE FROM \"_entity_meta\" WHERE id = 1".to_owned(),
+    ))
+    .statement()
+    .await?;
 
     let insert_sql = if engine == Engine::Postgres {
         "INSERT INTO \"_entity_meta\" (id, model_name, version, fingerprint, model_json, applied_at) VALUES (1, $1, $2, $3, $4, $5)"
@@ -415,7 +414,10 @@ pub async fn list(collection: &Collection, params: &ListParams) -> laravel::Resu
     };
     let mut q = db::table(table.as_str());
     if let Some(ref status) = params.status
-        && collection.fields.iter().any(|f| f.column_name() == "status")
+        && collection
+            .fields
+            .iter()
+            .any(|f| f.column_name() == "status")
     {
         q = q.filter(col("status").eq(status.clone()));
     }
@@ -477,7 +479,11 @@ pub async fn list(collection: &Collection, params: &ListParams) -> laravel::Resu
         let id_str = row
             .0
             .get("id")
-            .and_then(|v| v.as_str().map(str::to_owned).or_else(|| Some(v.to_string())))
+            .and_then(|v| {
+                v.as_str()
+                    .map(str::to_owned)
+                    .or_else(|| Some(v.to_string()))
+            })
             .unwrap_or_default();
         let joins = load_joins_for(collection, &id_str).await?;
         items.push(to_wire_record(collection, &row.0, &joins));
@@ -493,10 +499,7 @@ pub async fn list(collection: &Collection, params: &ListParams) -> laravel::Resu
 }
 
 /// Get a single record by ID.
-pub async fn get(
-    collection: &Collection,
-    id: &str,
-) -> laravel::Result<Option<Map<String, Value>>> {
+pub async fn get(collection: &Collection, id: &str) -> laravel::Result<Option<Map<String, Value>>> {
     let row: Option<DynamicRow> = db::table(collection.table_name())
         .filter(col("id").eq(id.to_owned()))
         .first()
@@ -562,9 +565,7 @@ pub async fn create(
         values = push_value(values, col_name, val);
     }
     if collection.timestamps {
-        values = values
-            .set("created_at", now.clone())
-            .set("updated_at", now);
+        values = values.set("created_at", now.clone()).set("updated_at", now);
     }
     if collection.versioned {
         values = values.set("version", 1_i64);
@@ -606,10 +607,7 @@ pub async fn patch(
         .map_err(|e| format!("lookup failed: {e}"))?
         .ok_or_else(|| format!("record '{id}' not found"))?;
 
-    let current_version = existing
-        .get("version")
-        .and_then(Value::as_i64)
-        .unwrap_or(1);
+    let current_version = existing.get("version").and_then(Value::as_i64).unwrap_or(1);
 
     if collection.versioned
         && let Some(exp) = expected_version

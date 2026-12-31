@@ -27,7 +27,10 @@ pub fn try_run(rest: &[String]) -> Option<ExitCode> {
         }
         "entity:bind" => Some(run_async(async {
             let report = entity::bind(entity::embedded_model()).await?;
-            println!("{}", serde_json::to_string_pretty(&report).unwrap_or_default());
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).unwrap_or_default()
+            );
             if report.ok {
                 Ok(())
             } else {

@@ -107,7 +107,10 @@ pub fn validate_scalar_value(field: &Field, v: &Value) -> Result<Value, String> 
         "datetime" => {
             let s = v.as_str().ok_or("expected datetime string")?;
             if !is_valid_datetime(s) {
-                return Err(format!("invalid datetime '{s}' for '{}'", field.wire_name()));
+                return Err(format!(
+                    "invalid datetime '{s}' for '{}'",
+                    field.wire_name()
+                ));
             }
             Ok(Value::String(s.to_owned()))
         }
@@ -291,10 +294,7 @@ fn validate_decimal(s: &str, precision: usize, scale: usize) -> Result<(), Strin
     if sig_whole.len() > precision - scale {
         return Err("decimal overflow".into());
     }
-    if neg
-        && sig_whole.is_empty()
-        && frac.is_none_or(|f| f.bytes().all(|b| b == b'0'))
-    {
+    if neg && sig_whole.is_empty() && frac.is_none_or(|f| f.bytes().all(|b| b == b'0')) {
         return Err("negative zero decimal".into());
     }
     Ok(())
@@ -333,7 +333,13 @@ pub fn is_valid_date(s: &str) -> bool {
     let max_d = match m {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,
-        2 => if is_leap_year(y) { 29 } else { 28 },
+        2 => {
+            if is_leap_year(y) {
+                29
+            } else {
+                28
+            }
+        }
         _ => 0,
     };
     d <= max_d
