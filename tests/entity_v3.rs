@@ -115,6 +115,7 @@ async fn rest_api_crud_versioning_and_pii_scopes(app: Application) {
     users_ok.assert_ok();
     let users_body = users_ok.text();
     assert!(!users_body.contains("password_hash"));
+    assert!(!users_body.contains("remember_token"));
     assert!(users_body.contains("admin@example.com"));
 
     // Create + Patch (with optimistic version check) + Delete on posts
