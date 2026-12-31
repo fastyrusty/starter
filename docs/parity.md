@@ -12,9 +12,9 @@ Both starters run over the **exact same SQLite or PostgreSQL database** without 
 
 | Layer | SQLite | PostgreSQL | Parity |
 |---|---|---|---|
-| System table `users` | `id TEXT PRIMARY KEY` (uppercase Crockford Base32 ULID), `email TEXT UNIQUE`, `name`, `role`, `provider`, `external_id`, `password_hash`, `remember_token` (nullable), `created_at`, `updated_at` | Identical column names & `TEXT` types | 1:1 |
+| System table `users` | `id TEXT PRIMARY KEY` (uppercase Crockford Base32 ULID), `email TEXT UNIQUE`, `name`, `role`, `provider`, `external_id`, `password_hash`, `remember_token` (nullable), `email_verified_at` (nullable), `two_factor` (nullable), `created_at`, `updated_at` | Identical column names & `TEXT` types | 1:1 |
 | System table `sessions` | `id TEXT PRIMARY KEY`, `user_id TEXT NULL` (indexed), `ip_address`, `user_agent`, `payload`, `last_activity` (indexed) | Identical (`user_id TEXT NULL`, no `BIGINT` vs `TEXT` mismatch) | 1:1 |
-| System table `api_tokens` | `id TEXT PRIMARY KEY`, `name`, `token_hash TEXT UNIQUE`, `scopes`, `user_id`, `last_used_at`, `expires_at`, `created_at` | Identical | 1:1 |
+| System table `api_tokens` | `id TEXT PRIMARY KEY`, `name`, `token_hash TEXT UNIQUE`, `scopes`, `user_id`, `tenant_id` (nullable, indexed), `last_used_at`, `expires_at`, `revoked_at` (nullable), `created_at` | Identical | 1:1 |
 | Entity v3 metadata `_entity_meta` | Singleton row `id = 1`: `model_name`, `version`, `fingerprint`, `model_json`, `applied_at` | Identical | 1:1 |
 | Entity v3 domain tables | 14 collection tables + 1 join table (`post_tags`), 98 typed fields, deterministic index names `entity_idx_<sha256[:24]>`, SQLite `typeof(...) = 'integer'` CHECKs | 14 collection tables + 1 join table (`post_tags`), `ALTER TABLE ... ADD FOREIGN KEY`, identical column names & constraints | 1:1 |
 
