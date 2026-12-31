@@ -1,6 +1,6 @@
 //! Portable JSON v3 boundary, canonical UTF-8 JSON serialization, and SHA-256 digest.
 //!
-//! Follows `smarty-cab/entity` `v3/README.md` and `v3/changeset.md`:
+//! Follows `fastygo/entity` `v3/README.md` and `v3/changeset.md`:
 //! - Rejects duplicate object keys, negative zero (`-0`), floats/exponents, and integers outside
 //!   the IEEE-754 safe integer range `[-9007199254740991, 9007199254740991]`.
 //! - Serializes compact UTF-8 JSON with all object keys sorted recursively in Unicode scalar

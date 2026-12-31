@@ -1,6 +1,6 @@
 # Parity: fastyrusty/starter (Rust) ↔ fastygo/laravel-starter (Go)
 
-**Source of truth:** `smarty-cab/entity` v3 (`urn:smarty-cab:entity:3`, embedded `entity/starter-cms.entity.json`).
+**Source of truth:** `fastygo/entity` v3 (`urn:smarty-cab:entity:3`, embedded `entity/starter-cms.entity.json`).
 **Canonical fingerprint v3:** `3:ce34d2f6db625210ab7b8acc4fdfc582e0b1d0e87eef3dd11f999340be3c8b7f`
 **Reference implementation:** `fastyrusty/starter` (Rust). Every change lands in Rust first and is mirrored 1:1 in `fastygo/laravel-starter` (Go) in the same session. This file is kept **byte-identical** in both repositories.
 
@@ -44,7 +44,7 @@ Both starters run over the **exact same SQLite or PostgreSQL database** without 
 ## Removed Legacy Dependencies
 
 Both repositories have completely dropped:
-- `ui8kit/contract` (replaced by `smarty-cab/entity` v3)
+- `ui8kit/contract` (replaced by `fastygo/entity` v3)
 - `fastygo/codex`
 - `buildytech/mcp` / `buildy-mcp` (replaced by native Entity v3 JSON-RPC 2.0 `/mcp`)
 - Legacy `content_types` / `content_records` EAV tables and compile-time presets

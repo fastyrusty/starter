@@ -95,7 +95,7 @@ pub async fn seed_all() -> laravel::Result<()> {
             &obj(json!({
                 "title": "About",
                 "slug": "about",
-                "bodyMd": "# About\n\nBuilt on **smarty-cab/entity v3** — real SQL tables, canonical fingerprint v3, and 1:1 Rust/Go parity.",
+                "bodyMd": "# About\n\nBuilt on **fastygo/entity v3** — real SQL tables, canonical fingerprint v3, and 1:1 Rust/Go parity.",
                 "status": "published",
                 "publishedAt": entity::now_utc(),
                 "seo": { "title": "About", "description": "Entity v3 starter CMS" }

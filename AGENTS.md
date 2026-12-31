@@ -1,6 +1,6 @@
 # AGENTS.md — fastyrusty/starter
 
-- **Single source of truth:** `entity/starter-cms.entity.json` conforming to `smarty-cab/entity` v3 (`urn:smarty-cab:entity:3`).
+- **Single source of truth:** `entity/starter-cms.entity.json` conforming to `fastygo/entity` v3 (`urn:smarty-cab:entity:3`).
 - **Parity rule:** `fastyrusty/starter` is the reference. Mirror every change 1:1 in `fastygo/laravel-starter` and keep `docs/parity.md` byte-identical.
 - **Branching:** Work on `main` only; never open PRs. Keep `.github/dependabot.yml` at `open-pull-requests-limit: 0`.
 - **Security:** Never expose `password_hash`. Keep `orders:read`, `users:read`, and `tokens:write` explicit-only (never in default agent scopes).

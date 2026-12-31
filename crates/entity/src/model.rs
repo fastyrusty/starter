@@ -407,7 +407,7 @@ pub fn validate_model(model: &Model) -> Result<(), String> {
     Ok(())
 }
 
-/// Allowed JSON schema patterns/formats from `smarty-cab/entity/v3/json-constraints.json`.
+/// Allowed JSON schema patterns/formats from `fastygo/entity/v3/json-constraints.json`.
 pub const ALLOWED_JSON_FORMATS: &[&str] = &["ipv4"];
 
 fn validate_json_subschema(schema: &Value) -> Result<(), String> {

@@ -1,6 +1,6 @@
 //! Entity v3 SQL DDL projection for SQLite and PostgreSQL.
 //!
-//! Produces exact statements matching `smarty-cab/entity/tools/entity.py`.
+//! Produces exact statements matching `fastygo/entity/tools/entity.py`.
 
 use std::collections::HashMap;
 
