@@ -1,25 +1,13 @@
 //! End-to-end integration tests for fastyrusty/starter on Entity v3 (urn:smarty-cab:entity:3).
 
+mod common;
+
 use laravel::db::{self, AssertSqlSafe};
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
 
 fn test_app() -> Application {
-    app::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([
-            ("APP_ENV", "testing"),
-            ("APP_DEBUG", "true"),
-            ("BCRYPT_ROUNDS", "4"),
-            ("CACHE_STORE", "memory"),
-            ("SESSION_DRIVER", "database"),
-            ("ADMIN_EMAIL", "admin@example.com"),
-            ("ADMIN_PASSWORD", "password"),
-            ("DB_CONNECTION", "sqlite"),
-            ("DATABASE_URL", "sqlite::memory:"),
-        ])
-        .refresh_database()
-        .create()
+    common::builder().refresh_database().create()
 }
 
 #[laravel::test(app = test_app)]

@@ -1,5 +1,7 @@
 //! System table migrations shared with fastygo/laravel-starter.
 
+mod common;
+
 use entity::DynamicRow;
 use laravel::db::{self, AssertSqlSafe, Values, col};
 use laravel::testing::prelude::*;
@@ -8,21 +10,7 @@ use serde_json::{Value, json};
 const REMEMBER_MIGRATION: &str = "2027_01_01_000000_add_remember_token_to_users";
 
 fn test_app() -> Application {
-    app::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([
-            ("APP_ENV", "testing"),
-            ("APP_DEBUG", "true"),
-            ("BCRYPT_ROUNDS", "4"),
-            ("CACHE_STORE", "memory"),
-            ("SESSION_DRIVER", "database"),
-            ("ADMIN_EMAIL", "admin@example.com"),
-            ("ADMIN_PASSWORD", "password"),
-            ("DB_CONNECTION", "sqlite"),
-            ("DATABASE_URL", "sqlite::memory:"),
-        ])
-        .refresh_database()
-        .create()
+    common::builder().refresh_database().create()
 }
 
 fn ok<T, E: std::fmt::Display>(result: Result<T, E>) -> T {
@@ -33,7 +21,34 @@ fn ok<T, E: std::fmt::Display>(result: Result<T, E>) -> T {
 }
 
 async fn rows(table: &str) -> Vec<DynamicRow> {
-    ok(db::table(table).get().await)
+    let conn = ok(db::default_connection());
+    if ok(entity::active_engine()) != entity::Engine::Postgres {
+        return ok(db::table(table).get().await);
+    }
+
+    // The driver evicts statements invalidated by DDL, but only retries outside a transaction.
+    // A savepoint lets the test transaction recover and prepare the query again.
+    let mut savepoint = ok(conn.begin().await);
+    let result = ok(savepoint
+        .scope(async |_| Ok(db::table(table).get().await))
+        .await);
+    match result {
+        Ok(rows) => {
+            ok(savepoint.commit().await);
+            rows
+        }
+        Err(error) => {
+            ok(savepoint.rollback().await);
+            if error
+                .to_string()
+                .starts_with("cached plan must not change result type")
+            {
+                ok(db::table(table).get().await)
+            } else {
+                panic!("{error}");
+            }
+        }
+    }
 }
 
 #[laravel::test(app = test_app)]
